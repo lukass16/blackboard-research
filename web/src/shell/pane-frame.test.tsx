@@ -47,9 +47,9 @@ test("the Channel and the sidebar sections have no close button", () => {
 });
 
 test("a zoomed pane scales its body only", () => {
-  const html = render("project", zoomPane(DEFAULT_PANES, "project", 1.5));
+  const html = render("agents", zoomPane(DEFAULT_PANES, "agents", 1.5));
   assert.match(html, /class="pane-body" style="zoom:1.5"/);
-  assert.match(render("project"), /class="pane-body">/);
+  assert.match(render("agents"), /class="pane-body">/);
 });
 
 test("the sidebar sections carry no pane controls: no fill-the-window, actions menu or close", () => {

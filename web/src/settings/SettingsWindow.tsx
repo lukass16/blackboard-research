@@ -268,9 +268,7 @@ function GeneralSection({
           </div>
         </div>
       ) : null}
-      <p className="settings-note">
-        Reset layout closes every window and restores the default Project and Agents panes.
-      </p>
+      <p className="settings-note">Reset layout closes every window and restores the agent view.</p>
     </>
   );
 }

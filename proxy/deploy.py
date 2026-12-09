@@ -11,6 +11,8 @@ import boto3
 from botocore.exceptions import ClientError
 
 SECRET_ID = "blackboard/openrouter"
+# A model reply can take longer than CloudFront's old 30 second read. The function waits with the origin.
+CHAT_TIMEOUT = 120
 ROLE_NAME = "blackboard-chat"
 FUNCTION_NAME = "blackboard-chat"
 ORIGINS = ["https://blackboard-research.com", "https://www.blackboard-research.com", "https://lukass16.github.io"]
@@ -93,7 +95,7 @@ def ensure_function(lambda_client, role_arn, code):
         "Runtime": "nodejs22.x",
         "Role": role_arn,
         "Handler": "index.handler",
-        "Timeout": 30,
+        "Timeout": CHAT_TIMEOUT,
         "MemorySize": 256,
         "Environment": {"Variables": {"SECRET_ID": SECRET_ID}},
         "Code": {"ZipFile": code},
@@ -121,7 +123,7 @@ def ensure_function(lambda_client, role_arn, code):
         waiter.wait(FunctionName=FUNCTION_NAME)
         lambda_client.update_function_configuration(
             FunctionName=FUNCTION_NAME,
-            Timeout=30,
+            Timeout=CHAT_TIMEOUT,
             MemorySize=256,
             Environment={"Variables": {"SECRET_ID": SECRET_ID}},
         )

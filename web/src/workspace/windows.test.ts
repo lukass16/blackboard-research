@@ -32,9 +32,10 @@ test("labels: file name, changes target, or the title a caller supplied", () => 
 
 test("the window launcher is the chat workspace, and the shell and run logs stay out", () => {
   const kinds = (experimental: boolean) => toggleWindows(experimental).map(({ kind }) => kind);
-  assert.deepEqual(kinds(false), ["project", "agents", "knowledge", "artefact"]);
-  assert.deepEqual(kinds(true), ["project", "agents", "knowledge", "artefact"]);
-  for (const kind of ["terminal", "diff", "runs", "runLog"] as const) assert.equal(isHiddenKind(kind), true);
+  assert.deepEqual(kinds(false), ["agents", "knowledge", "artefact"]);
+  assert.deepEqual(kinds(true), ["agents", "knowledge", "artefact"]);
+  for (const kind of ["terminal", "diff", "runs", "runLog", "project"] as const)
+    assert.equal(isHiddenKind(kind), true);
 });
 
 test("runs and the research windows stay closed until Experimental is on", () => {
@@ -61,10 +62,10 @@ test("the viewer is one window, titled Artefacts whatever it shows", () => {
   assert.equal(windowLabel({ kind: "artefact" }), "Artefacts");
 });
 
-test("the default right sidebar is the project overview over the agent graph", () => {
+test("the default right sidebar is the agent graph", () => {
   assert.deepEqual(
     defaultLayoutWindows(false).map(({ kind }) => kind),
-    ["project", "agents"],
+    ["agents"],
   );
 });
 

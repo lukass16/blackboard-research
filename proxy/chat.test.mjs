@@ -39,6 +39,8 @@ test("the completion is the OpenCode OpenRouter request for the cheap Qwen model
   assert.match(body.messages[0].content, /Blackboard/);
   assert.equal(body.messages[0].content.includes("OpenCode"), false);
   assert.equal(body.messages[0].content.includes("artefacts skill"), false);
+  assert.equal(body.messages[0].content.includes("blackboard-thread"), false);
+  assert.equal(body.messages[0].content.includes("blackboard-graph"), false);
   assert.equal(body.max_tokens, 800);
 });
 
@@ -58,6 +60,9 @@ test("the preview prompt includes the artefacts skill and room for an HTML file"
   const body = JSON.parse(seen.body);
   assert.equal(body.max_tokens, 8000);
   assert.match(body.messages[0].content, /blackboard-file/);
+  assert.match(body.messages[0].content, /blackboard-thread/);
+  assert.match(body.messages[0].content, /blackboard-graph/);
+  assert.match(body.messages[0].content, /never an HTML page/);
   assert.match(body.messages[0].content, /self-contained/);
   assert.equal(body.messages[0].content.includes(KEY), false);
 });

@@ -12,7 +12,7 @@ type Step = { title: string; body: string; tools?: boolean };
 const STEPS: Step[] = [
   {
     title: "One channel",
-    body: "The column is the project channel. Type in the box and press Enter. A line with no @ goes to the coordinator.",
+    body: "The column is the chat. Type in the box and press Enter. A line with no @ goes to the coordinator.",
   },
   {
     title: "Agents on the left",
@@ -40,7 +40,7 @@ export function Guide({ onDismiss, core }: { onDismiss: () => void; core?: Core 
         ...STEPS,
         {
           title: "One agent",
-          body: "The base agent is Blackboard through OpenRouter. Set the key in Settings. Nothing here stores a key in the project. You can skip this.",
+          body: "The base agent is Blackboard through OpenRouter. Set the key in Settings. Nothing here stores a key. You can skip this.",
           tools: true,
         },
       ]

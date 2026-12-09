@@ -24,12 +24,36 @@ export function artefactSkillText() {
 
 const PLAIN = "You are Blackboard. Answer directly, in plain language.";
 
-/** Plain answers, or the artefacts skill when the preview asks for a page. */
+const CHAT_ACTIONS = `This is a chat, not a project. Do not write a project summary.
+
+A thread is a side conversation, never an HTML page. When the user asks to open a thread, answer in one or two sentences and add one tag:
+
+<blackboard-thread topic="Short topic">
+One opening sentence.
+</blackboard-thread>
+
+When the user asks to close a thread, add:
+
+<blackboard-thread id="topic-code" status="closed">
+One sentence on the result.
+</blackboard-thread>
+
+The id is the thread's codeword, the first meaningful word of the topic, such as envelope for "Envelope fit".
+
+A knowledge graph is a reading list, never an HTML page. When the user asks for a graph or to add something they read, add one tag. One row per line, title, then a link, then a note:
+
+<blackboard-graph name="reading" about="One line on what it holds">
+Title | https://example.com/paper | One sentence
+</blackboard-graph>`;
+
+/** Plain answers, or threads, graphs, and the artefacts skill on the preview. */
 export function systemPrompt(artefacts) {
   if (!artefacts) return PLAIN;
   return `${PLAIN}
 
-When the user asks for an artefact, a note page, a view, slides, or an explainer, follow the artefacts skill and write one self-contained HTML file. This host has no shell. Put the file in the reply as:
+${CHAT_ACTIONS}
+
+When the user asks for an artefact, a note page, a view, slides, or an explainer, follow the artefacts skill and write one self-contained HTML file. A thread or a knowledge graph is never that file. This host has no shell. Put the file in the reply as:
 
 <blackboard-file path="artefacts/slug.html">
 <!doctype html>

@@ -1,7 +1,18 @@
-import type { ArtefactEntry, ChannelEvent, ChannelMessage, Methods, TraceEvent } from "@lilac/core/protocol";
-import { PROTOCOL_VERSION } from "@lilac/core/protocol";
+import { foldThreads, newThreadId } from "@lilac/core/channel-threads";
+import type {
+  ArtefactEntry,
+  ChannelEvent,
+  ChannelMessage,
+  GraphFile,
+  GraphSummary,
+  Item,
+  Methods,
+  TraceEvent,
+} from "@lilac/core/protocol";
+import { GRAPH_TIMELINE_BINS, PROTOCOL_VERSION } from "@lilac/core/protocol";
 import type { Core } from "../core";
 import { CHAT_PROXY_URL } from "./chat-proxy";
+import { type ChatActions, graphSlug, type OpenedGraph, takeChatActions } from "./take-actions";
 import { isWrittenArtefact, takeProjectFiles } from "./take-files";
 
 const AGENT = "Blackboard";
@@ -81,6 +92,9 @@ export function createPagesCore(options: PagesOptions = {}): Core {
   const history: ChannelMessage[] = [];
   const trace: TraceEvent[] = [];
   const files = new Map<string, StoredFile>();
+  type StoredRow = { id: string; title: string; url: string; note: string; added: string };
+  type StoredGraph = { name: string; about: string; rows: StoredRow[] };
+  const graphs = new Map<string, StoredGraph>();
   let seq = 0;
   const listeners = new Map<string, Set<(params: never) => void>>();
 
@@ -102,6 +116,137 @@ export function createPagesCore(options: PagesOptions = {}): Core {
       .filter(([path]) => isWrittenArtefact(path))
       .map(([path, file]) => artefactEntry(path, file.body, file.modifiedAt))
       .sort((a, b) => b.modifiedAt - a.modifiedAt);
+
+  const today = () => new Date().toISOString().slice(0, 10);
+
+  const summaryOf = (graph: StoredGraph): GraphSummary => ({
+    name: graph.name,
+    items: graph.rows.length,
+    backlog: 0,
+    about: graph.about,
+    ...(graph.rows.length ? { newest: graph.rows[graph.rows.length - 1]?.added } : {}),
+    timeline: Array.from({ length: GRAPH_TIMELINE_BINS }, (_, index) =>
+      index === GRAPH_TIMELINE_BINS - 1 ? graph.rows.length : 0,
+    ),
+  });
+
+  const itemOf = (row: StoredRow): Item => ({
+    id: row.id,
+    list: "items",
+    title: row.title,
+    kind: row.url ? "site" : "other",
+    links: row.url ? [row.url] : [],
+    added: row.added,
+    read: false,
+    tags: [],
+    suggested_tags: [],
+    entities: [],
+    interfaces: [],
+    cites: [],
+    related: [],
+    note: row.note,
+    body: "",
+    overview: row.note,
+    abstract: "",
+    digest: "",
+  });
+
+  const fileOf = (graph: StoredGraph): GraphFile => ({
+    v: 1,
+    name: graph.name,
+    tags: [],
+    suggested: [],
+    items: graph.rows.map(itemOf),
+    edges: [],
+    frontier: [...graph.rows].reverse().map((row) => row.id),
+  });
+
+  const post = (message: ChannelMessage) => notify("channel/event", { kind: "message", message });
+
+  const rememberGraph = (opened: OpenedGraph) => {
+    const current = graphs.get(opened.name) ?? { name: opened.name, about: "", rows: [] };
+    if (opened.about) current.about = opened.about;
+    const used = new Set(current.rows.map((row) => row.id));
+    const added = today();
+    for (const row of opened.rows) {
+      if (current.rows.some((have) => have.title === row.title && have.url === row.url)) continue;
+      const base = graphSlug(row.title) || "row";
+      let id = base;
+      let n = 2;
+      while (used.has(id)) id = `${base}-${n++}`;
+      used.add(id);
+      current.rows.push({ id, title: row.title, url: row.url, note: row.note, added });
+    }
+    graphs.set(opened.name, current);
+    notify("graphs/changed", { name: opened.name });
+  };
+
+  const threadBy = (idOrTopic: string) => {
+    const key = idOrTopic.trim().toLowerCase();
+    const coded = newThreadId(key, []).toLowerCase();
+    return foldThreads(history).find(
+      (thread) =>
+        thread.id.toLowerCase() === key ||
+        thread.topic.toLowerCase() === key ||
+        thread.id.toLowerCase() === coded ||
+        newThreadId(thread.topic, []).toLowerCase() === key,
+    );
+  };
+
+  const applyActions = (actions: ChatActions) => {
+    for (const opened of actions.threads.open) {
+      const id = newThreadId(opened.topic, foldThreads(history));
+      const time = Date.now();
+      post({
+        id: crypto.randomUUID(),
+        from: AGENT,
+        to: "user",
+        kind: "thread",
+        text: opened.topic,
+        time,
+        thread: id,
+        threadStatus: "open",
+        audience: [AGENT],
+      });
+      if (!opened.opening) continue;
+      post({
+        id: crypto.randomUUID(),
+        from: AGENT,
+        to: "user",
+        kind: "say",
+        text: opened.opening,
+        time: Date.now(),
+        thread: id,
+      });
+    }
+    for (const closed of actions.threads.close) {
+      const thread = threadBy(closed.id);
+      if (!thread || thread.status === "closed") continue;
+      post({
+        id: crypto.randomUUID(),
+        from: AGENT,
+        to: "user",
+        kind: "thread",
+        text: closed.summary || "Closed.",
+        time: Date.now(),
+        thread: thread.id,
+        threadStatus: "closed",
+      });
+    }
+    for (const graph of actions.graphs) rememberGraph(graph);
+  };
+
+  const spoken = (actions: ChatActions) => {
+    const opened = actions.threads.open[0];
+    if (opened) return `Opened a thread on ${opened.topic}.`;
+    if (actions.threads.close.length) return "Closed the thread.";
+    const graph = actions.graphs[0];
+    if (!graph) return "Done.";
+    const count = graph.rows.length;
+    return count
+      ? `Saved ${count} ${count === 1 ? "row" : "rows"} in ${graph.name}.`
+      : `Opened the ${graph.name} graph.`;
+  };
 
   const call = (async (method: keyof Methods, params?: unknown) => {
     if (method === "health") return { pid: 0, project: "Blackboard", protocol: PROTOCOL_VERSION };
@@ -136,7 +281,7 @@ export function createPagesCore(options: PagesOptions = {}): Core {
     if (method === "artefacts/read") {
       const path = (params as { path?: string } | undefined)?.path ?? "";
       const file = files.get(path);
-      if (!file || !isWrittenArtefact(path)) throw new Error("That artefact is not in this project.");
+      if (!file || !isWrittenArtefact(path)) throw new Error("That artefact is not in this chat.");
       return { html: file.body, entry: artefactEntry(path, file.body, file.modifiedAt) };
     }
     if (method === "artefacts/write") {
@@ -149,7 +294,7 @@ export function createPagesCore(options: PagesOptions = {}): Core {
     if (method === "notes/read") {
       const path = (params as { path?: string } | undefined)?.path ?? "";
       const file = files.get(path);
-      if (!file) throw new Error("That file is not in this project.");
+      if (!file) throw new Error("That file is not in this chat.");
       return file.body;
     }
     if (method === "notes/write") {
@@ -162,10 +307,36 @@ export function createPagesCore(options: PagesOptions = {}): Core {
     if (method === "files/read") {
       const { path, maxBytes } = params as { path: string; maxBytes?: number };
       const file = files.get(path);
-      if (!file) throw new Error("That file is not in this project.");
+      if (!file) throw new Error("That file is not in this chat.");
       const size = new TextEncoder().encode(file.body).byteLength;
       if (maxBytes !== undefined && size > maxBytes) return { size };
       return { size, base64: encodeBase64(file.body) };
+    }
+    if (method === "graphs/list") return [...graphs.values()].map(summaryOf);
+    if (method === "graphs/read") {
+      const name = (params as { name?: string } | undefined)?.name ?? "";
+      const graph = graphs.get(name);
+      if (!graph) throw new Error("That graph is not here.");
+      return fileOf(graph);
+    }
+    if (method === "graphs/create") {
+      const { name, personal } = (params ?? {}) as { name?: string; personal?: boolean };
+      const slug = graphSlug(name ?? "");
+      if (!slug) throw new Error("Name the graph.");
+      const stored = personal ? `personal:${slug}` : slug;
+      if (!graphs.has(stored)) graphs.set(stored, { name: stored, about: "", rows: [] });
+      const graph = graphs.get(stored);
+      if (!graph) throw new Error("Name the graph.");
+      notify("graphs/changed", { name: stored });
+      return summaryOf(graph);
+    }
+    if (method === "graphs/about") {
+      const { name, about } = (params ?? {}) as { name?: string; about?: string };
+      const graph = graphs.get(name ?? "");
+      if (!graph) throw new Error("That graph is not here.");
+      graph.about = (about ?? "").trim();
+      notify("graphs/changed", { name: graph.name });
+      return summaryOf(graph);
     }
     if (String(method).endsWith("/list")) return [];
     if (method === "channel/send") {
@@ -201,6 +372,8 @@ export function createPagesCore(options: PagesOptions = {}): Core {
         if (!response.ok || !payload.text) throw new Error(payload.error || "Blackboard could not reply");
         const written = takeProjectFiles(payload.text);
         for (const file of written.files) remember(file.path, file.body);
+        const actions = takeChatActions(written.text);
+        applyActions(actions);
         notify("channel/event", {
           kind: "message",
           message: {
@@ -208,7 +381,7 @@ export function createPagesCore(options: PagesOptions = {}): Core {
             from: AGENT,
             to: "user",
             kind: "say",
-            text: written.text || "Done.",
+            text: actions.text || spoken(actions),
             time: Date.now(),
           },
         });
