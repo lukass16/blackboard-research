@@ -1,0 +1,29 @@
+[
+  {
+    "sessionUpdate": "tool_call",
+    "toolCallId": "call_spawn1",
+    "title": "spawnAgent",
+    "kind": "other",
+    "status": "in_progress",
+    "rawInput": {
+      "prompt": "Say hi.",
+      "senderThreadId": "thread_root",
+      "receiverThreadIds": [],
+      "agentsStates": {},
+      "status": "inProgress"
+    }
+  },
+  {
+    "sessionUpdate": "tool_call_update",
+    "toolCallId": "call_spawn1",
+    "title": "spawnAgent",
+    "status": "completed",
+    "rawInput": {
+      "prompt": "Say hi.",
+      "senderThreadId": "thread_root",
+      "receiverThreadIds": ["thread_child"],
+      "agentsStates": { "thread_child": { "status": "running" } },
+      "status": "completed"
+    }
+  }
+]

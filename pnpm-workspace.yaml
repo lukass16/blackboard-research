@@ -1,0 +1,11 @@
+packages:
+  - core
+  - packages/artefact-viewer
+  - web
+
+# Cross-platform `VAR=value cmd` in package scripts.
+shellEmulator: true
+
+# esbuild (behind tsx) needs its postinstall; Electron fetches its binary on first run.
+onlyBuiltDependencies:
+  - esbuild

@@ -1,0 +1,172 @@
+/* Agent message markdown — used by Chat bubbles. */
+
+.chat-md {
+  min-width: 0;
+}
+
+.chat-md > :first-child {
+  margin-top: 0;
+}
+
+.chat-md > :last-child {
+  margin-bottom: 0;
+}
+
+.chat-md p {
+  margin: 0;
+}
+
+.chat-md p + p {
+  margin-top: 2px;
+}
+
+.chat-md h1,
+.chat-md h2,
+.chat-md h3 {
+  margin: 4px 0 2px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.chat-md h1 {
+  font-size: 1.05em;
+}
+
+.chat-md h2 {
+  font-size: 1.02em;
+}
+
+.chat-md h3 {
+  font-size: 1em;
+  color: var(--text-2);
+}
+
+.chat-md hr {
+  margin: 4px 0;
+  border: none;
+  border-top: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+}
+
+.chat-md blockquote {
+  margin: 2px 0;
+  padding: 2px 0 2px 12px;
+  color: var(--text-2);
+}
+
+.chat-md blockquote > :first-child {
+  margin-top: 0;
+}
+
+.chat-md ul,
+.chat-md ol {
+  margin: 2px 0;
+  padding-left: 1.15em;
+}
+
+.chat-md li {
+  margin: 0;
+}
+
+.chat-md li + li {
+  margin-top: 1px;
+}
+
+.chat-md-tasks {
+  list-style: none;
+  padding-left: 0;
+}
+
+.chat-md-task {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.chat-md-task input[type="checkbox"] {
+  margin: 3px 0 0;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+.chat-md-li-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.chat-md :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 0 3px;
+  border-radius: var(--radius);
+  background: var(--code);
+}
+
+.chat-md pre {
+  margin: 2px 0;
+  padding: 6px 8px;
+  overflow: auto;
+  border-radius: var(--radius);
+  background: var(--code);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+
+.chat-md pre code {
+  padding: 0;
+  background: none;
+}
+
+.chat-md-table-wrap {
+  margin: 2px 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.chat-md table {
+  width: max-content;
+  max-width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.chat-md th,
+.chat-md td {
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  text-align: left;
+  vertical-align: top;
+}
+
+.chat-md tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--code) 80%, transparent);
+}
+
+.chat-md th {
+  color: var(--text-2);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--code) 60%, transparent);
+}
+
+.chat-md-math {
+  font-size: 1em;
+}
+
+.chat-md-math-block {
+  margin: 2px 0;
+  overflow-x: auto;
+}
+
+.chat-md .katex {
+  font-size: 1em;
+  color: var(--text);
+}
+
+.chat-link {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

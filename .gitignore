@@ -1,0 +1,36 @@
+node_modules/
+dist/
+.tarball/
+*.log
+
+# Local API keys for dev (read by the desktop dev launcher). Never commit.
+.env
+.DS_Store
+
+# Dev Dock bundle (a renamed Electron.app) and unsigned package output.
+desktop/.dev-app/
+desktop/.package-stage/
+desktop/release/
+
+# Research git of the sample project, created when the core opens it.
+examples/welcome/.lilac/git/
+examples/welcome/.lilac/worktrees/
+examples/welcome/.lilac/outputs/
+examples/welcome/.lilac/runs/
+examples/welcome/.lilac/traces/
+examples/welcome/.lilac/map.md
+examples/welcome/.lilac/env/
+examples/nlse/.lilac/git/
+examples/nlse/.lilac/worktrees/
+examples/nlse/.lilac/outputs/
+examples/nlse/.lilac/runs/
+examples/nlse/.lilac/traces/
+examples/nlse/.lilac/map.md
+examples/nlse/.lilac/env/
+
+# Spend through OpenRouter (a running total, not research).
+examples/welcome/.lilac/spend.json
+examples/nlse/.lilac/spend.json
+
+# The site build of the web app (served at lilac-research.com/app).
+dist-site/

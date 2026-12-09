@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Run status</title>
+<script type="application/json" id="lilac-artefact">
+{"v":1,"id":"a-s7at02","type":"view","title":"Run status","createdBy":"Numerics","createdAt":"2026-11-10T09:00:00Z"}
+</script>
+<style>
+:root { --blue: #2563eb; --orange: #ea580c; --green: #16a34a; --purple: #9333ea; --red: #dc2626; --teal: #0891b2; }
+html { background: #fff; color: #14213d; }
+body { max-width: 56rem; margin: 0 auto; padding: 0 1.25rem; font: 16px/1.5 system-ui, sans-serif; }
+.slide { min-height: min(90vh, 34rem); display: flex; flex-direction: column; justify-content: center;
+  gap: 1rem; padding: 2.5rem 0; border-bottom: 1px solid #e5e7eb; }
+.slide h2 { font-size: clamp(1.7rem, 5vw, 2.6rem); line-height: 1.15; margin: 0; }
+.kicker { margin: 0; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--c, var(--blue)); }
+.note { margin: 0; color: #4b5563; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1rem; }
+.stat { padding: .8rem 1rem; color: #374151; border-radius: 10px; border-top: 5px solid var(--c, var(--blue));
+  background: color-mix(in srgb, var(--c, var(--blue)) 10%, #fff); }
+.stat b { display: block; font-size: 2.2rem; line-height: 1.2; color: var(--c, var(--blue)); }
+.chart svg { width: 100%; height: auto; display: block; }
+.controls { display: flex; gap: 1rem; align-items: center; color: #374151; }
+.controls input { flex: 1; min-width: 0; accent-color: var(--blue); }
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.flow > span { padding: .5rem .9rem; border-radius: 8px; font-weight: 600; color: #14213d;
+  border: 2px solid var(--c, var(--blue)); background: color-mix(in srgb, var(--c, var(--blue)) 14%, #fff); }
+.flow > i { font-style: normal; color: #6b7280; }
+</style>
+</head>
+<body>
+<section class="slide">
+  <p class="kicker" style="--c: var(--green)">Status</p>
+  <h2>The sweep is done; one fit needs a second look</h2>
+  <div class="stats">
+    <div class="stat" style="--c: var(--green)"><b>48</b>runs finished</div>
+    <div class="stat" style="--c: var(--red)"><b>1</b>needs review</div>
+    <div class="stat" style="--c: var(--blue)"><b>3.2 h</b>total time</div>
+  </div>
+  <div class="flow">
+    <span style="--c: var(--teal)">sweep.py</span><i>→</i>
+    <span style="--c: var(--purple)">fit.py</span><i>→</i>
+    <span style="--c: var(--orange)">review</span>
+  </div>
+  <p class="note">Example numbers, for style only.</p>
+</section>
+</body>
+</html>

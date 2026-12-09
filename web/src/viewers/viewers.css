@@ -1,0 +1,412 @@
+/* Read-only viewers: PDF, code, images, diffs. Colors come from the theme variables. */
+
+.file-viewer,
+.diff-viewer,
+.pdf-viewer {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* One quiet header row shared by every viewer. */
+.viewer-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 16px 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.viewer-bar button,
+.viewer-bar select {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  padding: 2px 8px;
+}
+
+.viewer-spacer {
+  flex: 1;
+}
+
+/* Code: CodeMirror, restyled to the page. Token hues come from `--syn-*` in theme.css. */
+.code-viewer {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.code-viewer .cm-editor {
+  height: 100%;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.code-viewer .cm-editor.cm-focused {
+  outline: none;
+}
+
+.code-viewer .cm-scroller {
+  font-family: inherit;
+  line-height: 1.55;
+}
+
+.code-viewer .cm-gutters {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+}
+
+.code-viewer .cm-content {
+  padding-bottom: 24px;
+}
+
+/* File viewer and chat fences share these classes. Inline code is not in here. */
+:is(.code-viewer, .chat-md pre) .tok-comment {
+  color: var(--syn-comment);
+  font-style: italic;
+}
+
+:is(.code-viewer, .chat-md pre) .tok-keyword,
+:is(.code-viewer, .chat-md pre) .tok-typeName,
+:is(.code-viewer, .chat-md pre) .tok-className,
+:is(.code-viewer, .chat-md pre) .tok-heading {
+  color: var(--syn-keyword);
+}
+
+:is(.code-viewer, .chat-md pre) .tok-string,
+:is(.code-viewer, .chat-md pre) .tok-string2 {
+  color: var(--syn-string);
+}
+
+:is(.code-viewer, .chat-md pre) .tok-number,
+:is(.code-viewer, .chat-md pre) .tok-bool,
+:is(.code-viewer, .chat-md pre) .tok-atom {
+  color: var(--syn-number);
+}
+
+:is(.code-viewer, .chat-md pre) .tok-definition,
+:is(.code-viewer, .chat-md pre) .tok-link,
+:is(.code-viewer, .chat-md pre) .tok-url {
+  color: var(--syn-function);
+}
+
+:is(.code-viewer, .chat-md pre) .tok-strong {
+  font-weight: 600;
+}
+
+:is(.code-viewer, .chat-md pre) .tok-emphasis {
+  font-style: italic;
+}
+
+/* PDF: pages stacked on a scrolling canvas. */
+.pdf-pages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  overflow: auto;
+  padding: 8px 16px 24px;
+}
+
+.pdf-page {
+  flex: none;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.pdf-page canvas {
+  display: block;
+}
+
+.pdf-zoom {
+  min-width: 3.5ch;
+  text-align: center;
+}
+
+/* Images and the "can't preview" card. */
+.image-viewer {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+}
+
+.image-viewer img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.preview-card {
+  margin: auto;
+  max-width: 360px;
+  padding: 24px 28px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.preview-card h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.preview-card p {
+  margin: 4px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Diff: one section per file, lines in a four-column grid (old no., new no., sign, text). */
+.diff-files {
+  flex: 1;
+  overflow: auto;
+  padding: 0 16px 24px;
+}
+
+.diff-file {
+  margin-bottom: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.diff-file h3 {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--code);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.diff-path {
+  flex: 1;
+}
+
+.diff-hunk {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+
+.diff-hunk-header {
+  padding: 2px 12px;
+  color: var(--muted);
+  background: var(--callout);
+}
+
+.diff-line {
+  display: grid;
+  grid-template-columns: 4ch 4ch 2ch 1fr;
+  gap: 0 6px;
+  min-width: max-content;
+  padding: 0 12px;
+}
+
+.diff-line.add {
+  background: var(--diff-add);
+}
+
+.diff-line.del {
+  background: var(--diff-del);
+}
+
+.diff-no,
+.diff-sign {
+  color: var(--muted);
+  text-align: right;
+  user-select: none;
+}
+
+.diff-text {
+  white-space: pre;
+}
+
+.diff-note {
+  margin: 0;
+  padding: 8px 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.diff-add-text {
+  color: var(--diff-add-text);
+}
+
+.diff-del-text {
+  color: var(--diff-del-text);
+}
+
+/* The central PDF viewer: a compact tab row over the open PDFs, in the pane's own color with no divider.
+   Tabs are rounded; the active one is set apart by weight and a gentle tonal fill, never by graying others. */
+.viewer-tabbed {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Above the header's blur, which reaches a little into the body. */
+.viewer-tabs {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 0 12px 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.viewer-tab {
+  display: flex;
+  flex: none;
+  align-items: center;
+  max-width: 200px;
+  height: 26px;
+  padding: 0 2px 0 10px;
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.viewer-tab:hover {
+  background: var(--hover);
+}
+
+.viewer-tab.is-active {
+  background: var(--accent-soft);
+}
+
+/* The tooltip's wrapper may shrink, so a long name truncates. */
+.viewer-tab .tip {
+  display: flex;
+  min-width: 0;
+}
+
+.viewer-tab-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+}
+
+.viewer-tab-name svg {
+  flex: none;
+}
+
+.viewer-tab-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* All artefacts: the first tab, an icon only. */
+.viewer-tab-list {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+}
+
+.viewer-tab-list:hover {
+  background: var(--hover);
+}
+
+.viewer-tab-list.is-active {
+  background: var(--accent-soft);
+}
+
+.viewer-tab.is-active .viewer-tab-name {
+  font-weight: 600;
+}
+
+/* The × stays quiet until its tab is hovered or active. */
+.viewer-tab-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 4px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  opacity: 0;
+}
+
+.viewer-tab:hover .viewer-tab-close,
+.viewer-tab.is-active .viewer-tab-close,
+.viewer-tab-close:focus-visible {
+  opacity: 1;
+}
+
+.viewer-tab-close:hover {
+  background: var(--hover);
+}
+
+/* One body per tab; only the active one shows. */
+.viewer-tab-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.viewer-tab-body[hidden] {
+  display: none;
+}
+
+/* Convert to artefact, and how Add to knowledge graph went: last in the header, after zoom. */
+.pdf-actions {
+  display: flex;
+  flex: none;
+  order: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-left: 4px;
+}
+
+.pdf-action-status {
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.pdf-action-problem {
+  max-width: 24ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

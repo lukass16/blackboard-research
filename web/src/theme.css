@@ -1,0 +1,245 @@
+@font-face {
+  font-family: "Geist";
+  src: url("./theme/fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lora";
+  src: url("./theme/fonts/Lora-Variable.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("./theme/fonts/GeistMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+/*
+ * One profile per theme. Dark is the Claude-neutral charcoal ramp; light is a warm off-white
+ * with true dark text. The same hue (lilac, sky, clay, …) is a different lightness in each
+ * profile, so a color stays recognizable and still clears WCAG AA: 4.5:1 for text, 3:1 for
+ * borders and icons. `theme-contrast.test.ts` checks those pairs.
+ */
+:root {
+  color-scheme: dark;
+
+  /* One radius for every control (buttons, toggles, pills, inputs); a larger one for pane surfaces and the composer. */
+  --radius: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-pill: 999px;
+
+  /* One spacing for every form, dialog and confirm: label to control, button to button, row to row, dialog edge. */
+  --gap-field: 6px;
+  --gap-button: 8px;
+  --gap-row: 12px;
+  --pad-dialog: 20px;
+
+  /* Surfaces. Depth is the step from canvas up to selected, not a shadow. */
+  --canvas: #0f0f11; /* the gutter behind every pane */
+  --sidebar: #19191c; /* one surface per pane: header and body share it */
+  --chat: var(--sidebar);
+  --pane: var(--sidebar);
+  --raised: #242428; /* composer, inputs, menus */
+  --bubble: #242428;
+  --hover: #26262b;
+  --selected: #2b2b30;
+  --border: #77777e;
+
+  /* Text, quietest last. Each step still reads on the surface it sits on. */
+  --text: #ededef;
+  --text-2: #c6c6cc;
+  --muted: #a8a8b0;
+  --faint: #9a9aa3;
+
+  /* Chrome hues. Dark profile keeps them light enough to read on charcoal. */
+  --accent: #f4f4f6;
+  --accent-soft: rgba(255, 255, 255, 0.12);
+  --amber: #ffd52e;
+  --rose: #ff3dc8;
+  --sage: #3dff8a;
+  --blue: #4f86ff;
+  --link: var(--blue);
+  --success: var(--sage);
+  --warn: var(--amber);
+  --bad: #ff4d4d;
+
+  /* Meaning, not decoration: goals, questions, live work, finished work, proposals. The same hues as above. */
+  --goal: var(--blue);
+  --question: var(--amber);
+  --status-active: var(--sage);
+  --status-complete: #22c7d6;
+  --proposal: var(--rose);
+
+  /* Roster identities. The stored hex maps here; this profile uses that hex. */
+  --agent-neutral: #ededef; /* lead */
+  --agent-sky: #4f86ff; /* theory */
+  --agent-leaf: #3dff8a; /* numerics */
+  --agent-clay: #ffd52e; /* reviewer */
+  --agent-lilac: #ff3dc8;
+
+  /* Home-screen project swatches. Same hex the desktop saves, in this profile. */
+  --project-clay: #ef6a4c;
+  --project-gold: #f5b82e;
+  --project-leaf: #3ecf6e;
+  --project-teal: #22c7d6;
+  --project-iris: #5b8cff;
+  --project-mauve: #e254d8;
+
+  /* Ask / Plan / Agent. The status row paints the active mode with these. */
+  --mode-ask: #4f86ff;
+  --mode-plan: #ffd52e;
+  --mode-agent: #3dff8a;
+
+  /* Diff rows: a soft wash of sage or rose that the line text still clears. */
+  --diff-add: #16301f;
+  --diff-del: #3a1a22;
+  --diff-add-text: var(--sage);
+  --diff-del-text: var(--rose);
+
+  /* Older names still used across the app. `--bg` is the page color inside a window. */
+  --bg: var(--pane);
+  --float: var(--raised);
+  /* Floating layers (menus, tips, dialogs, composer) are soft translucent glass; panes stay opaque. */
+  --glass: rgb(28 28 32 / 0.6);
+  --glass-blur: blur(20px) saturate(1.4);
+  /* Pane surfaces: frosted glass over the page glow. */
+  --pane-glass: rgb(25 25 28 / 0.68);
+  --glass-edge: inset 0 0 0 1px rgb(255 255 255 / 0.06), inset 0 1px 0 rgb(255 255 255 / 0.05);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.25), 0 8px 24px -12px rgb(0 0 0 / 0.5);
+  --primary: #1f5bff;
+  --primary-text: #ffffff;
+  --glow: color-mix(in srgb, var(--blue) 12%, transparent);
+  /* The quiet divider/outline: a whisper of text color, never a bright hairline. */
+  --line: rgba(255, 255, 255, 0.06);
+  --code: rgba(255, 255, 255, 0.05);
+  --callout: rgba(255, 255, 255, 0.04);
+
+  /* Syntax. The same hues as the rest of the page, so code stays in the black-and-white UI. */
+  --syn-keyword: #ff6fd5;
+  --syn-string: var(--sage);
+  --syn-number: var(--amber);
+  --syn-comment: var(--muted);
+  --syn-function: #7aa2ff;
+
+  /* Terminal (xterm ANSI). Hues match accents above; hex tuned for AA on --terminal-bg. */
+  --terminal-bg: var(--pane);
+  --terminal-fg: var(--text);
+  --terminal-cursor: var(--accent);
+  --terminal-selection: rgba(255, 255, 255, 0.22);
+  --terminal-black: #949490;
+  --terminal-red: #e8a4b0;
+  --terminal-green: #9fc4a0;
+  --terminal-yellow: #dcc18a;
+  --terminal-blue: #9eb8e6;
+  --terminal-magenta: #c8b8e6;
+  --terminal-cyan: #8ec6cc;
+  --terminal-white: #d8d7d3;
+  --terminal-bright-black: #b4b4b0;
+  --terminal-bright-red: #f0b8c2;
+  --terminal-bright-green: #b4d8b6;
+  --terminal-bright-yellow: #ecd9a8;
+  --terminal-bright-blue: #b4c8ee;
+  --terminal-bright-magenta: #d8ccf0;
+  --terminal-bright-cyan: #a8d8dc;
+  --terminal-bright-white: #f2f1ed;
+
+  --font-ui: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-note: var(--font-ui);
+  /* Text meant to be read like an artefact; the "Reading font" setting swaps it. */
+  --font-reading: Lora, Georgia, "Iowan Old Style", Palatino, "Times New Roman", serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  background: var(--canvas);
+  color: var(--text);
+  font-family: var(--font-ui);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Warm off-white. Canvas is the desk; raised is the paper. */
+  --canvas: #f5f5f6;
+  --sidebar: #ffffff;
+  --chat: var(--sidebar);
+  --pane: var(--sidebar);
+  --raised: #efeff1;
+  --bubble: #efeff1;
+  --hover: #ececef;
+  --selected: #e6e6ea;
+  --border: #74747c;
+
+  --text: #17171a;
+  --text-2: #3f3f46;
+  --muted: #55555f;
+  --faint: #5f5f69;
+  --syn-keyword: #b0106a;
+  --syn-string: #086a30;
+  --syn-number: #7a5400;
+  --syn-function: #1a4fe0;
+
+  /* Same hues as dark, darkened so they read as text on the warm paper. */
+  --accent: #111113;
+  --accent-soft: rgba(0, 0, 0, 0.08);
+  --amber: #8a6200;
+  --rose: #c4127a;
+  --sage: #0a7a37;
+  --bad: #c62828;
+  --blue: #1f5bff;
+
+  --agent-neutral: #3f3f46;
+  --agent-sky: #1f5bff;
+  --agent-leaf: #0a7a37;
+  --agent-clay: #8a6200;
+  --agent-lilac: #c4127a;
+
+  --project-clay: #b03a0a;
+  --project-gold: #8a5206;
+  --project-leaf: #11702f;
+  --project-teal: #0e7490;
+  --project-iris: #1d4ed8;
+  --project-mauve: #a21caf;
+
+  --status-complete: #0e7490;
+
+  --mode-ask: #1f5bff;
+  --mode-plan: #8a6200;
+  --mode-agent: #0a7a37;
+
+  --diff-add: #dcf3e4;
+  --diff-del: #fbe0e5;
+
+  --glass: rgb(255 255 255 / 0.68);
+  --pane-glass: rgb(255 255 255 / 0.72);
+  --glass-edge: inset 0 0 0 1px rgb(0 0 0 / 0.045), inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --shadow: 0 1px 2px rgb(20 20 30 / 0.04), 0 8px 24px -12px rgb(20 20 40 / 0.14);
+  --line: rgba(0, 0, 0, 0.06);
+  --code: rgba(0, 0, 0, 0.045);
+  --callout: rgba(0, 0, 0, 0.035);
+
+  --terminal-selection: rgba(0, 0, 0, 0.14);
+  --terminal-black: #6f6f6b;
+  --terminal-red: #9a4058;
+  --terminal-green: #3d6844;
+  --terminal-yellow: #7a5c28;
+  --terminal-blue: #3d5c88;
+  --terminal-magenta: #6a5888;
+  --terminal-cyan: #3a6870;
+  --terminal-white: #4a4a47;
+  --terminal-bright-black: #5c5c58;
+  --terminal-bright-red: #8a3a52;
+  --terminal-bright-green: #3d6844;
+  --terminal-bright-yellow: #7a5c28;
+  --terminal-bright-blue: #3d5c88;
+  --terminal-bright-magenta: #6a5888;
+  --terminal-bright-cyan: #3a6870;
+  --terminal-bright-white: #1f1f1d;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}

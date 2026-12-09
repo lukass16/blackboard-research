@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Damped oscillator</title>
+<script type="application/json" id="lilac-artefact">
+{"v":1,"id":"a-d4mp01","type":"view","title":"Damped oscillator","createdBy":"Theory","createdAt":"2026-11-10T09:00:00Z"}
+</script>
+<style>
+:root { --blue: #2563eb; --orange: #ea580c; --green: #16a34a; --purple: #9333ea; --red: #dc2626; --teal: #0891b2; }
+html { background: #fff; color: #14213d; }
+body { max-width: 56rem; margin: 0 auto; padding: 0 1.25rem; font: 16px/1.5 system-ui, sans-serif; }
+.slide { min-height: min(90vh, 34rem); display: flex; flex-direction: column; justify-content: center;
+  gap: 1rem; padding: 2.5rem 0; border-bottom: 1px solid #e5e7eb; }
+.slide h2 { font-size: clamp(1.7rem, 5vw, 2.6rem); line-height: 1.15; margin: 0; }
+.kicker { margin: 0; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--c, var(--blue)); }
+.note { margin: 0; color: #4b5563; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1rem; }
+.stat { padding: .8rem 1rem; color: #374151; border-radius: 10px; border-top: 5px solid var(--c, var(--blue));
+  background: color-mix(in srgb, var(--c, var(--blue)) 10%, #fff); }
+.stat b { display: block; font-size: 2.2rem; line-height: 1.2; color: var(--c, var(--blue)); }
+.chart svg { width: 100%; height: auto; display: block; }
+.controls { display: flex; gap: 1rem; align-items: center; color: #374151; }
+.controls input { flex: 1; min-width: 0; accent-color: var(--blue); }
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.flow > span { padding: .5rem .9rem; border-radius: 8px; font-weight: 600; color: #14213d;
+  border: 2px solid var(--c, var(--blue)); background: color-mix(in srgb, var(--c, var(--blue)) 14%, #fff); }
+.flow > i { font-style: normal; color: #6b7280; }
+</style>
+</head>
+<body>
+<section class="slide">
+  <p class="kicker">Damped oscillator</p>
+  <h2>Damping decides how fast a swing dies out</h2>
+  <div class="flow">
+    <span style="--c: var(--blue)">Push</span><i>→</i>
+    <span style="--c: var(--green)">Swing</span><i>→</i>
+    <span style="--c: var(--orange)">Friction removes energy</span><i>→</i>
+    <span style="--c: var(--purple)">Rest</span>
+  </div>
+  <p class="note">Three slides: the picture, the knob, the numbers.</p>
+</section>
+
+<section class="slide" style="--c: var(--orange)">
+  <p class="kicker">Try it</p>
+  <h2>More damping, shorter envelope</h2>
+  <div class="chart" id="plot"></div>
+  <label class="controls">Damping γ <input id="gamma" type="range" min="0.05" max="1" step="0.05" value="0.25"><output id="out">0.25</output></label>
+</section>
+
+<section class="slide" style="--c: var(--green)">
+  <p class="kicker">Numbers</p>
+  <h2>Half the swing is gone within a few cycles</h2>
+  <div class="stats">
+    <div class="stat" style="--c: var(--orange)"><b id="half">-</b>time to half amplitude</div>
+    <div class="stat" style="--c: var(--blue)"><b>2π</b>one undamped period</div>
+  </div>
+  <p class="note">Amplitude follows e<sup>−γt</sup>; the blue line is the undamped swing.</p>
+</section>
+<script>
+function chart(el, series, o = {}) {
+  const W = 640, H = 320, m = { l: 48, r: 64, t: 24, b: 36 };
+  const palette = ["#2563eb", "#ea580c", "#16a34a", "#9333ea", "#dc2626", "#0891b2"];
+  const dashes = ["", "7 4", "2 3", "8 3 2 3"];
+  const [x0, x1] = o.xlim ?? [Math.min(...series.flatMap((s) => s.x)), Math.max(...series.flatMap((s) => s.x))];
+  const [y0, y1] = o.ylim ?? [Math.min(...series.flatMap((s) => s.y)), Math.max(...series.flatMap((s) => s.y))];
+  const px = (x) => m.l + ((x - x0) / (x1 - x0)) * (W - m.l - m.r);
+  const py = (y) => H - m.b - ((y - y0) / (y1 - y0)) * (H - m.t - m.b);
+  const ticks = (a, b) => Array.from({ length: 5 }, (_, i) => a + ((b - a) * i) / 4);
+  const fmt = (v) => +v.toPrecision(3);
+  const grid = ticks(y0, y1).map((v) => `<line x1="${m.l}" x2="${W - m.r}" y1="${py(v)}" y2="${py(v)}" stroke="#e5e7eb"/><text x="${m.l - 6}" y="${py(v) + 4}" text-anchor="end">${fmt(v)}</text>`).join("");
+  const xt = ticks(x0, x1).map((v) => `<text x="${px(v)}" y="${H - m.b + 16}" text-anchor="middle">${fmt(v)}</text>`).join("");
+  const lines = series.map((s, i) => {
+    const color = s.color ?? palette[i % palette.length];
+    const pts = s.x.map((x, j) => `${px(x)},${py(s.y[j])}`);
+    return `<polyline fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round" stroke-dasharray="${s.dash ?? dashes[i % 4]}" points="${pts.join(" ")}"/><text x="${W - m.r + 6}" y="${py(s.y.at(-1)) + 4}" fill="${color}" font-weight="700">${s.name}</text>`;
+  }).join("");
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.ylabel ?? "chart"}" font-size="12" fill="#4b5563">${grid}${xt}${lines}<text x="${(W + m.l - m.r) / 2}" y="${H - 2}" text-anchor="middle">${o.xlabel ?? ""}</text><text x="${m.l}" y="12">${o.ylabel ?? ""}</text></svg>`;
+}
+
+const slider = document.getElementById("gamma");
+function draw() {
+  const g = +slider.value;
+  document.getElementById("out").textContent = g.toFixed(2);
+  document.getElementById("half").textContent = (Math.LN2 / g).toFixed(1);
+  const t = Array.from({ length: 201 }, (_, i) => i * 0.1);
+  chart(document.getElementById("plot"), [
+    { name: "γ=0", x: t, y: t.map((v) => Math.cos(2 * Math.PI * v / 6.28)), color: "#2563eb" },
+    { name: "γ", x: t, y: t.map((v) => Math.exp(-g * v) * Math.cos(2 * Math.PI * v / 6.28)), color: "#ea580c" },
+  ], { xlabel: "time", ylabel: "displacement", ylim: [-1, 1] });
+}
+slider.addEventListener("input", draw);
+draw();
+</script>
+</body>
+</html>

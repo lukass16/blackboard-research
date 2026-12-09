@@ -1,0 +1,130 @@
+{
+  "id": "https://openalex.org/W4327550249",
+  "doi": "https://doi.org/10.1126/science.ade2574",
+  "title": "Evolutionary-scale prediction of atomic-level protein structure with a language model",
+  "publication_year": 2023,
+  "authorships": [
+    {
+      "author": {
+        "display_name": "Zeming Lin"
+      }
+    },
+    {
+      "author": {
+        "display_name": "Halil Akin"
+      }
+    },
+    {
+      "author": {
+        "display_name": "Roshan Rao"
+      }
+    },
+    {
+      "author": {
+        "display_name": "Brian Hie"
+      }
+    },
+    {
+      "author": {
+        "display_name": "Zhongkai Zhu"
+      }
+    },
+    {
+      "author": {
+        "display_name": "Wenting Lu"
+      }
+    }
+  ],
+  "primary_location": {
+    "source": {
+      "display_name": "Science"
+    }
+  },
+  "publication_date": "2023-03-16",
+  "referenced_works": [
+    "https://openalex.org/W1514077080",
+    "https://openalex.org/W1968426398",
+    "https://openalex.org/W1979762151",
+    "https://openalex.org/W2008545402",
+    "https://openalex.org/W2045435533",
+    "https://openalex.org/W2055043387",
+    "https://openalex.org/W2059117301",
+    "https://openalex.org/W2079145130",
+    "https://openalex.org/W2084312697",
+    "https://openalex.org/W2101234009",
+    "https://openalex.org/W2102461176",
+    "https://openalex.org/W2106694138",
+    "https://openalex.org/W2118756701",
+    "https://openalex.org/W2140564438",
+    "https://openalex.org/W2146891463",
+    "https://openalex.org/W2161151688",
+    "https://openalex.org/W2171641243",
+    "https://openalex.org/W2508425869",
+    "https://openalex.org/W2770647690",
+    "https://openalex.org/W2780845733",
+    "https://openalex.org/W2786672974",
+    "https://openalex.org/W2800392236",
+    "https://openalex.org/W2893348872",
+    "https://openalex.org/W2896457183",
+    "https://openalex.org/W2898364362",
+    "https://openalex.org/W2918063357",
+    "https://openalex.org/W2945785363",
+    "https://openalex.org/W2949342052",
+    "https://openalex.org/W2949867299",
+    "https://openalex.org/W2950954328",
+    "https://openalex.org/W2951599627",
+    "https://openalex.org/W2952317511",
+    "https://openalex.org/W2963341956",
+    "https://openalex.org/W2980789587",
+    "https://openalex.org/W2984894304",
+    "https://openalex.org/W2995514860",
+    "https://openalex.org/W2997234557",
+    "https://openalex.org/W2998108143",
+    "https://openalex.org/W2999044305",
+    "https://openalex.org/W3030163527",
+    "https://openalex.org/W3036737467",
+    "https://openalex.org/W3037620288",
+    "https://openalex.org/W3096951695",
+    "https://openalex.org/W3111174583",
+    "https://openalex.org/W3121000782",
+    "https://openalex.org/W3129831491",
+    "https://openalex.org/W3133458480",
+    "https://openalex.org/W3146944767",
+    "https://openalex.org/W3166142427",
+    "https://openalex.org/W3177500196",
+    "https://openalex.org/W3177828909",
+    "https://openalex.org/W3179485843",
+    "https://openalex.org/W3183475563",
+    "https://openalex.org/W3186179742",
+    "https://openalex.org/W3198002980",
+    "https://openalex.org/W3198923619",
+    "https://openalex.org/W3202105508",
+    "https://openalex.org/W3211795435",
+    "https://openalex.org/W4210494137",
+    "https://openalex.org/W4223581484",
+    "https://openalex.org/W4224308101",
+    "https://openalex.org/W4281291878",
+    "https://openalex.org/W4281790889",
+    "https://openalex.org/W4286488966",
+    "https://openalex.org/W4286669150",
+    "https://openalex.org/W4296031103",
+    "https://openalex.org/W4296032638",
+    "https://openalex.org/W4300861364",
+    "https://openalex.org/W4319029105",
+    "https://openalex.org/W4375858802",
+    "https://openalex.org/W4385737488",
+    "https://openalex.org/W4388024559",
+    "https://openalex.org/W4388979610",
+    "https://openalex.org/W4392302569",
+    "https://openalex.org/W4396895148",
+    "https://openalex.org/W4402902773",
+    "https://openalex.org/W7098124190",
+    "https://openalex.org/W7133224126"
+  ],
+  "primary_topic": {
+    "display_name": "Protein Structure and Dynamics",
+    "field": {
+      "display_name": "Biochemistry, Genetics and Molecular Biology"
+    }
+  }
+}

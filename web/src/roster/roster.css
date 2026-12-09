@@ -1,0 +1,267 @@
+/* The Roster window: the team, where it came from, and its history. Agent color is the only color
+   here besides the state chips. Rows are separated by spacing, not lines. */
+.roster-window {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px;
+  font-size: 13px;
+}
+
+.roster-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.roster-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.roster-chip {
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.roster-chip.edited {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 14%, transparent);
+}
+
+.roster-chip.update {
+  color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 14%, transparent);
+}
+
+.roster-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-button);
+  margin-left: auto;
+}
+
+.roster-window button,
+.roster-gallery .roster-history button {
+  padding: 5px 12px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.roster-window button:hover:not(:disabled),
+.roster-gallery .roster-history button:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.roster-window button[aria-pressed="true"] {
+  background: var(--selected);
+}
+
+.roster-window button:disabled {
+  color: var(--faint);
+}
+
+.roster-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.roster-note.error {
+  color: var(--bad);
+}
+
+.roster-panel {
+  display: flex;
+  gap: var(--gap-button);
+  padding: 10px;
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+
+.roster-panel.list {
+  flex-direction: column;
+  gap: 2px;
+}
+
+.roster-panel input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 10px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--pane);
+  color: var(--text);
+  font: inherit;
+}
+
+.roster-panel.list .roster-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  text-align: left;
+}
+
+.roster-pick-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+.roster-version,
+.roster-hint,
+.roster-empty,
+.roster-when,
+.roster-current {
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.roster-hint,
+.roster-empty {
+  margin: 4px 6px 0;
+}
+
+.roster-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.roster-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--agent-color);
+}
+
+.roster-team {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.roster-team li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.roster-section {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.roster-history {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.roster-history li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.roster-when {
+  flex: none;
+  width: 84px;
+}
+
+.roster-note-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Create project: the Roster row, a plain select beside the picked team's colors. */
+.roster-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dialog select {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
+
+.dialog select:focus {
+  outline: none;
+  border-color: var(--accent-soft);
+}
+
+.dialog select option {
+  background: var(--pane);
+  color: var(--text);
+}
+
+/* Rosters page: the cards come from the home screen; a card's colors sit between its name and its meta. */
+.roster-gallery {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 860px;
+}
+
+.roster-gallery h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.roster-gallery .cards {
+  margin-top: 8px;
+}
+
+.roster-gallery .card-open {
+  gap: 8px;
+}
+
+.roster-gallery .card-name .card-meta {
+  font-weight: 400;
+}
+
+.roster-detail-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 14px;
+}
