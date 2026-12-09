@@ -1,8 +1,15 @@
 /* Landing page. The board matches the chalk mark's ground. */
 @font-face {
+  font-family: "Geist";
+  src: url("/fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
   font-family: "Lora";
   src: url("/fonts/Lora-Variable.woff2") format("woff2");
-  font-weight: 400 700;
+  font-weight: 700;
   font-display: swap;
 }
 
@@ -11,11 +18,11 @@
   --board: #0e100f;
   --chalk: #f3efe6;
   --dust: #c9c3b6;
-  --font: "Lora", Georgia, "Iowan Old Style", Palatino, "Times New Roman", serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   background: var(--board);
   color: var(--chalk);
   font-family: var(--font);
-  font-weight: 700;
+  font-weight: 400;
 }
 
 * {
@@ -33,7 +40,7 @@ body {
 
 a {
   color: inherit;
-  font-weight: 700;
+  font-weight: 400;
   text-decoration: none;
   border-bottom: 1px solid rgba(243, 239, 230, 0.45);
   padding-bottom: 0.08em;
@@ -66,6 +73,7 @@ a:focus-visible {
 
 .wordmark {
   margin: 0;
+  font-family: "Lora", Georgia, "Iowan Old Style", Palatino, "Times New Roman", serif;
   font-size: clamp(1.5rem, 2vw, 1.85rem);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -91,7 +99,7 @@ h1 {
   margin: 1.6rem 0 0;
   max-width: 8em;
   font-size: clamp(3.15rem, 7vw, 5.75rem);
-  font-weight: 700;
+  font-weight: 400;
   letter-spacing: -0.035em;
   line-height: 0.98;
 }
@@ -100,7 +108,7 @@ h1 {
   margin: 1.5rem 0 0;
   max-width: 16em;
   font-size: clamp(1.25rem, 2.1vw, 1.6rem);
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.35;
   color: var(--dust);
 }
@@ -134,7 +142,7 @@ figcaption {
   margin: 0;
   color: var(--dust);
   font-size: 1.05rem;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 figcaption img {
@@ -158,7 +166,7 @@ figcaption img {
 .reading p {
   margin: 0 0 1.15em;
   font-size: clamp(1.4rem, 2.3vw, 1.85rem);
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.4;
 }
 
