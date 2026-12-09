@@ -111,7 +111,7 @@ export function connectCore({ local, streamUrl, onCore }: CoreSource): () => voi
 export function useCore(): Core | undefined {
   const [core, setCore] = useState<Core>();
   useEffect(() => {
-    // GitHub Pages has no core. Chat goes to the proxy, which holds the OpenRouter key.
+    // The public host has no core. Chat goes to the proxy, which holds the OpenRouter key.
     if (isPagesChat(window.location.hostname, Boolean(window.lilac), pageSiteBridge() !== undefined)) {
       setCore(createPagesCore());
       return;

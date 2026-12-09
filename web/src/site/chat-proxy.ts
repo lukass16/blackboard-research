@@ -1,5 +1,5 @@
 /**
- * Public address of the chat proxy. The OpenRouter key is not in this repository.
- * Deploy fills this in; an empty string means the proxy URL is not wired yet.
+ * Same-origin chat proxy. CloudFront sends `/chat` to the Lambda.
+ * The OpenRouter key is not in this repository.
  */
-export const CHAT_PROXY_URL = "";
+export const CHAT_PROXY_URL = "/chat";

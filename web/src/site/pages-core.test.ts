@@ -4,9 +4,9 @@ import { createPagesCore, isPagesChat, isPublicHostname } from "./pages-core";
 
 test("the public site is the pages host, not a shell, a hosted env, or a machine with no proxy URL", () => {
   assert.equal(isPublicHostname("blackboard-research.com"), true);
-  assert.equal(isPublicHostname("lukass16.github.io"), true);
+  assert.equal(isPublicHostname("d111111abcdef8.cloudfront.net"), true);
   assert.equal(isPublicHostname("localhost"), false);
-  assert.equal(isPagesChat("blackboard-research.com", false, false), false);
+  assert.equal(isPagesChat("blackboard-research.com", false, false), true);
   assert.equal(isPagesChat("blackboard-research.com", true, false), false);
   assert.equal(isPagesChat("blackboard-research.com", false, true), false);
 });

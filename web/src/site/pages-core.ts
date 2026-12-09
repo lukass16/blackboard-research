@@ -14,12 +14,12 @@ const member = {
   coordinator: true,
 };
 
-/** Hosts that serve the static site. */
+/** Hosts that serve the static site. The CloudFront name works before the custom domain does. */
 export function isPublicHostname(hostname: string) {
   return (
     hostname === "blackboard-research.com" ||
     hostname === "www.blackboard-research.com" ||
-    hostname.endsWith(".github.io")
+    hostname.endsWith(".cloudfront.net")
   );
 }
 

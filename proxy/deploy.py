@@ -126,7 +126,13 @@ def ensure_function(lambda_client, role_arn, code):
             Environment={"Variables": {"SECRET_ID": SECRET_ID}},
         )
         waiter.wait(FunctionName=FUNCTION_NAME)
-    lambda_client.put_function_concurrency(FunctionName=FUNCTION_NAME, ReservedConcurrentExecutions=2)
+    # A small account concurrency quota cannot reserve executions and still
+    # keep ten unreserved. The function still runs on the shared pool.
+    try:
+        lambda_client.put_function_concurrency(FunctionName=FUNCTION_NAME, ReservedConcurrentExecutions=2)
+    except ClientError as error:
+        if error.response["Error"]["Code"] != "InvalidParameterValueException":
+            raise
     config = lambda_client.get_function_configuration(FunctionName=FUNCTION_NAME)
     names = sorted((config.get("Environment") or {}).get("Variables") or {})
     if "OPENROUTER_API_KEY" in names:
@@ -135,19 +141,24 @@ def ensure_function(lambda_client, role_arn, code):
     return config["FunctionArn"]
 
 
-def ensure_url(lambda_client):
-    statement = "blackboard-chat-public"
+def allow_public(lambda_client, statement_id, action, extra):
     try:
         lambda_client.add_permission(
             FunctionName=FUNCTION_NAME,
-            StatementId=statement,
-            Action="lambda:InvokeFunctionUrl",
+            StatementId=statement_id,
+            Action=action,
             Principal="*",
-            FunctionUrlAuthType="NONE",
+            **extra,
         )
     except ClientError as error:
         if error.response["Error"]["Code"] != "ResourceConflictException":
             raise
+
+
+def ensure_url(lambda_client):
+    # Function URLs need both permissions. InvokeFunctionUrl alone returns 403.
+    allow_public(lambda_client, "blackboard-chat-public", "lambda:InvokeFunctionUrl", {"FunctionUrlAuthType": "NONE"})
+    allow_public(lambda_client, "blackboard-chat-invoke", "lambda:InvokeFunction", {"InvokedViaFunctionUrl": True})
     cors = {
         "AllowOrigins": ORIGINS,
         "AllowMethods": ["GET", "POST"],
