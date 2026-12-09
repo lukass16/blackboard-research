@@ -1399,7 +1399,7 @@ button.access-mark {
   border-radius: 50%;
 }
 
-/* Home: the flower, two actions, then the saved projects as cards. */
+/* Home: the chalk mark, two actions, then the saved projects as cards. */
 .home-body {
   flex: 1;
   min-height: 0;
@@ -1423,6 +1423,13 @@ button.access-mark {
   display: block;
   flex: none;
   object-fit: contain;
+  background: transparent;
+  /* The file's black ground drops out on the dark board. Light keeps the square. */
+  mix-blend-mode: screen;
+}
+
+:root[data-theme="light"] .logo-mark {
+  mix-blend-mode: normal;
   background: #000;
 }
 
@@ -5110,8 +5117,8 @@ button.channel-working {
 }
 
 /*
- * App identity (matches the site): neutral near-black or clean light, frosted glass panes, one faint blue
- * glow plus a light grain behind everything, Geist sans, pill buttons, neon only in small marks.
+ * App identity (matches the site): near-black board or clean light, solid slate panes, a faint chalk
+ * dot grid and corner ticks, Geist sans, Lora for the wordmark, one cyan accent on the send control.
  */
 .app,
 .shell {
@@ -5123,18 +5130,31 @@ body::after {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -1;
   pointer-events: none;
 }
 
 body::before {
-  background: radial-gradient(70% 60% at 100% 0%, var(--glow, transparent), transparent 70%);
+  z-index: -1;
 }
 
 body::after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.07;
-  mask-image: linear-gradient(#000, transparent 70%);
+  z-index: 40;
+}
+
+body::before {
+  background-image: radial-gradient(var(--grid-dot, transparent) 1px, transparent 1.2px);
+  background-size: 24px 24px;
+}
+
+/* 4×4 corner ticks on the shell, at half strength. */
+body::after {
+  inset: 14px;
+  opacity: 0.5;
+  background:
+    linear-gradient(var(--tick, transparent), var(--tick, transparent)) 0 0 / 4px 4px no-repeat,
+    linear-gradient(var(--tick, transparent), var(--tick, transparent)) 100% 0 / 4px 4px no-repeat,
+    linear-gradient(var(--tick, transparent), var(--tick, transparent)) 0 100% / 4px 4px no-repeat,
+    linear-gradient(var(--tick, transparent), var(--tick, transparent)) 100% 100% / 4px 4px no-repeat;
 }
 
 /* Panes: frosted glass with a faint inner edge. The sidebar stays flat on the page. */

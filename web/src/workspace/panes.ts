@@ -197,7 +197,7 @@ function upgradeParams(params: unknown): WindowParams | undefined {
  * A saved layout, repaired rather than dropped: unknown or repeated panes are skipped, the Channel is put
  * back in the centre (and added if missing), any other pane found there (an old "expand to centre") goes
  * home to its column, and a lost Agents or Threads section returns to the left column.
- * Files, Artefacts and Knowledge are not brought back.
+ * Files and Artefacts are not brought back. The old Knowledge sidebar section is not either; the Knowledge window is.
  */
 export function parsePanes(raw: string | null): PaneLayout {
   let value: unknown;
@@ -211,7 +211,7 @@ export function parsePanes(raw: string | null): PaneLayout {
   for (const item of value) {
     const { area, minimized, size, zoom, ...saved } = (item ?? {}) as Partial<PaneState>;
     const params = upgradeParams(saved.params);
-    if (params?.kind === "knowledge" || params?.kind === "artefact") continue;
+    if (params?.kind === "artefact") continue;
     // The old PDF viewer pane is the viewer's now.
     const id = saved.id === "pdfs" || saved.id === "artefact" ? "" : saved.id;
     if (
