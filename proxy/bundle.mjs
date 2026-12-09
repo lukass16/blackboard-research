@@ -18,6 +18,8 @@ await esbuild.build({
   target: "node22",
   format: "cjs",
   outfile,
+  // The Lambda runtime provides the AWS SDK. Bundling it needs a local install the proxy does not have.
+  external: ["@aws-sdk/*"],
   plugins: [
     {
       name: "inline-skill",
