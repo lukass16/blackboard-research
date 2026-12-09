@@ -406,6 +406,10 @@ def main():
     distribution_id, cloudfront_domain = ensure_distribution(cf, config)
     allow_cloudfront(s3, distribution_id)
     point_zone(route53, zone_id, cloudfront_domain)
+    cf.create_invalidation(
+        DistributionId=distribution_id,
+        InvalidationBatch={"Paths": {"Quantity": 1, "Items": ["/*"]}, "CallerReference": str(time.time())},
+    )
     say(f"files {count}")
     say(f"cloudfront {cloudfront_domain}")
     say(f"distribution {distribution_id}")
