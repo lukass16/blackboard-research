@@ -34,3 +34,4 @@ examples/nlse/.lilac/spend.json
 
 # The site build of the web app (served at lilac-research.com/app).
 dist-site/
+dist-claims/

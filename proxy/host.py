@@ -143,7 +143,7 @@ function handler(event) {
   var preview = host.indexOf(".cloudfront.net") !== -1;
   if (preview) request.headers["x-blackboard-preview"] = { value: "1" };
   var uri = request.uri;
-  if (uri === "/chat") return request;
+  if (uri === "/chat" || uri === "/paper") return request;
   if (uri === "/app" || uri === "/app/") uri = "/app/index.html";
   else if (uri.indexOf("/app/") === 0 && uri.indexOf(".") === -1) uri = "/app/index.html";
   if (preview) {
@@ -271,6 +271,22 @@ def allow_cloudfront(s3, distribution_id):
     )
 
 
+def ensure_paper_route(cf, distribution_id):
+    """arXiv abstracts. Same origin as chat, and not rewritten onto the preview prefix."""
+    current = cf.get_distribution_config(Id=distribution_id)
+    config = current["DistributionConfig"]
+    behaviors = config.setdefault("CacheBehaviors", {"Quantity": 0, "Items": []})
+    items = behaviors.setdefault("Items", [])
+    if any(item.get("PathPattern") == "/paper" for item in items):
+        return
+    chat = next(item for item in items if item.get("PathPattern") == "/chat")
+    paper = json.loads(json.dumps(chat))
+    paper["PathPattern"] = "/paper"
+    items.append(paper)
+    behaviors["Quantity"] = len(items)
+    cf.update_distribution(Id=distribution_id, IfMatch=current["ETag"], DistributionConfig=config)
+
+
 def ensure_preview_routing(cf, distribution_id, function_arn):
     """Chat on the preview hostname needs the same viewer function, so the model can write artefacts."""
     current = cf.get_distribution_config(Id=distribution_id)
@@ -388,8 +404,10 @@ def point_zone(route53, zone_id, cloudfront_domain):
 
 
 def main():
-    dist = Path(sys.argv[1])
-    bundle = Path(sys.argv[2])
+    preview = "--preview" in sys.argv[1:]
+    args = [item for item in sys.argv[1:] if item != "--preview"]
+    dist = Path(args[0]) if args else Path()
+    bundle = Path(args[1]) if len(args) > 1 else Path()
     if not dist.is_dir() or not bundle.is_file():
         sys.stderr.write("need the built site directory and the lambda bundle\n")
         sys.exit(1)
@@ -399,8 +417,6 @@ def main():
     lambda_client = session.client("lambda")
     s3 = session.client("s3")
     cf = session.client("cloudfront")
-    route53 = session.client("route53")
-    acm = session.client("acm", region_name="us-east-1")
 
     # A later run can refresh the site without the key. The secret stays in Secrets Manager.
     if os.environ.get("OPENROUTER_API_KEY"):
@@ -415,8 +431,30 @@ def main():
     s3_domain = ensure_bucket(s3, session.region_name)
     # New pages go to the preview prefix. The custom domains keep the objects already at the bucket root.
     count = upload_site(s3, dist, "preview/")
-    oac_id = origin_access(cf)
     function_arn = viewer_function(cf)
+
+    # Preview publish stops here: no DNS change, no bucket-root replace.
+    if preview:
+        distribution_id, cloudfront_domain = find_distribution(cf)
+        if not distribution_id:
+            sys.exit(1)
+        ensure_paper_route(cf, distribution_id)
+        cf.create_invalidation(
+            DistributionId=distribution_id,
+            InvalidationBatch={
+                "Paths": {"Quantity": 1, "Items": ["/preview/*"]},
+                "CallerReference": str(time.time()),
+            },
+        )
+        say(f"files {count}")
+        say(f"cloudfront {cloudfront_domain}")
+        say(f"distribution {distribution_id}")
+        say(f"function {function_url}")
+        return
+
+    route53 = session.client("route53")
+    acm = session.client("acm", region_name="us-east-1")
+    oac_id = origin_access(cf)
     cache_disabled = managed_policy(cf, "cache", "Managed-CachingDisabled")
     cache_optimized = managed_policy(cf, "cache", "Managed-CachingOptimized")
     all_viewer = managed_policy(cf, "origin", "Managed-AllViewerExceptHostHeader")
@@ -434,6 +472,7 @@ def main():
         certificate=cert_arn if cert_status == "ISSUED" else None,
     )
     distribution_id, cloudfront_domain = ensure_distribution(cf, config)
+    ensure_paper_route(cf, distribution_id)
     ensure_preview_routing(cf, distribution_id, function_arn)
     allow_cloudfront(s3, distribution_id)
     point_zone(route53, zone_id, cloudfront_domain)

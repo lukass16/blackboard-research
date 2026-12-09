@@ -1,5 +1,5 @@
 import { GetSecretValueCommand, SecretsManagerClient } from "@aws-sdk/client-secrets-manager";
-import { complete, MODEL, messagesFrom } from "./chat.mjs";
+import { arxivAbstract, arxivIdFrom, complete, MODEL, messagesFrom } from "./chat.mjs";
 
 const secrets = new SecretsManagerClient({});
 let keyPromise;
@@ -27,6 +27,21 @@ function response(statusCode, body) {
 /** Function URL handler. The key is loaded from Secrets Manager and never written to the response or logs. */
 export async function handler(event) {
   const method = event.requestContext?.http?.method ?? "GET";
+  const path = event.rawPath ?? event.requestContext?.http?.path ?? "";
+  if (method === "GET" && (path === "/paper" || path.endsWith("/paper"))) {
+    try {
+      const id = arxivIdFrom(new URLSearchParams(event.rawQueryString ?? "").get("id") ?? "");
+      if (!id) return response(400, { error: "Send an arXiv id" });
+      const xml = await fetch(`https://export.arxiv.org/api/query?id_list=${encodeURIComponent(id)}`).then(
+        (result) => result.text(),
+      );
+      const paper = arxivAbstract(xml);
+      if (!paper) return response(404, { error: "That arXiv id has no abstract" });
+      return response(200, paper);
+    } catch {
+      return response(502, { error: "Could not reach arXiv" });
+    }
+  }
   if (method === "GET") return response(200, { ok: true, model: MODEL });
   if (method !== "POST") return response(405, { error: "POST only" });
   try {
