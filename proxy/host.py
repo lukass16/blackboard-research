@@ -269,9 +269,15 @@ def ensure_distribution(cf, config):
     found_id, domain = find_distribution(cf)
     if found_id:
         current = cf.get_distribution_config(Id=found_id)
-        # Keep the original caller reference. CloudFront rejects a change to it.
-        config["CallerReference"] = current["DistributionConfig"]["CallerReference"]
-        cf.update_distribution(Id=found_id, IfMatch=current["ETag"], DistributionConfig=config)
+        merged = current["DistributionConfig"]
+        # A full origin replacement drops fields CloudFront requires on update.
+        # Attach the certificate once it is issued, and leave the working origins in place.
+        want_cert = "ACMCertificateArn" in config["ViewerCertificate"]
+        have_cert = "ACMCertificateArn" in merged["ViewerCertificate"]
+        if want_cert and not have_cert:
+            merged["Aliases"] = config["Aliases"]
+            merged["ViewerCertificate"] = config["ViewerCertificate"]
+            cf.update_distribution(Id=found_id, IfMatch=current["ETag"], DistributionConfig=merged)
         return found_id, domain
     created = cf.create_distribution(DistributionConfig=config)
     dist = created["Distribution"]
