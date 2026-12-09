@@ -125,7 +125,7 @@ test("an online environment with no projects invites creating one", () => {
 
 test("an outdated worker is flagged", () => {
   const html = render({ status: "ready", environments: [{ ...lab, protocolVersion: PROTOCOL_VERSION + 1 }] });
-  assert.match(html, /needs lilac update/);
+  assert.match(html, /needs an update/);
 });
 
 test("the pane falls back to the first online environment when none is chosen", () => {

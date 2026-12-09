@@ -66,12 +66,12 @@ export function Environments({
         An environment is another machine, such as a lab server or a cloud box, that runs{" "}
         <code>lilac worker</code> and is signed in to your account. Its projects and agents run there, on its
         CPUs and GPUs, and open in this app like local ones. Nothing to expose: the connection goes through
-        Lilac's relay.
+        the relay.
       </p>
 
       {signedIn === false ? (
         <div className="env-signin">
-          <p className="env-note">Environments need a Lilac account. Sign in from Settings.</p>
+          <p className="env-note">Environments need an account. Sign in from Settings.</p>
           <button type="button" onClick={onSettings}>
             Open Settings
           </button>
@@ -184,7 +184,7 @@ function EnvironmentRow({
           {environment.name}
         </button>
         <span className="env-meta">{meta.join(" · ")}</span>
-        {outdated ? <span className="env-flag">needs lilac update</span> : null}
+        {outdated ? <span className="env-flag">needs an update</span> : null}
         {facts?.sandbox === "unavailable" ? <span className="env-flag">not sandboxed</span> : null}
         <RevokeButton onRevoke={onRevoke} />
       </div>

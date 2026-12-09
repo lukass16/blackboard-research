@@ -89,10 +89,9 @@ export function Home({
 
   return (
     <div className="app home">
-      <TitleBar name="Lilac" />
+      <TitleBar />
       <main className="home-body">
-        <Logo accent />
-        <h1>Lilac</h1>
+        <Logo size={72} wordmark />
         {view === "rosters" ? (
           <Rosters
             bridge={bridge}
@@ -129,9 +128,10 @@ export function Home({
             {error ? <p className="home-error">{error}</p> : null}
             {plainFolder ? (
               <section className="home-dialog" role="alertdialog" aria-labelledby="plain-folder-title">
-                <h2 id="plain-folder-title">This folder isn't a Lilac project</h2>
+                <h2 id="plain-folder-title">This folder isn't a Blackboard project</h2>
                 <p title={plainFolder}>
-                  {plainFolder} has no lilac.toml. Set up Lilac here to add one and start a project in it.
+                  {plainFolder} has no project file yet. Set up Blackboard here to add one and start a project
+                  in it.
                 </p>
                 <div className="home-dialog-actions">
                   <button
@@ -139,7 +139,7 @@ export function Home({
                     disabled={!!busy}
                     onClick={() => run("setup", () => bridge.setup(plainFolder))}
                   >
-                    Set up Lilac here
+                    Set up Blackboard here
                   </button>
                   <button type="button" disabled={!!busy} onClick={() => setPlainFolder(undefined)}>
                     Cancel
@@ -195,7 +195,7 @@ export function Home({
         <Dialog title="Remove project?" onClose={() => setRemoving(undefined)}>
           <p className="dialog-text">
             This deletes the <code>.lilac</code> folder in {removing.name}: its notes, history and settings
-            for Lilac. Your other files stay. To keep the data, archive it instead.
+            for Blackboard. Your other files stay. To keep the data, archive it instead.
           </p>
           <div className="dialog-actions">
             <button type="button" onClick={() => setRemoving(undefined)}>

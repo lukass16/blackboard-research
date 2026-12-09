@@ -23,8 +23,8 @@ const LABEL: Record<AccountId, string> = {
  * Settings → Accounts. Three harnesses, from the shared login probe and key status.
  * A missing probe stays on "…" and does not offer Log in yet.
  */
-export function accountRows(logins: LoginStatus[] | undefined, keys: KeyStatus[] | undefined): AccountRow[] {
-  return [planRow("claude", logins, keys), planRow("codex", logins, keys), opencodeRow(keys)];
+export function accountRows(_logins: LoginStatus[] | undefined, keys: KeyStatus[] | undefined): AccountRow[] {
+  return [opencodeRow(keys)];
 }
 
 /**

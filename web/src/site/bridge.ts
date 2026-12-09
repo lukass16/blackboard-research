@@ -52,7 +52,7 @@ export const RELAY_ATTACHMENT_BYTES = 23 * 1024 * 1024;
 /** The browser tab's title: the open project's folder name, or just the app name on the home page. */
 export function pageTitle(location: PageLocation) {
   const folder = addressedProject(location)?.path.split(/[/\\]/).findLast(Boolean);
-  return folder ? `${folder} · Lilac` : "Lilac";
+  return folder ? `${folder} · Blackboard` : "Blackboard";
 }
 
 /** The address that opens `path` on an environment, under the same base (`/app/`) as the page. */
@@ -101,7 +101,7 @@ export function createSiteBridge(
       // A worker on an older protocol cannot create or clone projects; say what to do, not the status.
       if (parsed?.error === "worker_too_old")
         throw new Error(
-          "This environment runs an older Lilac. Run `lilac update` on it, then restart `lilac worker`.",
+          "This environment runs an older Blackboard. Run `lilac update` on it, then restart `lilac worker`.",
         );
       throw new Error(parsed?.message ?? `The site answered ${response.status}`);
     }
@@ -119,7 +119,7 @@ export function createSiteBridge(
       return "Your session ended. Reload to sign in again.";
     if (code === CLOSE.projectFailed) return `The environment could not open the project. ${reason}`.trim();
     if (code === CLOSE.protocolUnsupported)
-      return `This Lilac is not supported by the environment. ${reason}`.trim();
+      return `This Blackboard build is not supported by the environment. ${reason}`.trim();
   }
 
   return {

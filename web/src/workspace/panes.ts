@@ -59,9 +59,6 @@ export function zoomPane(layout: PaneLayout, id: PaneId, factor: number): PaneLa
 export const BUILTIN_TITLES = {
   roster: "Agents",
   threads: "Threads",
-  files: "Files",
-  artefacts: "Artefacts",
-  knowledge: "Knowledge",
   chat: "Channel",
 } as const;
 const isBuiltin = (id: string): id is keyof typeof BUILTIN_TITLES => id in BUILTIN_TITLES;
@@ -76,20 +73,17 @@ const make = (id: PaneId, area: Area, params?: WindowParams): PaneState => ({
   params,
 });
 
-/** Today's layout: agents, threads, files and artefacts on the left, the channel in the centre, project and agent graph right. */
+/** Today's layout: agents and threads on the left, the channel in the centre, project and agent graph right. */
 export const DEFAULT_PANES: PaneLayout = [
   make("roster", "left"),
   make("threads", "left"),
-  make("files", "left"),
-  make("artefacts", "left"),
-  make("knowledge", "left"),
   make("chat", "main"),
   ...defaultLayoutWindows(false).map((params) => make(windowId(params), "right", params)),
 ];
 
-/** An empty project (nothing saved): the left sections folded, the channel in the centre, no tool windows. */
+/** First open: the left sidebar is expanded, the channel is in the centre, and the right column is empty. */
 export const EMPTY_PROJECT_PANES: PaneLayout = [
-  ...DEFAULT_PANES.filter((item) => item.area === "left").map((item) => ({ ...item, minimized: true })),
+  ...DEFAULT_PANES.filter((item) => item.area === "left"),
   make("chat", "main"),
 ];
 
@@ -104,8 +98,7 @@ export const mainPane = (layout: PaneLayout) => panesIn(layout, "main")[0];
  * The left sidebar's own sections. They always sit in the left column and only fold, so their headers
  * carry no pane controls (no fill-the-window, actions menu or close).
  */
-export const isSidebarSection = (id: PaneId) =>
-  id === "roster" || id === "threads" || id === "files" || id === "artefacts" || id === "knowledge";
+export const isSidebarSection = (id: PaneId) => id === "roster" || id === "threads";
 
 const homeArea = (id: PaneId, params?: WindowParams): Area =>
   id === "chat" ? "main" : params ? "right" : "left";
@@ -186,7 +179,7 @@ export function toggleMinimized(layout: PaneLayout, id: PaneId): PaneLayout {
   return patch(layout, id, { minimized: !target.minimized });
 }
 
-/** The Channel and the left sidebar's sections (Agents, Files, Artefacts, Knowledge) are always there: they fold, only tools close. */
+/** The Channel and the left sidebar's sections (Agents, Threads) are always there: they fold, only tools close. */
 export const canClose = (id: PaneId) => !isBuiltin(id);
 
 export const closePane = (layout: PaneLayout, id: PaneId): PaneLayout =>
@@ -203,7 +196,8 @@ function upgradeParams(params: unknown): WindowParams | undefined {
 /**
  * A saved layout, repaired rather than dropped: unknown or repeated panes are skipped, the Channel is put
  * back in the centre (and added if missing), any other pane found there (an old "expand to centre") goes
- * home to its column, and a lost Agents, Files or Artefacts section returns to the left column.
+ * home to its column, and a lost Agents or Threads section returns to the left column.
+ * Files, Artefacts and Knowledge are not brought back.
  */
 export function parsePanes(raw: string | null): PaneLayout {
   let value: unknown;
@@ -217,9 +211,18 @@ export function parsePanes(raw: string | null): PaneLayout {
   for (const item of value) {
     const { area, minimized, size, zoom, ...saved } = (item ?? {}) as Partial<PaneState>;
     const params = upgradeParams(saved.params);
+    if (params?.kind === "knowledge" || params?.kind === "artefact") continue;
     // The old PDF viewer pane is the viewer's now.
-    const id = saved.id === "pdfs" ? "artefact" : saved.id;
-    if (typeof id !== "string" || !AREAS.includes(area as Area) || layout.some((pane) => pane.id === id))
+    const id = saved.id === "pdfs" || saved.id === "artefact" ? "" : saved.id;
+    if (
+      id === "files" ||
+      id === "knowledge" ||
+      id === "artefacts" ||
+      typeof id !== "string" ||
+      !id ||
+      !AREAS.includes(area as Area) ||
+      layout.some((pane) => pane.id === id)
+    )
       continue;
     const known = params ? isWindowKind(params.kind) && windowId(params) === id : isBuiltin(id);
     if (!known) continue;
@@ -244,14 +247,6 @@ export function parsePanes(raw: string | null): PaneLayout {
   // A layout saved before the Threads section existed gets it below Agents.
   if (!layout.some((item) => item.id === "threads"))
     layout.splice(layout.findIndex((item) => item.id === "roster") + 1, 0, make("threads", "left"));
-  if (!layout.some((item) => item.id === "files"))
-    layout.splice(layout.findIndex((item) => item.id === "threads") + 1, 0, make("files", "left"));
-  // A layout saved before the Artefacts section existed gets it below Files.
-  if (!layout.some((item) => item.id === "artefacts"))
-    layout.splice(layout.findIndex((item) => item.id === "files") + 1, 0, make("artefacts", "left"));
-  // A layout saved before the Knowledge section existed gets it below Artefacts.
-  if (!layout.some((item) => item.id === "knowledge"))
-    layout.splice(layout.findIndex((item) => item.id === "artefacts") + 1, 0, make("knowledge", "left"));
   if (!layout.some((item) => item.id === "chat")) layout.push(make("chat", "main"));
   return layout;
 }

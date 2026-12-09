@@ -1,14 +1,22 @@
-/** Home hero sets `accent` for the full-color lilac pink mark. */
-type LogoProps = { size?: number; accent?: boolean };
+import markUrl from "../brand/chalk-laptop.png";
 
-// Plain marks are a mask in the text color; the accent mark is the colored SVG. Both follow the theme (see `.logo` in app.css).
-export function Logo({ size = 72, accent = false }: LogoProps) {
+/** The one chalk mark. Every logo imports this file. */
+export const chalkMarkUrl = markUrl;
+
+type LogoProps = { size?: number; wordmark?: boolean };
+
+/** The chalk laptop, and, beside it, the word Blackboard in Lora bold. */
+export function Logo({ size = 72, wordmark = false }: LogoProps) {
   return (
-    <span
-      role="img"
-      aria-label="lilac"
-      className={accent ? "logo logo-accent" : "logo"}
-      style={{ width: size, height: size }}
-    />
+    <span className={wordmark ? "brand-lockup" : "brand-mark"}>
+      <img
+        className="logo-mark"
+        src={markUrl}
+        alt={wordmark ? "" : "Blackboard"}
+        width={size}
+        height={size}
+      />
+      {wordmark ? <span className="brand-word">Blackboard</span> : null}
+    </span>
   );
 }

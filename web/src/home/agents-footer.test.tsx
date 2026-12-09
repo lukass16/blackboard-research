@@ -22,15 +22,15 @@ const TOOLS: ToolReport[] = [
   {
     id: "opencode",
     label: "OpenCode",
-    installed: false,
+    installed: true,
     loggedIn: null,
   },
 ];
 
 test("home agent marks are compact dots and checks, not install rows", () => {
   const html = renderToStaticMarkup(<AgentStatusMarks tools={TOOLS} />);
-  assert.match(html, />Claude Code</);
-  assert.match(html, />Codex</);
+  assert.equal(html.includes("Claude"), false);
+  assert.equal(html.includes("Codex"), false);
   assert.match(html, />OpenCode</);
   assert.match(html, /home-agent-mark ready/);
   assert.equal(html.includes("Optional agents"), false);

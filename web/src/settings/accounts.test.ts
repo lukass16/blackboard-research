@@ -14,7 +14,7 @@ const keys: KeyStatus[] = [
   { provider: "openai", envVar: "OPENAI_API_KEY", source: null },
 ];
 
-test("account rows name the three harnesses from the probe", () => {
+test("account rows are the OpenCode path through OpenRouter", () => {
   const view = (row: ReturnType<typeof accountRows>[number]) => ({
     id: row.id,
     kind: row.kind,
@@ -22,8 +22,6 @@ test("account rows name the three harnesses from the probe", () => {
     login: row.login ?? null,
   });
   assert.deepEqual(accountRows(logins, keys).map(view), [
-    { id: "claude", kind: "plan", text: "Claude Code: logged in with your Claude plan", login: null },
-    { id: "codex", kind: "absent", text: "Codex: not logged in", login: "codex" },
     { id: "opencode", kind: "key", text: "OpenCode: using OpenRouter API key", login: null },
   ]);
 });
@@ -32,7 +30,7 @@ test("a missing probe does not offer Log in yet", () => {
   const rows = accountRows(undefined, undefined);
   assert.deepEqual(
     rows.map((row) => row.text),
-    ["Claude Code: …", "Codex: …", "OpenCode: …"],
+    ["OpenCode: …"],
   );
   assert.equal(
     rows.some((row) => row.login),

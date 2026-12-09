@@ -39,9 +39,10 @@ export function useTools(core?: Core): ToolReport[] | undefined {
 /** One-line agent marks for the home footer (SSR-testable without probing). */
 export function AgentStatusMarks({ tools }: { tools: ToolReport[] | undefined }) {
   if (!tools) return <span className="home-agent-wait">Checking agents…</span>;
+  const shown = tools.filter((tool) => tool.id === "opencode");
   return (
     <>
-      {tools.map((tool, index) => (
+      {shown.map((tool, index) => (
         <span key={tool.id} className="home-agent" title={`${tool.label}: ${toolStatus(tool)}`}>
           {index > 0 ? (
             <span className="home-agent-sep" aria-hidden="true">

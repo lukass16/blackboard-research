@@ -65,6 +65,7 @@ function renderChat(
   click?: (tree: ReactNode) => void,
 ) {
   let tree: ReactNode = null;
+  // biome-ignore lint/correctness/noComponentHookFactories: the test renders once and keeps the element tree
   function Capture() {
     tree = ChatView(props);
     click?.(tree);
@@ -811,11 +812,11 @@ test("the composer addresses the channel, not a picked agent", () => {
   assert.equal(html.includes('aria-label="Agent"'), false);
 });
 
-test("with no agent the composer offers to add opencode, Claude, or Codex", () => {
+test("with no agent the composer offers one OpenCode path through OpenRouter", () => {
   const html = renderToStaticMarkup(<Composer members={[]} onAgentsAdded={() => {}} />);
-  assert.match(html, /Add opencode \(OpenRouter\)/);
-  assert.match(html, /Add Claude Code/);
-  assert.match(html, /Add Codex/);
+  assert.match(html, /Add OpenCode \(OpenRouter\)/);
+  assert.equal(html.includes("Claude"), false);
+  assert.equal(html.includes("Codex"), false);
   assert.match(html, /No agent yet/);
   assert.equal(html.includes('aria-label="Agent"'), false);
 });

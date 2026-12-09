@@ -200,7 +200,7 @@ export function Rosters({
           </p>
           {rosters === null ? (
             <div className="env-signin">
-              <p className="env-note">Rosters need a Lilac account. Sign in from Settings.</p>
+              <p className="env-note">Rosters need an account. Sign in from Settings.</p>
               <button type="button" onClick={onSettings}>
                 Open Settings
               </button>

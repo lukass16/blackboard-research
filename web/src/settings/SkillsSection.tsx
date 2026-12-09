@@ -55,7 +55,7 @@ export function SkillsSection({ core, initial }: { core?: Core; initial?: Skill[
     <>
       <p className="settings-note">
         A skill is a folder with a SKILL.md. Project skills are saved in this lab. App skills are saved with
-        Lilac and show up in every project. Pick skills for an agent in Edit agent. Until you do, that agent
+        the app and show up in every project. Pick skills for an agent in Edit agent. Until you do, that agent
         keeps only the shared rules.
       </p>
       <ul className="settings-list">

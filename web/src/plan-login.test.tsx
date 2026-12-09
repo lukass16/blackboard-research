@@ -100,7 +100,7 @@ test("Log in names the CLI, and Refresh is the other way to re-probe", () => {
   );
   assert.match(html, /Log in to Claude Code/);
   assert.match(html, /Refresh/);
-  assert.match(html, /Lilac never reads the token/);
+  assert.match(html, /This app never reads the token/);
   assert.equal(html.includes("Log in to Codex"), false);
   clickClass(
     <PlanLoginPrompt

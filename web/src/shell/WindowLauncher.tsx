@@ -17,7 +17,7 @@ import { shortcutText } from "./Tooltip";
 export const windowIcon = (kind: WindowKind): IconName =>
   kind === "runLog"
     ? "runs"
-    : kind === "missing" || kind === "report" || kind === "brief" || kind === "cost"
+    : kind === "missing" || kind === "report" || kind === "brief" || kind === "cost" || kind === "empty"
       ? "file"
       : kind === "rosterWindow"
         ? "agents"

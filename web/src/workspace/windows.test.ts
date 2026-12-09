@@ -32,8 +32,8 @@ test("labels: file name, changes target, or the title a caller supplied", () => 
 
 test("the window launcher is the chat workspace, and the shell and run logs stay out", () => {
   const kinds = (experimental: boolean) => toggleWindows(experimental).map(({ kind }) => kind);
-  assert.deepEqual(kinds(false), ["project", "agents", "artefact", "knowledge"]);
-  assert.deepEqual(kinds(true), ["project", "agents", "artefact", "knowledge", "research", "map", "sources"]);
+  assert.deepEqual(kinds(false), ["project", "agents"]);
+  assert.deepEqual(kinds(true), ["project", "agents"]);
   for (const kind of ["terminal", "diff", "runs", "runLog"] as const) assert.equal(isHiddenKind(kind), true);
 });
 

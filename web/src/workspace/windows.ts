@@ -27,6 +27,8 @@ export type WindowParams =
   // The one viewer: artefacts and PDFs, each a tab (`tabs`); `active` is the one shown, none shows the list
   // of artefacts. Placed in the sidebar or the centre (artefacts/placement.ts).
   | { kind: "artefact"; tabs?: string[]; active?: string }
+  // The right sidebar, before any window is chosen.
+  | { kind: "empty" }
   // A saved window whose kind is unknown, or whose file is gone. It shows an empty state.
   | { kind: "missing"; title: string; hint: string };
 
@@ -66,6 +68,7 @@ const KINDS: Record<WindowKind, { title: string; about?: string; experimental?: 
     title: "Artefacts",
     about: "The agents' reports and pages, and the project's PDFs, one tab each.",
   },
+  empty: { title: "" },
   missing: { title: "Missing" },
 };
 
@@ -83,15 +86,7 @@ const HIDDEN_KINDS = new Set<WindowKind>(["terminal", "diff", "runs", "runLog"])
 export const isHiddenKind = (kind: WindowKind) => HIDDEN_KINDS.has(kind);
 
 /** The windows the launcher lists, in order. Experimental ones appear only when that pref is on. */
-const TOGGLES: WindowParams[] = [
-  { kind: "project" },
-  { kind: "agents" },
-  { kind: "artefact" },
-  { kind: "knowledge" },
-  { kind: "research" },
-  { kind: "map" },
-  { kind: "sources" },
-];
+const TOGGLES: WindowParams[] = [{ kind: "project" }, { kind: "agents" }];
 
 export const windowAbout = (kind: WindowKind) => KINDS[kind].about;
 

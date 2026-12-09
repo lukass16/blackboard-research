@@ -6,6 +6,13 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Lora";
+  src: url("/fonts/Lora-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
   --radius: 0.875rem;
@@ -22,9 +29,13 @@
   font-family: var(--font-ui);
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
-body { margin: 0; }
+body {
+  margin: 0;
+}
 
 .app {
   display: flex;
@@ -36,7 +47,11 @@ body { margin: 0; }
   font-size: 13px;
 }
 
-.titlebar { flex: none; height: 40px; user-select: none; }
+.titlebar {
+  flex: none;
+  height: 40px;
+  user-select: none;
+}
 
 .titlebar-inner {
   display: flex;
@@ -53,7 +68,10 @@ body { margin: 0; }
   font-size: 12px;
 }
 
-.titlebar-home .logo { width: 16px; height: 16px; color: inherit; }
+.titlebar-home .logo-mark {
+  width: 16px;
+  height: 16px;
+}
 
 .home-body {
   flex: 1;
@@ -65,22 +83,45 @@ body { margin: 0; }
   padding: 7vh 32px 48px;
 }
 
-.logo {
-  display: inline-block;
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.logo-mark {
+  display: block;
   flex: none;
+  object-fit: contain;
+  background: #000;
+}
+
+.home-body .logo-mark {
   width: 72px;
   height: 72px;
+}
+
+.brand-word {
+  font-family: Lora, Georgia, "Iowan Old Style", Palatino, "Times New Roman", serif;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
   color: var(--text);
-  background: currentColor;
-  mask: url("/logo.svg") center / contain no-repeat;
+}
+
+.titlebar .brand-word {
+  font-size: 14px;
 }
 
 .home h1 {
-  margin: 14px 0 22px;
-  font-family: var(--font-ui);
-  font-size: 22px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  margin: 0 0 22px;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.home-body .brand-word {
+  font-size: 28px;
 }
 
 .stage {
@@ -93,7 +134,11 @@ body { margin: 0; }
   overflow: hidden;
 }
 
-video { width: 100%; height: 100%; object-fit: contain; }
+video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 
 figcaption {
   position: absolute;
@@ -105,8 +150,12 @@ figcaption {
   font-size: 12px;
 }
 
-.stage.is-empty video { display: none; }
-.stage.is-empty figcaption { display: grid; }
+.stage.is-empty video {
+  display: none;
+}
+.stage.is-empty figcaption {
+  display: grid;
+}
 
 .home-actions a {
   display: inline-flex;
@@ -121,4 +170,6 @@ figcaption {
   text-decoration: none;
 }
 
-.home-actions a:hover { border-color: var(--muted); }
+.home-actions a:hover {
+  border-color: var(--muted);
+}

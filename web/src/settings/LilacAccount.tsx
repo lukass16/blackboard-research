@@ -41,7 +41,7 @@ export function LilacAccount({ bridge }: { bridge: Bridge }) {
 
   if (!account) return null;
   return (
-    <section className="lilac-account" aria-label="Lilac account">
+    <section className="lilac-account" aria-label="Account">
       <p className="settings-note">
         Signing in lets this app reach your other machines (Environments) and open projects that run there.
       </p>

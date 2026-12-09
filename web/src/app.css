@@ -1410,31 +1410,37 @@ button.access-mark {
   padding: 7vh 32px 48px;
 }
 
-/* The five-petal lilac used as a mask: its petals are painted in the text color. */
-.logo {
-  display: inline-block;
+/* One chalk mark, imported by Logo. The word beside it is Lora bold. */
+.brand-mark,
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.logo-mark {
+  display: block;
   flex: none;
+  object-fit: contain;
+  background: #000;
+}
+
+.brand-word {
+  font-family: Lora, Georgia, "Iowan Old Style", Palatino, "Times New Roman", serif;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: 0;
   color: var(--text);
-  background: currentColor;
-  mask: url("./home/lilac-logo-petals-ink-light.svg") center / contain no-repeat;
 }
 
-/* The full-color mark (as on lilac-research.com): flat lilac pink in dark, pink petal fade in light. */
-.logo-accent {
-  background: url("./home/lilac-logo-petals-pink-dark.svg") center / contain no-repeat;
-  mask: none;
+.home-body .brand-word {
+  font-size: 28px;
 }
 
-:root[data-theme="light"] .logo-accent {
-  background-image: url("./home/lilac-logo-petals-fade.svg");
-}
-
-.home h1 {
-  margin: 14px 0 22px;
-  font-family: var(--font-ui);
-  font-size: 22px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+.titlebar .brand-word {
+  font-size: 14px;
 }
 
 .home-actions {
@@ -2616,10 +2622,9 @@ button.task-done-pill {
   font-size: 12px;
 }
 
-/* The flower as a quiet mark: beside the project name, and in an empty chat. */
-.titlebar-name .logo,
-.titlebar-home .logo {
-  color: inherit;
+.titlebar-home,
+.titlebar-name {
+  gap: 8px;
 }
 
 .chat-empty {
@@ -2631,9 +2636,8 @@ button.task-done-pill {
   color: var(--muted);
 }
 
-.chat-empty .logo {
-  color: var(--muted);
-  opacity: 0.75;
+.chat-empty .brand-lockup {
+  color: var(--text);
 }
 
 .plan-login {
@@ -3341,8 +3345,7 @@ button.task-done-pill {
   width: min(520px, calc(100% - 48px));
 }
 
-.guide .logo {
-  display: block;
+.guide .brand-lockup {
   margin-bottom: 10px;
 }
 

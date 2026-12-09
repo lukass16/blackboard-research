@@ -42,7 +42,6 @@ test("the Channel and the sidebar sections have no close button", () => {
     ["chat", "Channel"],
     ["roster", "Agents"],
     ["threads", "Threads"],
-    ["files", "Files"],
   ])
     assert.equal(render(id).includes(`Close ${title}`), false);
 });
@@ -56,8 +55,7 @@ test("a zoomed pane scales its body only", () => {
 test("the sidebar sections carry no pane controls: no fill-the-window, actions menu or close", () => {
   for (const [id, title] of [
     ["roster", "Agents"],
-    ["files", "Files"],
-    ["artefacts", "Artefacts"],
+    ["threads", "Threads"],
   ]) {
     const html = render(id);
     assert.match(html, /own-control/);
@@ -82,7 +80,7 @@ test("a foldable pane's title folds it to its header and unfolds it again", () =
   const foldable = (layout: PaneLayout) =>
     renderToStaticMarkup(
       <PaneFrame
-        pane={layout.find((item) => item.id === "files") as never}
+        pane={layout.find((item) => item.id === "threads") as never}
         layout={layout}
         onLayout={() => {}}
         onReset={() => {}}
@@ -94,9 +92,9 @@ test("a foldable pane's title folds it to its header and unfolds it again", () =
     );
   assert.match(
     foldable(DEFAULT_PANES),
-    /<button type="button" class="pane-title section-toggle" aria-expanded="true">.*Files<\/button>/,
+    /<button type="button" class="pane-title section-toggle" aria-expanded="true">.*Threads<\/button>/,
   );
-  const folded = foldable(toggleMinimized(DEFAULT_PANES, "files"));
-  assert.match(folded, /aria-expanded="false">.*Files<\/button>/);
+  const folded = foldable(toggleMinimized(DEFAULT_PANES, "threads"));
+  assert.match(folded, /aria-expanded="false">.*Threads<\/button>/);
   assert.equal(folded.includes('class="pane-body"'), false);
 });

@@ -23,11 +23,7 @@ const GROUPS: Array<{ id: McpPreset["group"]; label: string }> = [
   { id: "basics", label: "Basics" },
 ];
 
-const HARNESSES: Array<{ id: McpSignIn; label: string }> = [
-  { id: "claude", label: "Claude" },
-  { id: "codex", label: "Codex" },
-  { id: "opencode", label: "OpenCode" },
-];
+const HARNESSES: Array<{ id: McpSignIn; label: string }> = [{ id: "opencode", label: "OpenCode" }];
 
 /**
  * Plugins: what each connected one is, and whether it works. Every agent gets every connected plugin.

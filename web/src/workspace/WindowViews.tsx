@@ -114,6 +114,8 @@ function Body({ params, placement }: { params: WindowParams; placement: Placemen
           }}
         />
       );
+    case "empty":
+      return null;
     case "missing":
       return <Empty icon="file" title={params.title} hint={params.hint} />;
   }

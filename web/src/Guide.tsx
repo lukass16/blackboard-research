@@ -15,8 +15,8 @@ const STEPS: Step[] = [
     body: "The column is the project channel. Type in the box and press Enter. A line with no @ goes to the coordinator.",
   },
   {
-    title: "Open your files and notes",
-    body: "Everything in the project is in the file tree on the left. Click a note to open it in a tab and edit it. When the agent changes a file, you see it here.",
+    title: "Agents on the left",
+    body: "The left sidebar lists the agents and this channel's threads. It is open when you arrive. Settings sits at the bottom.",
   },
   {
     title: "Address a member",
@@ -39,8 +39,8 @@ export function Guide({ onDismiss, core }: { onDismiss: () => void; core?: Core 
     ? [
         ...STEPS,
         {
-          title: "Agents are optional",
-          body: "Install Claude Code, Codex, or OpenCode, or log in if one is already installed. Both run in a terminal right here. You can skip this.",
+          title: "One agent",
+          body: "The base agent is OpenCode through OpenRouter. Set the key in Settings. Nothing here stores a key in the project. You can skip this.",
           tools: true,
         },
       ]
@@ -70,11 +70,11 @@ export function Guide({ onDismiss, core }: { onDismiss: () => void; core?: Core 
         className={current?.tools ? "guide guide-tools" : "guide"}
         role="dialog"
         aria-modal="true"
-        aria-label="Welcome to Lilac"
+        aria-label="Welcome to Blackboard"
       >
-        <Logo size={40} accent />
+        <Logo size={40} wordmark />
         <p className="guide-step">
-          Welcome to Lilac · {step + 1} of {steps.length}
+          Welcome to Blackboard · {step + 1} of {steps.length}
         </p>
         <h2>{current?.title}</h2>
         {current?.body ? <p className="guide-body">{current.body}</p> : null}

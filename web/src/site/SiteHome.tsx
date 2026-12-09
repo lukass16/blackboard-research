@@ -87,8 +87,7 @@ export function SiteHomeView({
     <div className="site-home">
       <aside className="site-side" aria-label="Environments">
         <div className="site-brand">
-          <Logo size={22} accent />
-          <span>Lilac</span>
+          <Logo size={22} wordmark />
         </div>
         <h2 className="site-heading">Environments</h2>
         {load.status === "loading" ? (
@@ -199,7 +198,7 @@ function EnvironmentPane({
                 ))
               : null}
             {working ? <span className="site-chip working">{working} working</span> : null}
-            {isOutdated(environment) ? <span className="site-chip warn">needs lilac update</span> : null}
+            {isOutdated(environment) ? <span className="site-chip warn">needs an update</span> : null}
           </div>
         </div>
         <button type="button" className="site-primary" disabled={!online} onClick={() => setCreating(true)}>
@@ -211,7 +210,7 @@ function EnvironmentPane({
         <section className="site-notice offline">
           <h2>This environment is offline</h2>
           <p>
-            Lilac is not running on it ({lastSeenText(environment, now)}). To start it, run this on that
+            Blackboard is not running on it ({lastSeenText(environment, now)}). To start it, run this on that
             machine:
           </p>
           <Command text={START_COMMAND} />
