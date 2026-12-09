@@ -29,8 +29,11 @@ test("a send shows the user's line before the reply, and posts no key", async ()
   assert.equal(roster[0]?.harness, "opencode");
   assert.equal(roster[0]?.name, "Blackboard");
   assert.equal(roster[0]?.role, "Blackboard");
+  const seen: string[] = [];
+  core.on("trace/event", (event) => seen.push(event.kind));
   const sending = core.call("channel/send", { text: "hello" });
   const shown = await core.call("channel/history");
+  assert.deepEqual(seen, ["prompt"]);
   assert.deepEqual(
     shown.map((message) => message.text),
     ["hello"],
@@ -39,6 +42,7 @@ test("a send shows the user's line before the reply, and posts no key", async ()
   release(new Response(JSON.stringify({ text: "hello back" }), { status: 200 }));
   const sent = await sending;
   assert.equal(sent.files.length, 0);
+  assert.deepEqual(seen, ["prompt", "stop"]);
   assert.equal(body.includes("sk-or-"), false);
   assert.equal(body.includes("authorization"), false);
   assert.match(body, /"role":"user"/);
@@ -51,4 +55,30 @@ test("a send shows the user's line before the reply, and posts no key", async ()
     ],
   );
   await assert.rejects(() => core.call("keys/set", { provider: "openrouter", key: "sk-or-test" }), /server/);
+});
+
+test("an artefact in the reply is saved and the chat keeps its path", async () => {
+  const html = "<!doctype html><html><head><title>Envelope</title></head><body><p>Fit.</p></body></html>";
+  const core = createPagesCore({
+    url: "https://chat.example/proxy",
+    fetch: async () =>
+      new Response(
+        JSON.stringify({
+          text: `The fit is ready.\n\n<blackboard-file path="artefacts/envelope-fit.html">\n${html}\n</blackboard-file>`,
+        }),
+        { status: 200 },
+      ),
+  });
+  await core.call("channel/send", { text: "make a page" });
+  const history = await core.call("channel/history");
+  assert.match(history[1]?.text ?? "", /artefacts\/envelope-fit\.html/);
+  assert.equal((history[1]?.text ?? "").includes("<!doctype"), false);
+  const listed = await core.call("artefacts/list");
+  assert.equal(listed[0]?.path, "artefacts/envelope-fit.html");
+  assert.equal(listed[0]?.title, "Envelope");
+  const read = await core.call("artefacts/read", { path: "artefacts/envelope-fit.html" });
+  assert.equal(read.html, html);
+  const file = await core.call("files/read", { path: "artefacts/envelope-fit.html" });
+  assert.equal(file.size > 0, true);
+  assert.equal(typeof file.base64, "string");
 });
