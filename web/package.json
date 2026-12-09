@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "build:site": "tsc && vite build --base=/app/ --outDir dist-site",
+    "build:claims": "CLAIMS_PAGE=1 vite build --base=/ --outDir dist-claims",
     "preview": "vite preview",
     "typecheck": "tsc",
     "test": "tsx --import ./scripts/register-assets.mjs --test src/**/*.test.ts src/**/*.test.tsx",

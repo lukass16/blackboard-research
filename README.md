@@ -1,6 +1,6 @@
 # Blackboard
 
-The site for blackboard-research.com. `/` is the landing page. `/app/` is the workspace.
+The site for blackboard-research.com. On the preview host, `/` is the chat: a paper opens beside it, and its claims are highlights a later message can cite. `/app/` is the workspace. The custom domain keeps the landing page already at the bucket root.
 
 The workspace keeps the channel, agents, threads, and settings. The right sidebar opens empty. The terminal, the changes view, and run logs stay out of the launcher.
 
@@ -18,6 +18,6 @@ pnpm preview
 
 ## Publish
 
-`pnpm build` writes `dist/`. `python3 proxy/host.py dist /tmp/blackboard-chat/index.js` uploads that directory and the chat proxy. It reads `OPENROUTER_API_KEY` from the environment and stores it in Secrets Manager. The workflow on `main` only checks that the site builds.
+`pnpm build` writes `dist/`. The chat is `dist/index.html`. `python3 proxy/host.py --preview dist /tmp/blackboard-chat/index.js` uploads that directory under `preview/` and leaves the custom-domain DNS and bucket root alone. It reads `OPENROUTER_API_KEY` from the environment only when that variable is set, and otherwise leaves the key already in Secrets Manager. The workflow on `main` only checks that the site builds.
 
 The live host is `https://d22dnii0gwn9hn.cloudfront.net` until `blackboard-research.com` uses the Route 53 nameservers for this account.

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { complete, MODEL, messagesFrom, OPENCODE_MODEL, redactSecrets } from "./chat.mjs";
+import { arxivAbstract, complete, MODEL, messagesFrom, OPENCODE_MODEL, redactSecrets } from "./chat.mjs";
 
 const KEY = "sk-or-test-key";
 
@@ -76,4 +76,12 @@ test("a missing key is refused before any request", async () => {
 
 test("redactSecrets hides the key shape", () => {
   assert.equal(redactSecrets(`prefix ${KEY} suffix`), "prefix [redacted] suffix");
+});
+
+test("an arXiv abstract keeps the paper title and drops the feed title", () => {
+  const paper = arxivAbstract(
+    "<feed><title>ArXiv Query</title><entry><title>Attention</title><summary>We propose a new network.</summary></entry></feed>",
+  );
+  assert.deepEqual(paper, { title: "Attention", summary: "We propose a new network." });
+  assert.equal(arxivAbstract("<feed></feed>"), undefined);
 });

@@ -1,0 +1,262 @@
+/* Chat on the left, the paper on the right. The paper is the only place that uses the reading face. */
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+.desk {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  background: var(--canvas);
+  color: var(--text);
+}
+
+.desk:not(.open) {
+  justify-content: center;
+}
+
+.chat {
+  display: flex;
+  flex: 0 0 380px;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--sidebar);
+}
+
+.desk:not(.open) .chat {
+  flex-basis: auto;
+  width: min(640px, 100%);
+}
+
+.chat-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 16px 18px 8px;
+  font-family: var(--font-ui);
+}
+
+.chat-bar p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 560;
+}
+
+.chat-bar span,
+.claim-loc,
+.claim-chip,
+.chat-file {
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.chat-log {
+  flex: 1;
+  overflow: auto;
+  padding: 8px 18px 16px;
+}
+
+.chat-quiet,
+.chat-note,
+.chat-you {
+  margin: 0 0 10px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.chat-you {
+  color: var(--text-2);
+}
+
+.chat-quiet {
+  color: var(--faint);
+}
+
+.chat-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.claim {
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+
+.claim.open {
+  border-color: var(--border);
+}
+
+.claim-open {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px;
+  align-items: baseline;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.claim-text,
+.claim-excerpt {
+  font-family: var(--font-reading);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.claim-chip[data-status="pass"] {
+  color: var(--sage);
+}
+
+.claim-chip[data-status="partial"] {
+  color: var(--amber);
+}
+
+.claim-chip[data-status="fail"] {
+  color: var(--bad);
+}
+
+.claim-aside,
+.claim-lab,
+.claim-opposite {
+  margin: 0;
+  padding: 0 12px 8px;
+  color: var(--text-2);
+  font-family: var(--font-ui);
+  font-size: 13px;
+}
+
+.claim-opposite.open {
+  color: var(--bad);
+}
+
+.claim-more {
+  padding-bottom: 8px;
+}
+
+.claim-excerpt {
+  margin: 0 12px 8px;
+  color: var(--text);
+}
+
+.claim-checks {
+  margin: 0 12px 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.claim-checks li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  margin-bottom: 6px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+}
+
+.claim-checks small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+
+.claim-checks .struck span,
+.claim-checks .struck em {
+  text-decoration: line-through;
+  color: var(--faint);
+}
+
+.claim-lab-actions,
+.chat-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.claim-lab-actions {
+  padding: 0 12px;
+}
+
+.claim-lab-actions button,
+.chat-actions button,
+.claim-pin input,
+.chat-box textarea {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+}
+
+.claim-lab-actions button,
+.chat-actions button {
+  padding: 4px 8px;
+}
+
+.claim-pin input {
+  width: calc(100% - 24px);
+  margin: 8px 12px 0;
+  padding: 6px 8px;
+}
+
+.chat-box {
+  padding: 8px 12px 14px;
+}
+
+.chat-box textarea {
+  width: 100%;
+  resize: none;
+  padding: 10px 12px;
+  background: var(--raised);
+}
+
+.chat-actions {
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.chat-file input {
+  display: none;
+}
+
+.desk-paper {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: #0e100f;
+}
+
+.desk-paper .av-root,
+.desk-paper .pdf-viewer {
+  height: 100%;
+}
+
+@media (max-width: 800px) {
+  .desk.open {
+    flex-direction: column;
+  }
+
+  .chat {
+    flex-basis: 46%;
+  }
+
+  .desk-paper {
+    flex: 1;
+  }
+}

@@ -3,6 +3,7 @@ import * as pdfjs from "pdfjs-dist";
 import PdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?worker&inline";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PaneControls } from "../shell/pane-slot";
+import { type Glyph, hitSpan } from "./text-hit";
 
 const ZOOM_STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
 const clampZoom = (value: number) => Math.min(3, Math.max(0.5, value));
@@ -15,8 +16,34 @@ export function zoomKey(event: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey"
   if (event.key === "0") return 0;
 }
 
-/** Page-by-page PDF reader: scroll through pages, zoom in and out. Pages render when they near the screen. */
-export function PdfViewer({ bytes }: { bytes: Uint8Array }) {
+/** A passage to mark on one page, and the words to find there. */
+export type PdfMark = { page: number; text: string };
+
+/** PDF point × viewport matrix, the same six-number form pdf.js uses. */
+function multiply(viewport: number[], point: number[]) {
+  return [
+    viewport[0] * point[0] + viewport[2] * point[1],
+    viewport[1] * point[0] + viewport[3] * point[1],
+    viewport[0] * point[2] + viewport[2] * point[3],
+    viewport[1] * point[2] + viewport[3] * point[3],
+    viewport[0] * point[4] + viewport[2] * point[5] + viewport[4],
+    viewport[1] * point[4] + viewport[3] * point[5] + viewport[5],
+  ];
+}
+
+/**
+ * Page-by-page PDF reader. `mark` lays the claim's excerpt over the page.
+ * A selection of that text can become another claim.
+ */
+export function PdfViewer({
+  bytes,
+  mark,
+  onText,
+}: {
+  bytes: Uint8Array;
+  mark?: PdfMark;
+  onText?: (text: string, page: number) => void;
+}) {
   const [doc, setDoc] = useState<pdfjs.PDFDocumentProxy>();
   // Each page's size at 100% zoom, so the scroll area has its full height before anything renders.
   const [sizes, setSizes] = useState<Array<[number, number]>>([]);
@@ -88,6 +115,12 @@ export function PdfViewer({ bytes }: { bytes: Uint8Array }) {
     };
   }, [doc]);
 
+  // The open claim stays in view as the reader walks the cards.
+  useEffect(() => {
+    if (!doc || !mark) return;
+    pages.current?.querySelector(`[data-page="${mark.page}"]`)?.scrollIntoView({ block: "center" });
+  }, [mark, doc]);
+
   useEffect(() => {
     // One worker per document, so closing a tab never tears down another's. pdf.js takes ownership
     // of the buffer it is given, so it gets a copy.
@@ -149,6 +182,8 @@ export function PdfViewer({ bytes }: { bytes: Uint8Array }) {
                   width={width * zoom}
                   height={height * zoom}
                   zoom={zoom}
+                  mark={mark?.page === number ? mark.text : undefined}
+                  onText={onText}
                 />
               );
             })
@@ -165,16 +200,21 @@ function PdfPage({
   width,
   height,
   zoom,
+  mark,
+  onText,
 }: {
   doc: pdfjs.PDFDocumentProxy;
   number: number;
   width: number;
   height: number;
   zoom: number;
+  mark?: string;
+  onText?: (text: string, page: number) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [near, setNear] = useState(false);
+  const [glyphs, setGlyphs] = useState<Glyph[]>([]);
 
   useEffect(() => {
     const target = box.current;
@@ -206,9 +246,63 @@ function PdfPage({
     };
   }, [doc, number, near, zoom]);
 
+  // A text layer only when a claim is marked or a selection can be saved. Ordinary reading stays a canvas.
+  useEffect(() => {
+    if (!near || (!mark && !onText)) return;
+    let cancelled = false;
+    void doc.getPage(number).then(async (page) => {
+      const viewport = page.getViewport({ scale: zoom });
+      const content = await page.getTextContent();
+      if (cancelled) return;
+      const placed: Glyph[] = [];
+      for (const item of content.items) {
+        if (!("str" in item) || !item.str) continue;
+        const tx = multiply(viewport.transform, item.transform);
+        const glyphHeight = Math.hypot(tx[2], tx[3]) || 10;
+        placed.push({
+          text: item.str,
+          left: tx[4],
+          top: tx[5] - glyphHeight,
+          width: Math.max(item.width * zoom, 2),
+          height: glyphHeight,
+        });
+      }
+      setGlyphs(placed);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [doc, number, near, zoom, mark, onText]);
+
+  const hits = new Set(mark ? hitSpan(glyphs, mark) : []);
+  function takeSelection() {
+    const text = window.getSelection()?.toString().replace(/\s+/g, " ").trim();
+    if (text && text.length > 12) onText?.(text, number);
+  }
+
   return (
-    <div className="pdf-page" ref={box} style={{ width, height }}>
+    // biome-ignore lint/a11y/noStaticElementInteractions: a page is selected by dragging text, the same way a reader highlights a PDF
+    <div
+      className="pdf-page"
+      ref={box}
+      data-page={number}
+      style={{ width, height }}
+      onMouseUp={takeSelection}
+    >
       {near ? <canvas ref={canvas} style={{ width, height }} /> : null}
+      {glyphs.length ? (
+        <div className="pdf-text">
+          {glyphs.map((glyph, index) => (
+            <span
+              key={`${glyph.left}:${glyph.top}:${glyph.width}:${glyph.height}:${glyph.text}`}
+              className={hits.has(index) ? "is-hit" : undefined}
+              style={{ left: glyph.left, top: glyph.top, width: glyph.width, height: glyph.height }}
+            >
+              {glyph.text}
+            </span>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }

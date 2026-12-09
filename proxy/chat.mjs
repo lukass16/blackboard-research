@@ -68,6 +68,28 @@ ${artefactSkillText()}`;
 const BASE = "https://openrouter.ai/api/v1";
 const KEY_PATTERN = /sk-or-[A-Za-z0-9_-]+/g;
 
+/** An arXiv id from a bare id or an abs/pdf link. Anything else is refused. */
+export function arxivIdFrom(value) {
+  const match = String(value).match(
+    /(?:arxiv\.org\/(?:abs|pdf|html)\/)?(\d{4}\.\d{4,5}|[a-z-]+\/\d{7})(?:v\d+)?/i,
+  );
+  return match?.[1];
+}
+
+/** Title and abstract from an arXiv atom feed. The feed's own title is skipped. */
+export function arxivAbstract(xml) {
+  const titles = [...String(xml).matchAll(/<title>([^<]*)<\/title>/g)].map((match) =>
+    match[1].replace(/\s+/g, " ").trim(),
+  );
+  const title = titles.find((item) => item && item !== "ArXiv Query");
+  const summary = String(xml)
+    .match(/<summary>([\s\S]*?)<\/summary>/)?.[1]
+    ?.replace(/\s+/g, " ")
+    .trim();
+  if (!title || !summary) return undefined;
+  return { title, summary };
+}
+
 /** Drop anything shaped like an OpenRouter key before it is stored, logged, or forwarded. */
 export function redactSecrets(text) {
   return text.replace(KEY_PATTERN, "[redacted]");
