@@ -11,28 +11,44 @@ test("the public site is the pages host, not a shell, a hosted env, or a machine
   assert.equal(isPagesChat("blackboard-research.com", false, true), false);
 });
 
-test("a send posts the text and no key, then both lines are in the channel", async () => {
+test("a send shows the user's line before the reply, and posts no key", async () => {
   let body = "";
+  let release: (response: Response) => void = () => {};
+  const gate = new Promise<Response>((resolve) => {
+    release = resolve;
+  });
   const core = createPagesCore({
     url: "https://chat.example/proxy",
     fetch: async (_url, init) => {
       body = String(init?.body);
-      return new Response(JSON.stringify({ text: "hello back" }), { status: 200 });
+      return gate;
     },
   });
   const roster = await core.call("agents/roster");
   assert.equal(roster.length, 1);
   assert.equal(roster[0]?.harness, "opencode");
-  assert.equal(roster[0]?.name, "OpenCode");
-  const sent = await core.call("channel/send", { text: "hello" });
+  assert.equal(roster[0]?.name, "Blackboard");
+  assert.equal(roster[0]?.role, "Blackboard");
+  const sending = core.call("channel/send", { text: "hello" });
+  const shown = await core.call("channel/history");
+  assert.deepEqual(
+    shown.map((message) => message.text),
+    ["hello"],
+  );
+  assert.equal(shown[0]?.from, "user");
+  release(new Response(JSON.stringify({ text: "hello back" }), { status: 200 }));
+  const sent = await sending;
   assert.equal(sent.files.length, 0);
   assert.equal(body.includes("sk-or-"), false);
   assert.equal(body.includes("authorization"), false);
   assert.match(body, /"role":"user"/);
   const history = await core.call("channel/history");
   assert.deepEqual(
-    history.map((message) => message.text),
-    ["hello", "hello back"],
+    history.map((message) => [message.from, message.text]),
+    [
+      ["user", "hello"],
+      ["Blackboard", "hello back"],
+    ],
   );
   await assert.rejects(() => core.call("keys/set", { provider: "openrouter", key: "sk-or-test" }), /server/);
 });

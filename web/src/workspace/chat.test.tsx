@@ -812,9 +812,10 @@ test("the composer addresses the channel, not a picked agent", () => {
   assert.equal(html.includes('aria-label="Agent"'), false);
 });
 
-test("with no agent the composer offers one OpenCode path through OpenRouter", () => {
+test("with no agent the composer offers Blackboard", () => {
   const html = renderToStaticMarkup(<Composer members={[]} onAgentsAdded={() => {}} />);
-  assert.match(html, /Add OpenCode \(OpenRouter\)/);
+  assert.match(html, /Add Blackboard/);
+  assert.equal(html.includes("OpenCode"), false);
   assert.equal(html.includes("Claude"), false);
   assert.equal(html.includes("Codex"), false);
   assert.match(html, /No agent yet/);

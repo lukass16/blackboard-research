@@ -3,11 +3,11 @@ import { PROTOCOL_VERSION } from "@lilac/core/protocol";
 import type { Core } from "../core";
 import { CHAT_PROXY_URL } from "./chat-proxy";
 
-const AGENT = "OpenCode";
+const AGENT = "Blackboard";
 
 const member = {
   name: AGENT,
-  role: "OpenCode",
+  role: AGENT,
   harness: "opencode" as const,
   provider: "openrouter",
   color: "#e6e6e6",
@@ -71,6 +71,12 @@ export function createPagesCore(options: PagesOptions = {}): Core {
           role: message.from === "user" ? "user" : "assistant",
           content: message.text,
         }));
+      const id = crypto.randomUUID();
+      // The channel shows this line before the model answers. The reply is a second event.
+      emit({
+        kind: "message",
+        message: { id, from: "user", to: AGENT, kind: "say", text, time: Date.now() },
+      });
       emit({ kind: "turn", agent: AGENT, working: true });
       try {
         const response = await fetchImpl(url, {
@@ -79,12 +85,7 @@ export function createPagesCore(options: PagesOptions = {}): Core {
           body: JSON.stringify({ messages: [...prior, { role: "user", content: text }] }),
         });
         const payload = (await response.json().catch(() => ({}))) as { text?: string; error?: string };
-        if (!response.ok || !payload.text) throw new Error(payload.error || "OpenCode could not reply");
-        const id = crypto.randomUUID();
-        emit({
-          kind: "message",
-          message: { id, from: "user", to: AGENT, kind: "say", text, time: Date.now() },
-        });
+        if (!response.ok || !payload.text) throw new Error(payload.error || "Blackboard could not reply");
         emit({
           kind: "message",
           message: {

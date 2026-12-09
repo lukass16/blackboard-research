@@ -22,7 +22,7 @@ test("account rows are the OpenCode path through OpenRouter", () => {
     login: row.login ?? null,
   });
   assert.deepEqual(accountRows(logins, keys).map(view), [
-    { id: "opencode", kind: "key", text: "OpenCode: using OpenRouter API key", login: null },
+    { id: "opencode", kind: "key", text: "Blackboard: using OpenRouter API key", login: null },
   ]);
 });
 
@@ -30,7 +30,7 @@ test("a missing probe does not offer Log in yet", () => {
   const rows = accountRows(undefined, undefined);
   assert.deepEqual(
     rows.map((row) => row.text),
-    ["OpenCode: …"],
+    ["Blackboard: …"],
   );
   assert.equal(
     rows.some((row) => row.login),
@@ -61,10 +61,11 @@ test("OpenCode without a key stays absent and has no CLI login", () => {
   const row = accountForHarness(
     "opencode",
     { provider: "openrouter", ok: false, warning: "OpenRouter key is not set.", fixes: [] },
-    "OpenCode",
+    "Blackboard",
     logins,
     keys.map((key) => ({ ...key, source: null })),
   );
-  assert.equal(row.text, "OpenCode: OpenRouter key is not set");
+  assert.equal(row.text, "Blackboard: OpenRouter key is not set");
+  assert.equal(row.label, "Blackboard");
   assert.equal(row.login, undefined);
 });

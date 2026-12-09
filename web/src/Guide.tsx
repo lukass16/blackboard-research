@@ -40,7 +40,7 @@ export function Guide({ onDismiss, core }: { onDismiss: () => void; core?: Core 
         ...STEPS,
         {
           title: "One agent",
-          body: "The base agent is OpenCode through OpenRouter. Set the key in Settings. Nothing here stores a key in the project. You can skip this.",
+          body: "The base agent is Blackboard through OpenRouter. Set the key in Settings. Nothing here stores a key in the project. You can skip this.",
           tools: true,
         },
       ]

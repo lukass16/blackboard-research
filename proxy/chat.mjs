@@ -52,15 +52,15 @@ export async function complete({ messages, key, fetch: fetchImpl = fetch, base =
       messages: [
         {
           role: "system",
-          content: "You are OpenCode, the assistant in Blackboard. Answer directly, in plain language.",
+          content: "You are Blackboard. Answer directly, in plain language.",
         },
         ...messages,
       ],
     }),
   });
-  if (!response.ok) throw new Error("OpenCode could not reply");
+  if (!response.ok) throw new Error("Blackboard could not reply");
   const payload = await response.json();
   const text = payload?.choices?.[0]?.message?.content;
-  if (typeof text !== "string" || !text.trim()) throw new Error("OpenCode could not reply");
+  if (typeof text !== "string" || !text.trim()) throw new Error("Blackboard could not reply");
   return redactSecrets(text).trim();
 }

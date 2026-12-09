@@ -9,7 +9,7 @@ export const CHANNEL = "channel";
 export const HARNESS_LABEL: Record<Harness, string> = {
   "claude-code": "Claude Code",
   codex: "Codex",
-  opencode: "OpenCode",
+  opencode: "Blackboard",
 };
 
 /** Transcript plus the live queue pushed on `channel/event`. */

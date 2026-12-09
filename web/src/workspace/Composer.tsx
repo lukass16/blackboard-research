@@ -662,7 +662,7 @@ export function Composer({
           <PermissionLevelMark core={core} agent={modeAgent} onOpen={onOpenAccess} />
           {noAgent ? (
             <button type="button" className="composer-goto-chat" disabled={!core} onClick={() => addAgent()}>
-              Add OpenCode (OpenRouter)
+              Add Blackboard
             </button>
           ) : null}
         </div>

@@ -106,7 +106,8 @@ test("edit agent is OpenCode through OpenRouter, with no model picker and no Cla
     />,
   );
   assert.match(html, /aria-label="Edit agent"/);
-  assert.match(html, /OpenCode through OpenRouter/);
+  assert.match(html, /Blackboard through OpenRouter/);
+  assert.equal(html.includes("OpenCode"), false);
   assert.match(html, /aria-label="OpenRouter key"/);
   assert.match(html, />Save</);
   assert.equal(html.includes("Claude"), false);
