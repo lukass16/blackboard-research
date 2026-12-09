@@ -365,7 +365,12 @@ export function Composer({
     const lead = members.find((member) => member.coordinator)?.name ?? members[0]?.name;
     // Chips pick the channel's recipients. A thread line with no `@` already goes to every participant.
     const addressed = thread ? text : addressedDraft(text, addressees ?? localAddressees.names, lead);
-    const snapshot = { files, pastes, text: addressed };
+    const snapshot = { files, pastes, text: addressed, draft: command };
+    // The pill clears as the line is sent. The channel shows it, and the agent's thinking bubble, while the reply is still coming.
+    setCommand("");
+    setCaret(0);
+    setFiles([]);
+    setPastes([]);
     // A typed @ is the address list. Chips are prefixed only when the draft has none.
     void (async () => {
       try {
@@ -375,12 +380,12 @@ export function Composer({
           ...(thread ? { thread: thread.id } : {}),
           attachments: attachments.length > 0 ? attachments : undefined,
         });
-        setCommand("");
-        setCaret(0);
-        setFiles([]);
-        setPastes([]);
       } catch (error) {
         setSendError(error instanceof Error ? error.message : String(error));
+        // A failed send puts the draft back when the pill is still empty.
+        setCommand((current) => (current.trim() ? current : snapshot.draft));
+        setFiles((current) => (current.length > 0 ? current : snapshot.files));
+        setPastes((current) => (current.length > 0 ? current : snapshot.pastes));
       }
     })();
   };

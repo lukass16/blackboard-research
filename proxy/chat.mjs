@@ -1,3 +1,7 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
 /**
  * The OpenCode path to OpenRouter: chat completions for one cheap Qwen model.
  * OpenCode names that model `openrouter/<id>` and sends these headers. The key is an argument,
@@ -6,6 +10,36 @@
 
 export const MODEL = "qwen/qwen3.7-flash";
 export const OPENCODE_MODEL = `openrouter/${MODEL}`;
+
+// The bundle replaces this empty string with the artefacts skill. Tests read the file from the repo.
+const ARTEFACT_SKILL = ""; // inline-skill
+
+export function artefactSkillText() {
+  if (ARTEFACT_SKILL) return ARTEFACT_SKILL;
+  return readFileSync(
+    join(dirname(fileURLToPath(import.meta.url)), "../core/skills/artefacts/SKILL.md"),
+    "utf8",
+  );
+}
+
+const PLAIN = "You are Blackboard. Answer directly, in plain language.";
+
+/** Plain answers, or the artefacts skill when the preview asks for a page. */
+export function systemPrompt(artefacts) {
+  if (!artefacts) return PLAIN;
+  return `${PLAIN}
+
+When the user asks for an artefact, a note page, a view, slides, or an explainer, follow the artefacts skill and write one self-contained HTML file. This host has no shell. Put the file in the reply as:
+
+<blackboard-file path="artefacts/slug.html">
+<!doctype html>
+...
+</blackboard-file>
+
+Then put that path on its own line so the user can open it.
+
+${artefactSkillText()}`;
+}
 
 const BASE = "https://openrouter.ai/api/v1";
 const KEY_PATTERN = /sk-or-[A-Za-z0-9_-]+/g;
@@ -36,7 +70,7 @@ export function messagesFrom(body) {
 }
 
 /** One completion. `key` is read by the caller from the runtime secret and is not returned. */
-export async function complete({ messages, key, fetch: fetchImpl = fetch, base = BASE }) {
+export async function complete({ messages, key, artefacts = false, fetch: fetchImpl = fetch, base = BASE }) {
   if (!key) throw new Error("OpenRouter key is not configured");
   const response = await fetchImpl(`${base}/chat/completions`, {
     method: "POST",
@@ -48,14 +82,8 @@ export async function complete({ messages, key, fetch: fetchImpl = fetch, base =
     },
     body: JSON.stringify({
       model: MODEL,
-      max_tokens: 800,
-      messages: [
-        {
-          role: "system",
-          content: "You are Blackboard. Answer directly, in plain language.",
-        },
-        ...messages,
-      ],
+      max_tokens: artefacts ? 8000 : 800,
+      messages: [{ role: "system", content: systemPrompt(artefacts) }, ...messages],
     }),
   });
   if (!response.ok) throw new Error("Blackboard could not reply");

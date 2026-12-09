@@ -31,7 +31,11 @@ export async function handler(event) {
   if (method !== "POST") return response(405, { error: "POST only" });
   try {
     const messages = messagesFrom(JSON.parse(event.body ?? "{}"));
-    const text = await complete({ messages, key: await runtimeKey() });
+    const headers = event.headers ?? {};
+    const preview = Object.entries(headers).some(
+      ([name, value]) => name.toLowerCase() === "x-blackboard-preview" && String(value) === "1",
+    );
+    const text = await complete({ messages, key: await runtimeKey(), artefacts: preview });
     return response(200, { text });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Blackboard could not reply";

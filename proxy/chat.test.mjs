@@ -38,6 +38,28 @@ test("the completion is the OpenCode OpenRouter request for the cheap Qwen model
   assert.equal(JSON.stringify(body).includes(KEY), false);
   assert.match(body.messages[0].content, /Blackboard/);
   assert.equal(body.messages[0].content.includes("OpenCode"), false);
+  assert.equal(body.messages[0].content.includes("artefacts skill"), false);
+  assert.equal(body.max_tokens, 800);
+});
+
+test("the preview prompt includes the artefacts skill and room for an HTML file", async () => {
+  let seen;
+  const fetchImpl = async (_url, init) => {
+    seen = init;
+    return new Response(JSON.stringify({ choices: [{ message: { content: "ok" } }] }), { status: 200 });
+  };
+  await complete({
+    messages: [{ role: "user", content: "a page" }],
+    key: KEY,
+    artefacts: true,
+    fetch: fetchImpl,
+    base: "https://openrouter.test/api/v1",
+  });
+  const body = JSON.parse(seen.body);
+  assert.equal(body.max_tokens, 8000);
+  assert.match(body.messages[0].content, /blackboard-file/);
+  assert.match(body.messages[0].content, /self-contained/);
+  assert.equal(body.messages[0].content.includes(KEY), false);
 });
 
 test("a missing key is refused before any request", async () => {

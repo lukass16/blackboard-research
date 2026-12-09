@@ -65,12 +65,12 @@ def ensure_bucket(s3, region):
     return f"{BUCKET}.s3.{region}.amazonaws.com"
 
 
-def upload_site(s3, root: Path):
+def upload_site(s3, root: Path, prefix: str = ""):
     count = 0
     for path in root.rglob("*"):
         if not path.is_file() or path.name == "CNAME":
             continue
-        key = path.relative_to(root).as_posix()
+        key = f"{prefix}{path.relative_to(root).as_posix()}"
         s3.upload_file(
             str(path),
             BUCKET,
@@ -134,17 +134,23 @@ def find_distribution(cf):
 
 
 def viewer_function(cf):
+    # The custom domains keep the objects at the bucket root. The default hostname is the preview:
+    # its pages live under preview/, and chat on that host asks the model to write artefacts.
     code = """
 function handler(event) {
   var request = event.request;
+  var host = (request.headers.host && request.headers.host.value) || "";
+  var preview = host.indexOf(".cloudfront.net") !== -1;
+  if (preview) request.headers["x-blackboard-preview"] = { value: "1" };
   var uri = request.uri;
-  if (uri === "/app" || uri === "/app/") {
-    request.uri = "/app/index.html";
-    return request;
+  if (uri === "/chat") return request;
+  if (uri === "/app" || uri === "/app/") uri = "/app/index.html";
+  else if (uri.indexOf("/app/") === 0 && uri.indexOf(".") === -1) uri = "/app/index.html";
+  if (preview) {
+    if (uri === "/" || uri === "/index.html") uri = "/preview/index.html";
+    else if (uri.indexOf("/preview/") !== 0) uri = "/preview" + uri;
   }
-  if (uri.indexOf("/app/") === 0 && uri.indexOf(".") === -1) {
-    request.uri = "/app/index.html";
-  }
+  request.uri = uri;
   return request;
 }
 """.strip()
@@ -263,6 +269,23 @@ def allow_cloudfront(s3, distribution_id):
             }
         ),
     )
+
+
+def ensure_preview_routing(cf, distribution_id, function_arn):
+    """Chat on the preview hostname needs the same viewer function, so the model can write artefacts."""
+    current = cf.get_distribution_config(Id=distribution_id)
+    config = current["DistributionConfig"]
+    association = {"Quantity": 1, "Items": [{"FunctionARN": function_arn, "EventType": "viewer-request"}]}
+    changed = False
+    if config["DefaultCacheBehavior"].get("FunctionAssociations") != association:
+        config["DefaultCacheBehavior"]["FunctionAssociations"] = association
+        changed = True
+    for behavior in config.get("CacheBehaviors", {}).get("Items") or []:
+        if behavior.get("PathPattern") == "/chat" and behavior.get("FunctionAssociations") != association:
+            behavior["FunctionAssociations"] = association
+            changed = True
+    if changed:
+        cf.update_distribution(Id=distribution_id, IfMatch=current["ETag"], DistributionConfig=config)
 
 
 def ensure_distribution(cf, config):
@@ -390,7 +413,8 @@ def main():
     function_url = deploy.ensure_url(lambda_client).strip()
 
     s3_domain = ensure_bucket(s3, session.region_name)
-    count = upload_site(s3, dist)
+    # New pages go to the preview prefix. The custom domains keep the objects already at the bucket root.
+    count = upload_site(s3, dist, "preview/")
     oac_id = origin_access(cf)
     function_arn = viewer_function(cf)
     cache_disabled = managed_policy(cf, "cache", "Managed-CachingDisabled")
@@ -410,6 +434,7 @@ def main():
         certificate=cert_arn if cert_status == "ISSUED" else None,
     )
     distribution_id, cloudfront_domain = ensure_distribution(cf, config)
+    ensure_preview_routing(cf, distribution_id, function_arn)
     allow_cloudfront(s3, distribution_id)
     point_zone(route53, zone_id, cloudfront_domain)
     cf.create_invalidation(
