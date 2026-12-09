@@ -4,30 +4,39 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Blackboard</title>
+    <meta name="description" content="Research, on one board." />
+    <link rel="preload" href="/fonts/Lora-Variable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/landing.css" />
   </head>
   <body>
-    <div class="app home">
-      <header class="titlebar">
-        <div class="titlebar-inner">
-          <span class="titlebar-home">
-            <span class="logo" role="img" aria-label="Blackboard"></span>
-            Blackboard
-          </span>
-        </div>
+    <section class="opening">
+      <header class="bar">
+        <p class="wordmark">Blackboard</p>
+        <a href="/app/">Workspace</a>
       </header>
-      <main class="home-body">
-        <span class="logo" role="img" aria-label="Blackboard"></span>
-        <h1>Blackboard</h1>
-        <figure class="stage" id="stage">
-          <video id="demo" controls playsinline preload="metadata" src="/demo.mp4"></video>
-          <figcaption>Demo</figcaption>
-        </figure>
-        <div class="home-actions">
-          <a href="/app/">Open workspace</a>
-        </div>
-      </main>
-    </div>
+      <div class="lead">
+        <img class="mark" src="/chalk-laptop.png" alt="" width="480" height="480" />
+        <h1>Research,<br />on one board.</h1>
+        <p>The channel, the knowledge, and the artefacts.</p>
+      </div>
+    </section>
+
+    <figure class="stage" id="stage">
+      <!-- biome-ignore lint/a11y/useMediaCaption: placeholder demo, no dialogue yet -->
+      <video id="demo" controls playsinline preload="metadata" src="/demo.mp4" aria-label="Demo"></video>
+      <figcaption>
+        <img src="/chalk-laptop.png" alt="" width="480" height="480" />
+        Demo
+      </figcaption>
+    </figure>
+
+    <section class="reading">
+      <p>People and agents share one conversation.</p>
+      <p>What was read stays in a graph with the project.</p>
+      <p>Artefacts are written to be read, beside the work.</p>
+      <a href="/app/">Open workspace</a>
+    </section>
+
     <script src="/landing.js"></script>
   </body>
 </html>
