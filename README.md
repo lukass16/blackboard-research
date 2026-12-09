@@ -4,7 +4,7 @@ The site for blackboard-research.com. `/` is the landing page. `/app/` is the wo
 
 The workspace keeps the channel, agents, threads, and settings. The right sidebar opens empty. The terminal, the changes view, and run logs stay out of the launcher.
 
-This host serves pages. It does not run agents. `pnpm dev` opens the workspace against a core on this machine.
+This host serves pages. Chat on the public site is answered by the OpenCode proxy in `proxy/`. The OpenRouter key stays in AWS and is not part of the site. `pnpm dev` opens the workspace against a core on this machine.
 
 ## Build
 
