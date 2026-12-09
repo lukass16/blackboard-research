@@ -7,19 +7,27 @@
     <link rel="stylesheet" href="/landing.css" />
   </head>
   <body>
-    <header class="bar">
-      <p class="name">Blackboard</p>
-      <button type="button" class="theme" id="theme">Dark</button>
-    </header>
-    <main>
-      <h1>Blackboard</h1>
-      <p class="lead">A research workspace.</p>
-      <figure class="stage" id="stage">
-        <video id="demo" controls playsinline preload="metadata" src="/demo.mp4"></video>
-        <figcaption>Demo</figcaption>
-      </figure>
-      <a class="open" href="/app/">Open workspace</a>
-    </main>
+    <div class="app home">
+      <header class="titlebar">
+        <div class="titlebar-inner">
+          <span class="titlebar-home">
+            <span class="logo" role="img" aria-label="Blackboard"></span>
+            Blackboard
+          </span>
+        </div>
+      </header>
+      <main class="home-body">
+        <span class="logo" role="img" aria-label="Blackboard"></span>
+        <h1>Blackboard</h1>
+        <figure class="stage" id="stage">
+          <video id="demo" controls playsinline preload="metadata" src="/demo.mp4"></video>
+          <figcaption>Demo</figcaption>
+        </figure>
+        <div class="home-actions">
+          <a href="/app/">Open workspace</a>
+        </div>
+      </main>
+    </div>
     <script src="/landing.js"></script>
   </body>
 </html>
