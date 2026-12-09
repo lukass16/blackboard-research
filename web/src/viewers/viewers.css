@@ -118,9 +118,27 @@
 }
 
 .pdf-page {
+  position: relative;
   flex: none;
   background: #fff;
   box-shadow: 0 0 0 1px var(--line);
+}
+
+/* Transparent words over the canvas, so a claim can mark its passage and a drag can quote it. */
+.pdf-text {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.pdf-text span {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+}
+
+.pdf-text span.is-hit {
+  background: rgba(102, 228, 242, 0.45);
 }
 
 .pdf-page canvas {
