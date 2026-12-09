@@ -19,7 +19,7 @@ export function SetupPanel({ core, tools }: { core?: Core; tools: ToolReport[] |
   const [error, setError] = useState<string>();
 
   if (!window.lilac?.tools) return null;
-  if (!tools) return <p className="tool-wait">Checking OpenCode…</p>;
+  if (!tools) return <p className="tool-wait">Checking Blackboard…</p>;
 
   const start = (action: Promise<{ id: string }> | undefined) =>
     action?.then(
@@ -34,7 +34,7 @@ export function SetupPanel({ core, tools }: { core?: Core; tools: ToolReport[] |
           .filter((tool) => tool.id === "opencode")
           .map((tool) => (
             <li key={tool.id} className="tool-row">
-              <span className="tool-name">{tool.label}</span>
+              <span className="tool-name">{tool.id === "opencode" ? "Blackboard" : tool.label}</span>
               <span className="tool-status">{toolStatus(tool)}</span>
               <span className="spacer" />
               {tool.installed ? null : (

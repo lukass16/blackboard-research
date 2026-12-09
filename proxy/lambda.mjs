@@ -34,8 +34,8 @@ export async function handler(event) {
     const text = await complete({ messages, key: await runtimeKey() });
     return response(200, { text });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "OpenCode could not reply";
-    const status = message === "OpenCode could not reply" ? 502 : 400;
+    const message = error instanceof Error ? error.message : "Blackboard could not reply";
+    const status = message === "Blackboard could not reply" ? 502 : 400;
     return response(status, { error: message });
   }
 }

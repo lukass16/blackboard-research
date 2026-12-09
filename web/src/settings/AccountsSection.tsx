@@ -26,7 +26,7 @@ export function AccountsSection({
     <>
       {typeof window !== "undefined" && window.lilac?.account ? <LilacAccount bridge={window.lilac} /> : null}
       <p className="settings-note">
-        OpenCode runs through OpenRouter. The key stays out of the project. Set it here, or as
+        Blackboard runs through OpenRouter. The key stays out of the project. Set it here, or as
         OPENROUTER_API_KEY where the core runs.
       </p>
       <AccountStatus

@@ -36,6 +36,8 @@ test("the completion is the OpenCode OpenRouter request for the cheap Qwen model
   assert.equal(body.model, MODEL);
   assert.equal(OPENCODE_MODEL, `openrouter/${MODEL}`);
   assert.equal(JSON.stringify(body).includes(KEY), false);
+  assert.match(body.messages[0].content, /Blackboard/);
+  assert.equal(body.messages[0].content.includes("OpenCode"), false);
 });
 
 test("a missing key is refused before any request", async () => {

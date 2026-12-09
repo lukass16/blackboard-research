@@ -43,7 +43,11 @@ export function AgentStatusMarks({ tools }: { tools: ToolReport[] | undefined })
   return (
     <>
       {shown.map((tool, index) => (
-        <span key={tool.id} className="home-agent" title={`${tool.label}: ${toolStatus(tool)}`}>
+        <span
+          key={tool.id}
+          className="home-agent"
+          title={`${tool.id === "opencode" ? "Blackboard" : tool.label}: ${toolStatus(tool)}`}
+        >
           {index > 0 ? (
             <span className="home-agent-sep" aria-hidden="true">
               ·
@@ -52,7 +56,7 @@ export function AgentStatusMarks({ tools }: { tools: ToolReport[] | undefined })
           <span className={toolReady(tool) ? "home-agent-mark ready" : "home-agent-mark"} aria-hidden="true">
             {toolReady(tool) ? "✓" : "·"}
           </span>
-          {tool.label}
+          {tool.id === "opencode" ? "Blackboard" : tool.label}
         </span>
       ))}
     </>

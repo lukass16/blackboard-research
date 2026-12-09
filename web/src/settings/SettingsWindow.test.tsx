@@ -54,10 +54,11 @@ test("Accounts is sign-in and keys, and opens directly", () => {
       />
     </PlanLoginProvider>,
   );
-  assert.match(html, /OpenCode runs through OpenRouter/);
+  assert.match(html, /Blackboard runs through OpenRouter/);
   assert.equal(html.includes("Claude"), false);
   assert.equal(html.includes("Codex"), false);
-  assert.match(html, />OpenCode</);
+  assert.equal(html.includes("OpenCode"), false);
+  assert.match(html, />Blackboard</);
   assert.equal(html.includes("Anthropic key"), false);
   assert.match(html, /OpenRouter key/);
   assert.match(html, />Refresh</);

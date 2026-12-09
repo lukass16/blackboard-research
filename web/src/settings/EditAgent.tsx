@@ -280,8 +280,8 @@ export function EditAgent({
               <AgentPlacement core={core} agent={member.name} coordinator={member.coordinator} />
             ) : null}
             <p className="settings-note">
-              OpenCode through OpenRouter. Set OPENROUTER_API_KEY where the core runs, or paste it below. The
-              key is not stored in the project.
+              Blackboard through OpenRouter. Set OPENROUTER_API_KEY where the core runs, or paste it below.
+              The key is not stored in the project.
             </p>
             {entry?.installWarning ? <p className="settings-hint">{entry.installWarning}</p> : null}
             {account ? <AccountStatus rows={[account]} onLogin={onLogin} /> : null}

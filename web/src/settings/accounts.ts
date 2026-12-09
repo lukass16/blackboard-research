@@ -16,7 +16,7 @@ export type AccountRow = {
 const LABEL: Record<AccountId, string> = {
   claude: "Claude Code",
   codex: "Codex",
-  opencode: "OpenCode",
+  opencode: "Blackboard",
 };
 
 /**
@@ -40,7 +40,9 @@ export function accountForHarness(
 ): AccountRow {
   const plan = rosterPlanHarness(harness);
   if (plan && logins) return planRow(plan, logins, keys);
-  if (harness === "opencode" && keys) return opencodeRow(keys);
+  if (harness === "opencode") {
+    return keys ? opencodeRow(keys) : catalogRow("opencode", LABEL.opencode, readiness);
+  }
   const id: AccountId = plan ?? "opencode";
   return catalogRow(id, label ?? LABEL[id], readiness);
 }
@@ -62,16 +64,21 @@ function planRow(
 }
 
 function opencodeRow(keys: KeyStatus[] | undefined): AccountRow {
-  if (!keys) return { id: "opencode", label: LABEL.opencode, kind: "absent", text: "OpenCode: …" };
+  if (!keys) return { id: "opencode", label: LABEL.opencode, kind: "absent", text: "Blackboard: …" };
   const key = keys.find((row) => row.provider === "openrouter");
   if (key?.source) {
-    return { id: "opencode", label: LABEL.opencode, kind: "key", text: "OpenCode: using OpenRouter API key" };
+    return {
+      id: "opencode",
+      label: LABEL.opencode,
+      kind: "key",
+      text: "Blackboard: using OpenRouter API key",
+    };
   }
   return {
     id: "opencode",
     label: LABEL.opencode,
     kind: "absent",
-    text: "OpenCode: OpenRouter key is not set",
+    text: "Blackboard: OpenRouter key is not set",
   };
 }
 
