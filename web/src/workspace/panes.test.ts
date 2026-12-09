@@ -68,7 +68,7 @@ test("closing removes a tool pane", () => {
   assert.deepEqual(ids(closePane(DEFAULT_PANES, "project"), "right"), ["agents"]);
 });
 
-test("files, artefacts and knowledge are left out of a restored layout", () => {
+test("files and artefacts stay out of a restored layout; the Knowledge window comes back", () => {
   const old = [
     { id: "roster", area: "left", minimized: false },
     { id: "files", area: "left", minimized: true },
@@ -82,7 +82,7 @@ test("files, artefacts and knowledge are left out of a restored layout", () => {
   assert.equal(find(parsed, "files"), undefined);
   assert.equal(find(parsed, "artefacts"), undefined);
   assert.equal(find(parsed, "knowledge"), undefined);
-  assert.equal(find(parsed, "knowledge-window"), undefined);
+  assert.equal(find(parsed, "knowledge-window")?.area, "right");
 });
 
 test("a layout saved before the Threads section gets it in the left column, below Agents", () => {

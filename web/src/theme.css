@@ -20,10 +20,10 @@
 }
 
 /*
- * One profile per theme. Dark is the Claude-neutral charcoal ramp; light is a warm off-white
- * with true dark text. The same hue (lilac, sky, clay, …) is a different lightness in each
- * profile, so a color stays recognizable and still clears WCAG AA: 4.5:1 for text, 3:1 for
- * borders and icons. `theme-contrast.test.ts` checks those pairs.
+ * One profile per theme. Dark is a near-black board with chalk text and one cyan accent;
+ * light is a warm off-white with true dark text. Roster hues stay so agents stay distinct.
+ * Every pair still clears WCAG AA: 4.5:1 for text, 3:1 for borders and icons.
+ * `theme-contrast.test.ts` checks those pairs.
  */
 :root {
   color-scheme: dark;
@@ -39,31 +39,31 @@
   --gap-row: 12px;
   --pad-dialog: 20px;
 
-  /* Surfaces. Depth is the step from canvas up to selected, not a shadow. */
-  --canvas: #0f0f11; /* the gutter behind every pane */
-  --sidebar: #19191c; /* one surface per pane: header and body share it */
+  /* Surfaces. Near-black ground, slate panes. Depth is the step up, not a shadow. */
+  --canvas: #0b0c0c; /* the gutter behind every pane */
+  --sidebar: #171917; /* one surface per pane: header and body share it */
   --chat: var(--sidebar);
   --pane: var(--sidebar);
-  --raised: #242428; /* composer, inputs, menus */
-  --bubble: #242428;
-  --hover: #26262b;
-  --selected: #2b2b30;
-  --border: #77777e;
+  --raised: #1c201e; /* composer, inputs, menus */
+  --bubble: #1c201e;
+  --hover: #242826;
+  --selected: #2c312e;
+  --border: #8a877e;
 
-  /* Text, quietest last. Each step still reads on the surface it sits on. */
-  --text: #ededef;
-  --text-2: #c6c6cc;
-  --muted: #a8a8b0;
-  --faint: #9a9aa3;
+  /* Chalk text, quietest last. Each step still reads on the surface it sits on. */
+  --text: #f2efe7;
+  --text-2: #d4d0c4;
+  --muted: #b7b3a8;
+  --faint: #a8a59b;
 
-  /* Chrome hues. Dark profile keeps them light enough to read on charcoal. */
-  --accent: #f4f4f6;
-  --accent-soft: rgba(255, 255, 255, 0.12);
+  /* One chrome accent: cyan. Roster hues below stay so agents stay distinct. */
+  --accent: #66e4f2;
+  --accent-soft: rgba(102, 228, 242, 0.16);
   --amber: #ffd52e;
   --rose: #ff3dc8;
   --sage: #3dff8a;
   --blue: #4f86ff;
-  --link: var(--blue);
+  --link: #66e4f2;
   --success: var(--sage);
   --warn: var(--amber);
   --bad: #ff4d4d;
@@ -76,7 +76,7 @@
   --proposal: var(--rose);
 
   /* Roster identities. The stored hex maps here; this profile uses that hex. */
-  --agent-neutral: #ededef; /* lead */
+  --agent-neutral: #f2efe7; /* lead */
   --agent-sky: #4f86ff; /* theory */
   --agent-leaf: #3dff8a; /* numerics */
   --agent-clay: #ffd52e; /* reviewer */
@@ -108,12 +108,14 @@
   --glass: rgb(28 28 32 / 0.6);
   --glass-blur: blur(20px) saturate(1.4);
   /* Pane surfaces: frosted glass over the page glow. */
-  --pane-glass: rgb(25 25 28 / 0.68);
-  --glass-edge: inset 0 0 0 1px rgb(255 255 255 / 0.06), inset 0 1px 0 rgb(255 255 255 / 0.05);
+  --pane-glass: rgb(23 25 23 / 0.92);
+  --glass-edge: inset 0 0 0 1px rgb(242 239 231 / 0.08), inset 0 1px 0 rgb(242 239 231 / 0.06);
   --shadow: 0 1px 2px rgb(0 0 0 / 0.25), 0 8px 24px -12px rgb(0 0 0 / 0.5);
-  --primary: #1f5bff;
-  --primary-text: #ffffff;
-  --glow: color-mix(in srgb, var(--blue) 12%, transparent);
+  --primary: #66e4f2;
+  --primary-text: #0b0c0c;
+  --glow: rgb(102 228 242 / 0.1);
+  --grid-dot: rgb(242 239 231 / 0.09);
+  --tick: #f2efe7;
   /* The quiet divider/outline: a whisper of text color, never a bright hairline. */
   --line: rgba(255, 255, 255, 0.06);
   --code: rgba(255, 255, 255, 0.05);
@@ -219,6 +221,12 @@
   --line: rgba(0, 0, 0, 0.06);
   --code: rgba(0, 0, 0, 0.045);
   --callout: rgba(0, 0, 0, 0.035);
+
+  --link: var(--blue);
+  --primary: #1f5bff;
+  --primary-text: #ffffff;
+  --grid-dot: rgb(22 24 22 / 0.08);
+  --tick: #161816;
 
   --terminal-selection: rgba(0, 0, 0, 0.14);
   --terminal-black: #6f6f6b;

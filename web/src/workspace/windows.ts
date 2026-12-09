@@ -86,7 +86,7 @@ const HIDDEN_KINDS = new Set<WindowKind>(["terminal", "diff", "runs", "runLog"])
 export const isHiddenKind = (kind: WindowKind) => HIDDEN_KINDS.has(kind);
 
 /** The windows the launcher lists, in order. Experimental ones appear only when that pref is on. */
-const TOGGLES: WindowParams[] = [{ kind: "project" }, { kind: "agents" }];
+const TOGGLES: WindowParams[] = [{ kind: "project" }, { kind: "agents" }, { kind: "knowledge" }];
 
 export const windowAbout = (kind: WindowKind) => KINDS[kind].about;
 

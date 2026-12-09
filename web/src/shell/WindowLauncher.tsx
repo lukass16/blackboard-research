@@ -80,8 +80,7 @@ export function WindowLauncher({
   const windows = toggleWindows(experimental).filter(({ kind }) => showAll || !MORE_WINDOWS.includes(kind));
   // One window's row: open (or show) on click, a check and an × while it is open.
   const row = (params: WindowParams): ReactNode => {
-    // Knowledge is a launcher, not a toggle: it never shows a check or ×. Its window closes from its own ×.
-    const isOpen = params.kind !== "knowledge" && open.some((window) => window.id === windowId(params));
+    const isOpen = open.some((window) => window.id === windowId(params));
     const label = windowLabel(params);
     return (
       <div
