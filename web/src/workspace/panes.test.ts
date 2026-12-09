@@ -25,12 +25,12 @@ const find = (layout: PaneLayout, id: string) => layout.find((p) => p.id === id)
 test("the default layout is agents and threads on the left, the channel in the centre", () => {
   assert.deepEqual(ids(DEFAULT_PANES, "left"), ["roster", "threads"]);
   assert.deepEqual(ids(DEFAULT_PANES, "main"), ["chat"]);
-  assert.deepEqual(ids(DEFAULT_PANES, "right"), ["project", "agents"]);
+  assert.deepEqual(ids(DEFAULT_PANES, "right"), ["agents"]);
 });
 
 test("opening a tool adds a pane on the right, and opening it again only restores it", () => {
   const added = openPane(DEFAULT_PANES, "terminal", { kind: "terminal" });
-  assert.deepEqual(ids(added, "right"), ["terminal", "project", "agents"]);
+  assert.deepEqual(ids(added, "right"), ["terminal", "agents"]);
   const collapsed = toggleMinimized(added, "terminal");
   const again = openPane(collapsed, "terminal", { kind: "terminal" });
   assert.equal(again.length, added.length);
@@ -65,7 +65,8 @@ test("a side pane can move to the other column, and lands below the others", () 
 });
 
 test("closing removes a tool pane", () => {
-  assert.deepEqual(ids(closePane(DEFAULT_PANES, "project"), "right"), ["agents"]);
+  const opened = openPane(DEFAULT_PANES, "knowledge-window", { kind: "knowledge" });
+  assert.deepEqual(ids(closePane(opened, "knowledge-window"), "right"), ["agents"]);
 });
 
 test("files stay out of a restored layout; Knowledge and the artefact viewer come back", () => {
@@ -75,6 +76,7 @@ test("files stay out of a restored layout; Knowledge and the artefact viewer com
     { id: "artefacts", area: "left", minimized: false },
     { id: "knowledge", area: "left", minimized: false },
     { id: "chat", area: "main", minimized: false },
+    { id: "project", area: "right", minimized: false, params: { kind: "project" } },
     { id: "knowledge-window", area: "right", minimized: false, params: { kind: "knowledge" } },
     {
       id: "artefact",
@@ -88,6 +90,7 @@ test("files stay out of a restored layout; Knowledge and the artefact viewer com
   assert.equal(find(parsed, "files"), undefined);
   assert.equal(find(parsed, "artefacts"), undefined);
   assert.equal(find(parsed, "knowledge"), undefined);
+  assert.equal(find(parsed, "project"), undefined);
   assert.equal(find(parsed, "knowledge-window")?.area, "right");
   assert.equal(find(parsed, "artefact")?.area, "right");
 });
@@ -152,32 +155,35 @@ test("a layout that lost a sidebar section or the Channel gets them back", () =>
   assert.deepEqual(ids(noThreads, "left"), ["roster", "threads"]);
   const tool = { id: "terminal", area: "main", minimized: false, params: { kind: "terminal" } };
   assert.deepEqual(ids(parsePanes(JSON.stringify([...DEFAULT_PANES, tool])), "right"), [
-    "project",
     "agents",
     "terminal",
   ]);
 });
 
+const stacked = openPane(DEFAULT_PANES, "knowledge-window", { kind: "knowledge" });
 const right = [
-  { id: "project", height: 400 },
+  { id: "knowledge-window", height: 400 },
   { id: "agents", height: 300 },
 ];
 
 test("dragging a boundary moves height between the two panes beside it and keeps the total", () => {
-  const next = resizeStack(DEFAULT_PANES, right, "project", 100);
-  assert.equal(find(next, "project")?.size, 500);
+  const next = resizeStack(stacked, right, "knowledge-window", 100);
+  assert.equal(find(next, "knowledge-window")?.size, 500);
   assert.equal(find(next, "agents")?.size, 200);
   assert.equal(find(next, "chat")?.size, undefined);
 });
 
 test("a drag stops where either pane would go under the minimum height", () => {
-  assert.equal(find(resizeStack(DEFAULT_PANES, right, "project", 1000), "agents")?.size, PANE_MIN_HEIGHT);
-  assert.equal(find(resizeStack(DEFAULT_PANES, right, "project", -1000), "project")?.size, PANE_MIN_HEIGHT);
+  assert.equal(find(resizeStack(stacked, right, "knowledge-window", 1000), "agents")?.size, PANE_MIN_HEIGHT);
+  assert.equal(
+    find(resizeStack(stacked, right, "knowledge-window", -1000), "knowledge-window")?.size,
+    PANE_MIN_HEIGHT,
+  );
 });
 
 test("a drag freezes the whole stack at its measured heights, so untouched panes keep their look", () => {
-  const three = openPane(DEFAULT_PANES, "terminal", { kind: "terminal" });
-  const next = resizeStack(three, [{ id: "terminal", height: 200 }, ...right], "project", -50);
+  const three = openPane(stacked, "terminal", { kind: "terminal" });
+  const next = resizeStack(three, [{ id: "terminal", height: 200 }, ...right], "knowledge-window", -50);
   assert.deepEqual(
     panesIn(next, "right").map((p) => p.size),
     [200, 350, 350],
@@ -186,7 +192,7 @@ test("a drag freezes the whole stack at its measured heights, so untouched panes
 });
 
 test("double-click reset clears one area's sizes only", () => {
-  const sized = resizeStack(DEFAULT_PANES, right, "project", 100);
+  const sized = resizeStack(stacked, right, "knowledge-window", 100);
   const reset = resetStack(sized, "right");
   assert.deepEqual(
     panesIn(reset, "right").map((p) => p.size),
@@ -196,7 +202,7 @@ test("double-click reset clears one area's sizes only", () => {
 });
 
 test("sizes persist with the layout, and a pane that changes column drops its size", () => {
-  const sized = resizeStack(DEFAULT_PANES, right, "project", 100);
+  const sized = resizeStack(stacked, right, "knowledge-window", 100);
   assert.deepEqual(parsePanes(JSON.stringify(sized)), sized);
   assert.equal(find(movePane(sized, "agents", "left"), "agents")?.size, undefined);
   const bad = sized.map((p) => (p.id === "agents" ? { ...p, size: -3 } : p));
@@ -215,17 +221,17 @@ test("a new tool opens at the top of the right column, pushing the others down",
 });
 
 test("pane zoom multiplies per pane, clamps, resets, and saves only when not 100%", () => {
-  const zoomed = zoomPane(DEFAULT_PANES, "project", 1.5);
-  assert.equal(find(zoomed, "project")?.zoom, 1.5);
+  const zoomed = zoomPane(stacked, "knowledge-window", 1.5);
+  assert.equal(find(zoomed, "knowledge-window")?.zoom, 1.5);
   assert.equal(find(zoomed, "agents")?.zoom, undefined);
-  assert.equal(find(zoomPane(zoomed, "project", 10), "project")?.zoom, PANE_ZOOM.max);
-  assert.equal(find(zoomPane(zoomed, "project", 0.01), "project")?.zoom, PANE_ZOOM.min);
-  assert.equal("zoom" in (find(zoomPane(zoomed, "project", 0), "project") ?? {}), false);
+  assert.equal(find(zoomPane(zoomed, "knowledge-window", 10), "knowledge-window")?.zoom, PANE_ZOOM.max);
+  assert.equal(find(zoomPane(zoomed, "knowledge-window", 0.01), "knowledge-window")?.zoom, PANE_ZOOM.min);
+  assert.equal("zoom" in (find(zoomPane(zoomed, "knowledge-window", 0), "knowledge-window") ?? {}), false);
   const back = zoomPane(zoomPane(DEFAULT_PANES, "chat", 1.1), "chat", 1 / 1.1);
   assert.equal("zoom" in (find(back, "chat") ?? {}), false);
   assert.deepEqual(parsePanes(JSON.stringify(zoomed)), zoomed);
-  const bad = zoomed.map((p) => (p.id === "project" ? { ...p, zoom: 99 } : p));
-  assert.equal(find(parsePanes(JSON.stringify(bad)), "project")?.zoom, undefined);
+  const bad = zoomed.map((p) => (p.id === "knowledge-window" ? { ...p, zoom: 99 } : p));
+  assert.equal(find(parsePanes(JSON.stringify(bad)), "knowledge-window")?.zoom, undefined);
 });
 
 test("the right sidebar can open as one empty pane", () => {

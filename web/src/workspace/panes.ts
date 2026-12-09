@@ -197,7 +197,8 @@ function upgradeParams(params: unknown): WindowParams | undefined {
  * A saved layout, repaired rather than dropped: unknown or repeated panes are skipped, the Channel is put
  * back in the centre (and added if missing), any other pane found there (an old "expand to centre") goes
  * home to its column, and a lost Agents or Threads section returns to the left column.
- * The Files list and the old Artefacts sidebar section are not brought back. The Knowledge window and the artefact viewer are.
+ * The Files list, the old Artefacts sidebar section, and the Project window are not brought back.
+ * The Knowledge window and the artefact viewer are. The agent graph stays.
  */
 export function parsePanes(raw: string | null): PaneLayout {
   let value: unknown;
@@ -217,6 +218,8 @@ export function parsePanes(raw: string | null): PaneLayout {
       id === "files" ||
       id === "knowledge" ||
       id === "artefacts" ||
+      id === "project" ||
+      params?.kind === "project" ||
       typeof id !== "string" ||
       !id ||
       !AREAS.includes(area as Area) ||

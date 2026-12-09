@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { foldThreads } from "@lilac/core/channel-threads";
 import { createPagesCore, isPagesChat, isPublicHostname } from "./pages-core";
 
 test("the public site is the pages host, not a shell, a hosted env, or a machine with no proxy URL", () => {
@@ -81,4 +82,64 @@ test("an artefact in the reply is saved and the chat keeps its path", async () =
   const file = await core.call("files/read", { path: "artefacts/envelope-fit.html" });
   assert.equal(file.size > 0, true);
   assert.equal(typeof file.base64, "string");
+});
+
+const reply = (text: string) => new Response(JSON.stringify({ text }), { status: 200 });
+
+test("a thread tag opens and closes a thread the Threads pane can list", async () => {
+  const core = createPagesCore({
+    url: "https://chat.example/proxy",
+    fetch: async () =>
+      reply(`Side task.
+<blackboard-thread topic="Envelope fit">Check the residual.</blackboard-thread>
+<blackboard-thread id="envelope" status="closed">The fit holds.</blackboard-thread>`),
+  });
+  await core.call("channel/send", { text: "make a thread" });
+  const history = await core.call("channel/history");
+  const threads = foldThreads(history);
+  assert.equal(threads.length, 1);
+  assert.equal(threads[0]?.id, "envelope");
+  assert.equal(threads[0]?.topic, "Envelope fit");
+  assert.equal(threads[0]?.status, "closed");
+  assert.equal(threads[0]?.summary, "The fit holds.");
+  assert.equal(threads[0]?.opening, "Check the residual.");
+  assert.equal(
+    history.some((message) => message.text.includes("<blackboard")),
+    false,
+  );
+  assert.match(
+    history.find((message) => message.from === "Blackboard" && !message.thread)?.text ?? "",
+    /Side task/,
+  );
+});
+
+test("a graph tag is listed and readable, and a new graph leaves the empty gallery", async () => {
+  const core = createPagesCore({
+    url: "https://chat.example/proxy",
+    fetch: async () =>
+      reply(`<blackboard-graph name="reading" about="Papers on the fit">
+Envelope | https://example.com/fit | The residual is small
+</blackboard-graph>`),
+  });
+  assert.deepEqual(await core.call("graphs/list"), []);
+  const seen: string[] = [];
+  core.on("graphs/changed", (event) => seen.push(event.name));
+  await core.call("channel/send", { text: "make a knowledge graph" });
+  const listed = await core.call("graphs/list");
+  assert.equal(listed[0]?.name, "reading");
+  assert.equal(listed[0]?.items, 1);
+  assert.equal(listed[0]?.about, "Papers on the fit");
+  assert.equal(listed[0]?.timeline.length, 16);
+  const file = await core.call("graphs/read", { name: "reading" });
+  assert.equal(file.items[0]?.title, "Envelope");
+  assert.equal(file.items[0]?.links[0], "https://example.com/fit");
+  assert.equal(file.items[0]?.note, "The residual is small");
+  const created = await core.call("graphs/create", { name: "Notes" });
+  assert.equal(created.name, "notes");
+  assert.equal(created.items, 0);
+  assert.deepEqual(
+    (await core.call("graphs/list")).map((graph) => graph.name),
+    ["reading", "notes"],
+  );
+  assert.deepEqual(seen, ["reading", "notes"]);
 });

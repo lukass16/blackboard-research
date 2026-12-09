@@ -213,7 +213,7 @@ def distribution_config(s3_domain, oac_id, function_url, cache_disabled, cache_o
                         "OriginSslProtocols": {"Quantity": 1, "Items": ["TLSv1.2"]},
                         "HTTPPort": 80,
                         "HTTPSPort": 443,
-                        "OriginReadTimeout": 30,
+                        "OriginReadTimeout": 60,
                     },
                 },
             ],
@@ -286,6 +286,30 @@ def ensure_preview_routing(cf, distribution_id, function_arn):
             changed = True
     if changed:
         cf.update_distribution(Id=distribution_id, IfMatch=current["ETag"], DistributionConfig=config)
+
+
+def raise_chat_timeout(cf, distribution_id):
+    """Let a slow reply finish. Only the chat origin's read timeout changes, and only as far as the account allows."""
+    current = cf.get_distribution_config(Id=distribution_id)
+    config = current["DistributionConfig"]
+    origins = (config.get("Origins") or {}).get("Items") or []
+    chat = next((item for item in origins if item.get("Id") == "chat"), None)
+    custom = chat.get("CustomOriginConfig") if chat else None
+    if not custom:
+        return
+    for seconds in (120, 60):
+        if custom.get("OriginReadTimeout") == seconds:
+            say(f"chat timeout {seconds}")
+            return
+        custom["OriginReadTimeout"] = seconds
+        try:
+            cf.update_distribution(Id=distribution_id, IfMatch=current["ETag"], DistributionConfig=config)
+            say(f"chat timeout {seconds}")
+            return
+        except ClientError as error:
+            code = error.response["Error"]["Code"]
+            if seconds == 60 or code not in {"InvalidArgument", "IllegalUpdate"}:
+                raise
 
 
 def ensure_distribution(cf, config):
@@ -435,6 +459,7 @@ def main():
     )
     distribution_id, cloudfront_domain = ensure_distribution(cf, config)
     ensure_preview_routing(cf, distribution_id, function_arn)
+    raise_chat_timeout(cf, distribution_id)
     allow_cloudfront(s3, distribution_id)
     point_zone(route53, zone_id, cloudfront_domain)
     cf.create_invalidation(
