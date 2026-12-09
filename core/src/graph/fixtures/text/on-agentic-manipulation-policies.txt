@@ -1,0 +1,59 @@
+[1] C. D. Bird, N. J. Emery, Insightful problem solving and creative tool modification by captive nontool-using rooks, Proceedings of the National Academy of Sciences 106 (25) (2009).
+[2] P. Cisek, J. F. Kalaska, Neural mechanisms for interacting with a world full of action choices, Annual Review of Neuroscience 33 (2010).
+[3] J. Duncan, The multiple-demand (MD) system of the primate brain: Mental programs for intelligent behaviour, Trends in Cognitive Sciences 14 (4) (2010).
+[4] A. Brohan, N. Brown, J. Carbajal, Y. Chebotar, X. Chen, K. Choromanski, T. Ding, D. Driess, A. Dubey, C. Finn, et al., RT-2: Vision-language-action models transfer web knowledge to robotic control, CoRL (2023).
+[5] S. Ye, Y. Ge, K. Zheng, S. Gao, S. Yu, G. Kurian, S. Indupuru, Y. L. Tan, C. Zhu, J. Xiang, et al., World action models are zero-shot policies, CoRL (2026).
+[6] M. Ahn, A. Brohan, N. Brown, Y. Chebotar, O. Cortes, B. David, C. Finn, C. Fu, K. Gopalakrishnan, K. Hausman, et al., Do as I can, not as I say: Grounding language in robotic affordances, CoRL (2022).
+[7] W. Huang, F. Xia, T. Xiao, H. Chan, J. Liang, P. Florence, A. Zeng, J. Tompson, I. Mordatch, Y. Chebotar, et al., Inner Monologue: Embodied reasoning through planning with language models, CoRL (2022).
+[8] R. Li, Y. Zhou, Y. Zhu, K. Chen, J. Wang, S. Wang, K. Hu, M. Yu, B. Jiang, Z. Su, et al., RoboClaw: An agentic framework for scalable long-horizon robotic tasks, arXiv:2603.11558 (2026).
+[9] J. Liang, W. Huang, F. Xia, P. Xu, K. Hausman, B. Ichter, P. Florence, A. Zeng, Code as Policies: Language model programs for embodied control, ICRA (2023).
+[10] K. Elmaaroufi, J. Svegliato, S. Kalade, G. Schelle, S. A. Seshia, M. Zaharia, RHO: Your coding agent is secretly a roboticist, arXiv:2606.16458 (2026).
+[11] Z. Shen, H. You, Y. Liu, Z. Zheng, L. Zha, K. Yamazaki, M. Zhang, S. Huang, J. Sun, Q. Chen, et al., EmbodiedSWE: Coding agents for long horizon dexterous robotics, arXiv:2609.27308 (2026).
+[12] X. Wang, W. Wu, M. Zhang, Z. Wang, K. Shao, J. Luan, Y. Li, Q. Li, S. Gu, H. Zhou, et al., HarnessPAI: An evolving harness for physical AI, arXiv:2609.29166 (2026).
+[13] S. K. Ramakrishnan, E. Wijmans, P. Krähenbühl, V. Koltun, Does spatial cognition emerge in frontier models?, ICLR (2025).
+[14] L. Chen, W. Xie, Y. Liang, H. He, H. Zhao, Z. Yang, Z. Huang, H. Wu, H. Lu, Y. Charles, et al., BabyVision: Visual reasoning beyond language, ICML (2026).
+[15] J. R. Zeller, T. Wiedemer, F. Li, T. Klein, P. Mayilvahanan, M. Bethge, F. A. Wichmann, R. Cotterell, W. Brendel, MentisOculi: Revealing the limits of reasoning with mental imagery, ICML (2026).
+[16] Anonymous, Analyzing spatial cognition via behavioral interpretability (2026). Under review at ICLR 2027, submission 13469. https://openreview.net/forum?id=UEHHIh1LZr .
+[17] Anonymous, Benchmarking embodied fluid intelligence (2026). Under review at ICLR 2027, submission 21657. https://openreview.net/forum?id=5LVAprWOxU .
+[18] L. Fu, J. Yu, K. El-Refai, E. Kou, H. Xue, H. Huang, W. Xiao, G. Wang, D. Niu, F.-F. Li, et al., CaP-X: A framework for benchmarking and improving coding agents for robot manipulation, arXiv:2603.22435 (2026).
+[19] K. Chen, S. Xie, L. Fu, J. Yu, W. Pacini, S. Bajamahal, H. Kim, J. Drake, D. Kim, H. Xue, et al., GaP: A graph-as-policy multi-agent self-learning harness for variational automation tasks, arXiv:2607.05369 (2026).
+[20] H. Hu, J. Gao, P. Sundaresan, S. Sharma, J. Bohg, D. Sadigh, VIA: Visual interface agent for robot control, arXiv:2607.11119 (2026).
+[21] M. Jia, Y. Lin, X. Zhang, Z. Zhang, X. Liu, M. Jiang, Agent as Policy for robotic manipulation, arXiv:2609.12541 (2026).
+[22] J. X. Yang, A. Khetan, S. Zhang, Astranomy: An empirical study of GPT-6 Astra as a native robot policy, Tech. rep. , NVIDIA (2026). https://research.nvidia.com/labs/srl/projects/astranomy/ .
+[23] J. X. Yang, R. Dagli, A. Zook, H. Hadfield, A. Goyal, S. Birchfield, F. Ramos, J. Tremblay, RoboLab: A high-fidelity simulation benchmark for analysis of task generalist policies, RSS (2026).
+[24] Black Forest Labs, FLUX 3 Action (2026). https://bfl.ai/models/flux-3-action .
+[25] K. Black, N. Brown, J. Darpinian, K. Dhabalia, D. Driess, A. Esmail, M. R. Equi, C. Finn, N. Fusai, M. Y. Galliker, et al., π 0.5 \pi_{0.5} : A vision-language-action model with open-world generalization, CoRL (2025).
+[26] T. Chen, Y. Chen, Z. Li, J. Tang, K. Su, H. Lu, W. Wan, B. Chen, S. Liu, H. Yan, et al., RoboDojo: A unified sim-and-real benchmark for comprehensive evaluation of generalist robot manipulation policies, arXiv:2607.04434 (2026).
+[27] H. Gundlach, J. Lynch, M. Mertens, N. Thompson, The price of progress: Price performance and the future of AI, arXiv:2511.23455 (2025).
+[28] L. Emberson, D. Roodman, The plunging price of thought (2026). Epoch AI. https://epoch.ai/publications/the-plunging-price-of-thought .
+[29] W. Huang, C. Wang, R. Zhang, Y. Li, J. Wu, F.-F. Li, VoxPoser: Composable 3D value maps for robotic manipulation with language models, CoRL (2023).
+[30] R. Huang, X. Zhang, H. Chen, Y. Li, Y.-J. Wang, B. Lyu, H. Ye, C. Hong, Y. Wang, C. Su, et al., Scaling online exploration for robot agents, arXiv:2610.22496 (2026).
+[31] K. Black, M. Y. Galliker, S. Levine, Real-time execution of action chunking flow policies, NeurIPS (2025).
+[32] H. Liu, X. Li, S. Yao, P. Shi, T. Zhou, J.-B. Huang, F. Huang, J. Mao, Guava: Distilling frontier VLMs into a compact agent through a robotic manipulation harness, arXiv:2606.18363 (2026).
+[33] X. Zhou, Y. Xu, G. Tie, Y. Chen, G. Zhang, D. Chu, P. Zhou, L. Sun, LIBERO-PRO: Towards robust and fair evaluation of vision-language-action models beyond memorization, arXiv:2510.03827 (2025).
+[34] Y. Zhu, J. Wong, A. Mandlekar, R. Martín-Martín, A. Joshi, K. Lin, A. Maddukuri, S. Nasiriany, Y. Zhu, robosuite: A modular simulation framework and benchmark for robot learning, arXiv:2009.12293 (2020).
+[35] C. Li, R. Zhang, J. Wong, C. Gokmen, S. Srivastava, R. Martín-Martín, C. Wang, G. Levine, W. Ai, B. Martinez, et al., BEHAVIOR-1K: A human-centered, embodied AI benchmark with 1,000 everyday activities and realistic simulation, arXiv:2403.09227 (2024).
+[36] SenseNova, Joint Research Team, Has GPT-6-astra achieved embodied intelligence?, arXiv:2610.22471 (2026).
+[37] R. Lu, Y. Wu, E. Kou, H. Lin, L. Fu, W. Xiao, A. Mandlekar, Y. Xu, G. Shi, K. Goldberg, et al., ASPIRE: Agentic Skills discovery for robotics, arXiv:2607.00272 (2026).
+[38] Y. Zhang, H. Zhang, F. Gao, X. Li, Z. Liu, Y. Nie, C. Zhu, J. Qiu, Y. Yan, J. Liu, et al., Harness VLA: Steering frozen VLAs into reliable manipulation primitives via memory-guided agents, arXiv:2607.08448 (2026).
+[39] A. Khazatsky, K. Pertsch, S. Nair, A. Balakrishna, S. Dasari, S. Karamcheti, S. Nasiriany, M. K. Srirama, L. Y. Chen, K. Ellis, et al., DROID: A large-scale in-the-wild robot manipulation dataset, RSS (2024).
+[40] M. Danielczuk, A. Kurenkov, A. Balakrishna, M. Matl, D. Wang, R. Martín-Martín, A. Garg, S. Savarese, K. Goldberg, Mechanical search: Multi-step retrieval of a target object occluded by clutter, ICRA (2019).
+[41] J. Bohg, K. Hausman, B. Sankaran, O. Brock, D. Kragic, S. Schaal, G. S. Sukhatme, Interactive perception: Leveraging action in perception and perception in action, IEEE Transactions on Robotics 33 (6) (2017).
+[42] J. Chappell, A. Kacelnik, Tool selectivity in a non-primate, the New Caledonian crow ( Corvus moneduloides ), Animal Cognition 5 (2) (2002).
+[43] M. Xu, P. Huang, W. Yu, S. Liu, X. Zhang, Y. Niu, T. Zhang, F. Xia, J. Tan, D. Zhao, Creative robot tool use with large language models, arXiv:2310.13065 (2023).
+[44] N. Chavan Dafle, A. Rodriguez, R. Paolini, B. Tang, S. S. Srinivasa, M. Erdmann, M. T. Mason, I. Lundberg, H. Staab, T. Fuhlbrigge, Extrinsic dexterity: In-hand manipulation with external forces, ICRA (2014).
+[45] J. King, M. Klingensmith, C. Dellin, M. Dogar, P. Velagapudi, N. Pollard, S. Srinivasa, Pregrasp manipulation as trajectory optimization, RSS (2013).
+[46] C. Finn, P. Abbeel, S. Levine, Model-agnostic meta-learning for fast adaptation of deep networks, ICML (2017).
+[47] J. Kirkpatrick, R. Pascanu, N. Rabinowitz, J. Veness, G. Desjardins, A. A. Rusu, K. Milan, J. Quan, T. Ramalho, A. Grabska-Barwinska, et al., Overcoming catastrophic forgetting in neural networks, PNAS 114 (13) (2017).
+[48] D. Lopez-Paz, M. Ranzato, Gradient episodic memory for continual learning, NeurIPS (2017).
+[49] N. Shinn, F. Cassano, A. Gopinath, K. Narasimhan, S. Yao, Reflexion: Language agents with verbal reinforcement learning, NeurIPS (2023).
+[50] A. Zhao, D. Huang, Q. Xu, M. Lin, Y.-J. Liu, G. Huang, ExpeL: LLM agents are experiential learners, AAAI (2024).
+[51] G. Wang, Y. Xie, Y. Jiang, A. Mandlekar, C. Xiao, Y. Zhu, L. Fan, A. Anandkumar, Voyager: An open-ended embodied agent with large language models, TMLR (2024).
+[52] S. Xie, Y. Chen, H. Cao, S. Lu, Z. Wu, Y.-G. Jiang, Explore, execute, evolve: A skill acquisition and reuse loop for embodied agents, arXiv:2609.37810 (2026).
+[53] W. Xiao, J. Xie, T. Zhang, H. Lin, L. Fu, H. Xue, J. Lu, Y. Yang, C. Dai, Z. Wang, et al., ENPIRE: Agentic robot policy self-improvement in the real world, CoRL (2026).
+[54] R. Bajcsy, Active perception, Proceedings of the IEEE 76 (8) (1988).
+[55] D. G. Lowe, Distinctive image features from scale-invariant keypoints, International Journal of Computer Vision 60 (2) (2004).
+[56] K. M. Lynch, F. C. Park, Modern Robotics: Mechanics, Planning, and Control (Cambridge University Press, 2017).
+[57] E. Todorov, T. Erez, Y. Tassa, MuJoCo: A physics engine for model-based control, IROS (2012).
+[58] W. Zhang, K. Wang, Y. Ouyang, X. Huang, L. Li, K. Su, W. Jin, W. Chai, H. Liang, Z. Dou, et al., An unexpected robot policy: Early evaluations of GPT-6 Astra on RoboDojo and beyond, arXiv:2609.24170 (2026).
+[59] J. Min, Y. Jeon, J. Kim, M. Choi, S 2 M 2 : Scalable stereo matching model for reliable depth estimation, ICCV (2025).

@@ -1,0 +1,55 @@
+{
+  "name": "@lilac/core",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    "./protocol": "./src/protocol.ts",
+    "./brief": "./src/tasks/brief.ts",
+    "./graph": "./src/graph/layout.ts",
+    "./widgets": "./src/widgets/model.ts",
+    "./graph-service": "./src/graph/service/commands.ts",
+    "./graph-service-net": "./src/remote/net.ts",
+    "./attachments": "./src/attachment-prompt.ts",
+    "./activity": "./src/agents/activity.ts",
+    "./channel-format": "./src/channel/format.ts",
+    "./mentions": "./src/channel/mentions.ts",
+    "./topology": "./src/channel/topology.ts",
+    "./channel-threads": "./src/channel/threads.ts",
+    "./frontmatter": "./src/frontmatter.ts",
+    "./rules": {
+      "types": "./src/rules/rules.ts",
+      "default": "./dist/rules/rules.js"
+    },
+    "./scaffold": {
+      "types": "./src/scaffold.ts",
+      "default": "./dist/scaffold.js"
+    },
+    "./remote": {
+      "types": "./src/remote/shell.ts",
+      "default": "./dist/remote/shell.js"
+    },
+    "./remote-wire": "./src/remote/wire.ts",
+    "./profiles": "./src/profiles/traits.ts",
+    "./mcp-presets": "./src/agents/mcp-presets.ts",
+    "./fake-relay": {
+      "types": "./src/remote/fake-relay.test-helper.ts",
+      "default": "./dist/remote/fake-relay.test-helper.js"
+    },
+    "./fake-graph-service": {
+      "types": "./src/graph/service/fake-service.test-helper.ts",
+      "default": "./dist/graph/service/fake-service.test-helper.js"
+    },
+    "./fake-rosters": {
+      "types": "./src/roster/fake-rosters.test-helper.ts",
+      "default": "./dist/roster/fake-rosters.test-helper.js"
+    }
+  },
+  "description": "Protocol and layout modules the workspace imports. This site does not run the agent.",
+  "dependencies": {
+    "@agentclientprotocol/sdk": "^1.5.1",
+    "@lilac/artefact-viewer": "workspace:*",
+    "smol-toml": "^1.9.0",
+    "yaml": "^2.9.1"
+  }
+}

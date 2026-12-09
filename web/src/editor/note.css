@@ -1,0 +1,352 @@
+/* The note follows the Settings font. Chrome stays in the UI sans. */
+.note {
+  overflow: auto;
+  /* Room to scroll the last block clear of the window's bottom edge. */
+  padding: 56px min(48px, 6%) max(24vh, 160px);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-note);
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+/* Zoom scales the page the way a browser does, headings and tables with it. */
+.note .tiptap,
+.note .frontmatter {
+  zoom: var(--note-zoom, 1);
+}
+
+.note .tiptap {
+  max-width: 36rem;
+  margin: 0 auto;
+  /* Gutter for the HTML block's drag handle, so it stays inside the page. */
+  padding-left: 28px;
+  outline: none;
+}
+
+.note .tiptap[contenteditable="false"] {
+  caret-color: transparent;
+}
+
+/* Linking metadata from the YAML header. Read-only: the file keeps those bytes. */
+.note .frontmatter {
+  max-width: 36rem;
+  margin: 0 auto 2rem;
+  padding-left: 28px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.note h1,
+.note h2,
+.note h3 {
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.note h1 {
+  margin: 0 0 0.7em;
+  font-size: 2rem;
+}
+
+.note h2 {
+  margin: 1.8em 0 0.4em;
+  font-size: 1.4rem;
+}
+
+.note h3 {
+  margin: 1.5em 0 0.3em;
+  font-size: 1.15rem;
+}
+
+.note p {
+  margin: 0.85em 0;
+}
+
+.note ul,
+.note ol {
+  margin: 0.85em 0;
+  padding-left: 1.4em;
+}
+
+.note li {
+  margin: 0.25em 0;
+}
+
+.note li p {
+  margin: 0;
+}
+
+.note strong {
+  font-weight: 600;
+}
+
+.note blockquote {
+  margin: 1.2em 0;
+  padding-left: 1.4em;
+  color: var(--muted);
+}
+
+.note :not(pre) > code {
+  padding: 0.1em 0.3em;
+  background: var(--code);
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+}
+
+.note pre {
+  margin: 1.2em 0;
+  padding: 1em 1.1em;
+  overflow-x: auto;
+  background: var(--code);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.note pre code {
+  padding: 0;
+  background: none;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* KaTeX keeps its math fonts; the size and color sit with the note. */
+.note .katex {
+  font-size: 1.05em;
+  color: inherit;
+}
+
+.note .katex-display {
+  margin: 1.15em 0;
+  overflow-x: auto;
+}
+
+.note .callout {
+  display: flex;
+  gap: 10px;
+  margin: 1.2em 0;
+  padding: 14px 16px;
+  background: var(--callout);
+}
+
+.note .callout-icon {
+  flex: none;
+  filter: grayscale(1);
+  user-select: none;
+}
+
+.note .callout > div {
+  flex: 1;
+  min-width: 0;
+}
+
+/* HTML block: no frame chrome. The handle shows on hover, the way an image shows a drag affordance. */
+.note .node-htmlBlock {
+  position: relative;
+  margin: 1.3em 0;
+}
+
+.note .html-block iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: var(--bg);
+}
+
+.note .block-handle {
+  position: absolute;
+  display: inline-block;
+  top: 4px;
+  left: -22px;
+  width: 14px;
+  height: 20px;
+  /* Six-dot grip. A glyph would depend on a font that may not have it. */
+  background-image: radial-gradient(circle, var(--muted) 1.1px, transparent 1.3px);
+  background-size: 6px 6px;
+  background-position: 1px 2px;
+  cursor: grab;
+  user-select: none;
+  opacity: 0;
+}
+
+.note .node-htmlBlock:hover .block-handle,
+.note .node-htmlBlock.ProseMirror-selectednode .block-handle {
+  opacity: 1;
+}
+
+/* While dragging, the frame must not sit between the pointer and the page. */
+.note.is-dragging .html-block iframe {
+  pointer-events: none;
+}
+
+.note .node-htmlBlock.ProseMirror-selectednode iframe {
+  outline: 1px solid var(--line);
+  outline-offset: 4px;
+}
+
+/* Tables: a thin rule per row, no fills. Numbers read in the note font like the prose. */
+.note table {
+  width: 100%;
+  margin: 1.2em 0;
+  border-collapse: collapse;
+  font-size: 0.95em;
+  line-height: 1.5;
+}
+
+.note th,
+.note td {
+  padding: 6px 12px 6px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.note th {
+  font-weight: 600;
+  border-bottom-color: var(--muted);
+}
+
+.note td p,
+.note th p {
+  margin: 0;
+}
+
+.note .selectedCell {
+  background: var(--code);
+}
+
+/* Review of agent edits: a thin rule beside each changed block, and a quiet bar above it. */
+.note .review-changed {
+  position: relative;
+}
+
+.note .review-changed::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -14px;
+  width: 1px;
+  background: var(--text);
+}
+
+/* The anchor takes no height. The bar sits in the gap above the block. */
+.note .review-anchor {
+  position: relative;
+  height: 0;
+  user-select: none;
+}
+
+.note .review-bar {
+  position: absolute;
+  top: -1.4em;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.note .review-bar button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.note .review-bar button:hover {
+  text-decoration: underline;
+}
+
+/* The text as it was. It opens under the bar on hover. */
+.note .review-bar pre {
+  position: absolute;
+  top: 1.6em;
+  right: 0;
+  display: none;
+  box-sizing: border-box;
+  width: min(36rem, 80vw);
+  max-height: 14em;
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.note .review-bar:hover pre {
+  display: block;
+}
+
+/* Citations: [Author, year] in the page's serif. Hover opens a small card with the paper. */
+.note .cite {
+  position: relative;
+  white-space: nowrap;
+}
+
+.note .cite-ref {
+  position: relative;
+  cursor: default;
+}
+
+.note .cite-ref.unknown {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.note .cite-card {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 1.9em;
+  z-index: 5;
+  width: max-content;
+  max-width: 22rem;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-note);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  white-space: normal;
+}
+
+.note .cite-ref[data-above="true"] .cite-card {
+  top: auto;
+  bottom: 1.9em;
+}
+
+.note .cite-ref:hover .cite-card,
+.note .cite-ref:focus .cite-card {
+  display: block;
+}
+
+.note .cite-title {
+  display: block;
+  font-weight: 500;
+}
+
+.note .cite-meta {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}

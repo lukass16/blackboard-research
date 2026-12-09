@@ -1,0 +1,267 @@
+/* The artefact window: the frame fills the pane; its controls live in the pane header. */
+.artefact-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.window-body > .artefact-panel,
+.window-body > .artefact-list,
+.artefact-central > .artefact-panel,
+.artefact-central > .artefact-list,
+.viewer-tab-body > .artefact-panel,
+.viewer-tab-body > .artefact-list,
+.viewer-tab-body > .empty {
+  flex: 1;
+  min-height: 0;
+}
+
+.artefact-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.artefact-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 6px 10px;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.artefact-row:hover {
+  background: var(--float);
+}
+
+.artefact-row-title {
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.artefact-row-meta {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* The sidebar's Artefacts section. Same rhythm as the agent rows: 28px rows, quiet meta on the right. */
+.sidebar-artefacts {
+  margin: 0;
+  padding: 0 8px 4px;
+  list-style: none;
+}
+
+.artefact-line {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  height: 28px;
+  padding: 0 8px 0 7px;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.artefact-line:hover {
+  background: var(--hover);
+}
+.artefact-line.active {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--text);
+}
+
+.artefact-line-icon {
+  display: grid;
+  place-items: center;
+  color: var(--faint);
+}
+
+.artefact-line-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.artefact-line-meta {
+  max-width: 120px;
+  overflow: hidden;
+  color: var(--faint);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The central placement: the artefact fills the chat column under the header; the composer stays below. */
+.artefact-central {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* The conversation. Under a central artefact it keeps its box (so its scroll survives) but shows nothing. */
+.chat-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.chat-body.is-covered {
+  flex: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+/* The standalone viewer covers the window (also over a project, which stays mounted underneath). */
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+.viewer-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.viewer-row {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+/* The viewer's side panes: the page outline on the left, its annotations on the right. */
+.viewer-pane {
+  flex: none;
+  width: 240px;
+  overflow: auto;
+  padding: 8px;
+  background: var(--sidebar);
+  border-right: 1px solid var(--line);
+}
+.viewer-open {
+  margin: 0 6px 0 10px;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.viewer-open:hover {
+  background: var(--hover);
+}
+
+/* Side and chat toggles in the viewer's title bar: icon plus a word, so they read at a glance. */
+.viewer-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.viewer-toggle:hover,
+.viewer-toggle.on,
+.viewer-toggle[aria-pressed="true"] {
+  background: var(--hover);
+  color: var(--text);
+}
+.viewer .titlebar-status {
+  flex: 1;
+  text-align: center;
+}
+
+/* The project picker for a file no project holds: a small card under the title bar. */
+.viewer-add {
+  position: absolute;
+  top: 40px;
+  right: 12px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 300px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-size: 12px;
+}
+.viewer-add p {
+  margin: 0;
+  color: var(--muted);
+}
+.viewer-add-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.viewer-add-row span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.viewer-add button {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.viewer-add button:hover {
+  background: var(--hover);
+}
+.viewer-add-cancel {
+  align-self: flex-end;
+}
+
+/* "See AI" in the artefact header: plain text in the UI's own black or white. On, it turns semibold and a
+   small dot appears; there is no fill, border or color. */
+.pane-controls button.ai-toggle:not(.tree-toggle) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 4px;
+  border: none;
+  background: none;
+  color: var(--text);
+  font-weight: 400;
+  cursor: pointer;
+}
+.pane-controls button.ai-toggle:not(.tree-toggle):hover {
+  background: var(--hover);
+}
+.pane-controls button.ai-toggle[aria-pressed="true"]:not(.tree-toggle) {
+  font-weight: 600;
+}
+.ai-toggle[aria-pressed="true"]::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}

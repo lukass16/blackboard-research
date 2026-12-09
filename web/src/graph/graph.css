@@ -1,0 +1,890 @@
+/* Timeline window: the picture and the strip under it. Chrome is neutral; only tag colors are color. */
+
+.timeline-window {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 10px 12px 12px;
+  font-family: var(--font-ui);
+}
+
+/* Graph and tag chips share a row, in the pane's own color: no bar, no divider. */
+.timeline-bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+/* The open artefact fills what the bar leaves; the viewer inside scrolls itself. */
+.timeline-reader {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.timeline-reader > .artefact-panel {
+  flex: 1;
+  min-height: 0;
+}
+
+.timeline-reading {
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timeline-chip,
+.timeline-button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 11px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--raised);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.timeline-chip:hover,
+.timeline-button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.timeline-chip[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--pane);
+}
+
+.timeline-chip:focus-visible,
+.timeline-button:focus-visible,
+.timeline-quiet:focus-visible,
+.timeline-node:focus-visible {
+  outline: 1px solid var(--text);
+  outline-offset: 2px;
+}
+
+.timeline-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.timeline-count {
+  opacity: 0.6;
+  font-size: 11px;
+}
+
+.timeline-total {
+  margin-left: auto;
+  color: var(--faint);
+  font-size: 11px;
+}
+
+/* The picture, then the link chips. The picture takes what the strip leaves. */
+.timeline-canvas {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* The canvas takes what the strip leaves. Dragging pans it. */
+.timeline-svg {
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.timeline-svg:active {
+  cursor: grabbing;
+}
+
+/* Lanes are gentle tonal bands, not ruled lines. */
+.timeline-lane {
+  fill: var(--code);
+}
+
+.timeline-lane-label {
+  fill: var(--faint);
+  font-size: 11px;
+}
+
+.timeline-edge {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1;
+  opacity: 0.45;
+}
+
+/* One look per link kind: a citation is plain, a shared interface yellow, a similar topic faint and dotted. */
+.timeline-edge[data-kind="interface"] {
+  stroke: var(--amber);
+  opacity: 0.8;
+}
+
+.timeline-edge[data-kind="related"] {
+  stroke-dasharray: 2 4;
+  opacity: 0.3;
+}
+
+.timeline-edge[data-on] {
+  stroke: var(--text);
+  opacity: 1;
+}
+
+/* With a row picked, the other links recede so its own, and their labels, read first. */
+.timeline-edge[data-far] {
+  opacity: 0.12;
+}
+
+.timeline-arrow {
+  fill: var(--muted);
+}
+
+.timeline-arrow[data-on] {
+  fill: var(--text);
+}
+
+/* The picked row's link, named at the middle of the line. */
+.timeline-edge-label {
+  fill: var(--text);
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--pane);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.timeline-edge-label[data-kind="interface"] {
+  fill: var(--amber);
+}
+
+/* An edge to a filtered-out row fades, even when it touches the picked one. */
+.timeline-edge[data-dim] {
+  opacity: 0.08;
+}
+
+/* One chip per link kind. Pressed means those lines are drawn. */
+.timeline-legend {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding-top: 6px;
+}
+
+.timeline-link-key {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--faint);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.timeline-link-key .timeline-edge {
+  opacity: 1;
+}
+
+.timeline-link-key svg {
+  overflow: visible;
+}
+
+.timeline-link-key[aria-pressed="true"] {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.timeline-link-key[aria-pressed="false"] svg {
+  opacity: 0.35;
+}
+
+.timeline-link-key:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.timeline-link-key:focus-visible {
+  outline: 1px solid var(--text);
+  outline-offset: 2px;
+}
+
+.timeline-node {
+  cursor: pointer;
+  outline: none;
+}
+
+.timeline-hit {
+  fill: transparent;
+}
+
+.timeline-dot-node {
+  stroke-width: 1.75;
+}
+
+/* A white ring marks the frontier: newest work that nothing cites yet. */
+.timeline-ring {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.timeline-node[data-selected] .timeline-dot-node {
+  stroke: var(--text);
+}
+
+.timeline-caption {
+  fill: var(--text);
+  font-size: 12px;
+  paint-order: stroke;
+  stroke: var(--pane);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* The handle over the 8px gap between picture and strip (see .gutter-y in shell.css). */
+.timeline-window > .gutter-y {
+  margin: -7px 0;
+}
+
+.timeline-detail {
+  flex: none;
+  max-height: 46%;
+  padding: 14px 16px;
+  overflow-y: auto;
+  border-radius: var(--radius-lg);
+  background: var(--raised);
+  color: var(--text-2);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.timeline-detail header {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.timeline-detail h3 {
+  flex: 1;
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.timeline-detail p {
+  margin: 6px 0 0;
+}
+
+/* What the row says (title, note, abstract, what it adds) is read, so it takes the reading font; meta and pills stay UI. */
+.timeline-detail h3,
+.timeline-note,
+.timeline-overview,
+.timeline-adds ul,
+.timeline-adds p,
+.timeline-novelty {
+  font-family: var(--font-reading);
+}
+
+.timeline-pill {
+  font-family: var(--font-ui);
+}
+
+.timeline-meta {
+  color: var(--faint);
+  font-size: 11.5px;
+}
+
+.timeline-link {
+  display: block;
+  overflow: hidden;
+  color: var(--text-2);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timeline-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.timeline-tag {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  color: var(--muted);
+}
+
+.timeline-summary {
+  margin-top: 6px;
+}
+
+.timeline-summary p {
+  margin: 2px 0 0;
+}
+
+.timeline-overview {
+  color: var(--muted);
+}
+
+.timeline-edge-row {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.timeline-relation {
+  flex: none;
+  min-width: 56px;
+  color: var(--faint);
+  font-size: 11.5px;
+}
+
+.timeline-quiet {
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--faint);
+  font: inherit;
+  cursor: pointer;
+}
+
+.timeline-quiet:hover {
+  color: var(--text);
+}
+
+.timeline-other {
+  flex: 1;
+  overflow: hidden;
+  color: var(--text-2);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timeline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.timeline-actions .timeline-button {
+  background: var(--hover);
+  white-space: nowrap;
+}
+
+.timeline-actions .timeline-button:hover {
+  background: var(--selected);
+}
+
+.timeline-actions .timeline-danger,
+.timeline-problem {
+  color: var(--bad);
+}
+
+.timeline-problem {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
+.timeline-button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.timeline-adds {
+  margin-top: 6px;
+  color: var(--text-2);
+}
+
+.timeline-adds ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.timeline-adds p {
+  display: inline;
+  margin: 0;
+}
+
+.timeline-novelty {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  color: var(--muted);
+}
+
+/* Text-only outline pill, black and white */
+.timeline-pill {
+  padding: 0 7px;
+  border: 1px solid var(--faint);
+  border-radius: 999px;
+  color: var(--text-2);
+  font-size: 11px;
+}
+
+/* Project view: one line per graph. */
+.graph-list-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 0;
+}
+
+.graph-list-name {
+  font-weight: 600;
+}
+
+.graph-list-count {
+  margin-right: auto;
+  color: var(--faint);
+  font-size: 11px;
+}
+
+/* View switch (Graph, Timeline, Table) sits with the total at the right. */
+.timeline-switch {
+  display: inline-flex;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--raised);
+}
+
+.timeline-view,
+.popover-trigger {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.timeline-view:hover,
+.popover-trigger:hover {
+  color: var(--text);
+}
+
+.timeline-view[aria-pressed="true"] {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.popover-trigger:focus-visible,
+.timeline-view:focus-visible {
+  outline: 1px solid var(--text);
+}
+
+.graph-picker {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.graph-picker:hover {
+  background: var(--hover);
+}
+
+.timeline-more {
+  padding: 3px 4px;
+}
+
+.menu-group-label {
+  padding: 6px 10px 2px;
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.menu-item-meta {
+  margin-left: auto;
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.graph-agents-none {
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.graph-agents-stack {
+  display: inline-flex;
+}
+
+.graph-agent-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.graph-agents-stack .graph-agent-dot {
+  box-shadow: 0 0 0 2px var(--pane);
+}
+
+.graph-agents-stack .graph-agent-dot + .graph-agent-dot {
+  margin-left: -3px;
+}
+
+.timeline-table-wrap {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.timeline-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.timeline-table th {
+  padding: 6px 8px;
+  color: var(--faint);
+  font-weight: 500;
+  text-align: left;
+}
+
+.timeline-table td {
+  padding: 6px 8px;
+  border-top: 1px solid var(--line, var(--raised));
+  color: var(--muted);
+}
+
+.timeline-table td:first-child {
+  color: var(--text);
+}
+
+.timeline-table tbody tr {
+  cursor: pointer;
+}
+
+.timeline-table tbody tr:hover,
+.timeline-table tr[aria-selected="true"] {
+  background: var(--hover);
+}
+
+.graph-scope-tag {
+  margin-left: 6px;
+  color: var(--faint);
+  font-size: 10px;
+}
+
+/* The Knowledge window's gallery: one card per graph, grouped Project and Personal. */
+.graph-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 14px 16px;
+  overflow: auto;
+  height: 100%;
+}
+
+.graph-gallery-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.graph-gallery-bar h2 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.graph-gallery-none {
+  margin: 0;
+  color: var(--muted);
+}
+
+.graph-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A graph's row: the open button fills it, the menu button sits at the end. */
+.graph-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.graph-row .artefact-line {
+  flex: 1;
+  min-width: 0;
+}
+
+.graph-row-menu {
+  padding: 3px 4px;
+}
+
+/* The menu button shows on hover or focus, so a row stays a plain line. */
+.graph-row:not(:hover):not(:focus-within) .graph-row-menu {
+  opacity: 0;
+}
+
+.graph-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 2px 0 8px 26px;
+}
+
+.graph-card-about {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: text;
+}
+
+.graph-card-about[data-empty] {
+  color: var(--faint);
+}
+
+.graph-card-about-input {
+  width: 100%;
+  font-size: 12px;
+}
+
+.graph-card-error {
+  margin: 0;
+  color: var(--bad);
+  font-size: 11px;
+}
+
+.graph-card-meta {
+  margin: 0;
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.graph-card-timeline {
+  width: 100%;
+  height: 20px;
+  fill: var(--muted);
+}
+
+.graph-card-hands {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.graph-task-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.graph-task-chip {
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--raised);
+  color: var(--text);
+  font-size: 11px;
+}
+
+/* New graph: a name, its scope, Create and Cancel on one row, styled like the task forms. */
+.graph-new {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-button);
+}
+
+.graph-new input {
+  flex: 1 1 140px;
+  min-width: 0;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.graph-new input::placeholder {
+  color: var(--faint);
+}
+
+.graph-new input:focus {
+  outline: 1px solid var(--accent-soft);
+}
+
+/* Files dropped on the window: a dashed frame over it, in the same quiet style as the chat's drop. */
+.timeline-drop {
+  position: absolute;
+  inset: 8px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--muted);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--pane) 92%, var(--text));
+  color: var(--text);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+/* What the last drop did. A failure is the one place this line takes a color. */
+.timeline-notice {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.timeline-notice[data-bad] {
+  color: var(--bad);
+}
+
+/* Give to an agent: two steps, then the block to paste. */
+.timeline-handoff {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 2px;
+}
+
+.timeline-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline-steps li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.timeline-block {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--raised);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: all;
+}
+
+/* Rows an agent pointed at: ringed in its color, wherever the picture is drawn. */
+.timeline-focus {
+  fill: none;
+  stroke: var(--agent-color, var(--text));
+}
+
+/* An agent's graph in the chat: a quiet card in its color, a click opens the Knowledge window on its rows. */
+.chat-graph {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 420px;
+  margin: 10px 0 2px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--agent-color) 8%, var(--raised));
+  color: var(--text);
+  font-family: var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.chat-graph:hover {
+  border-color: color-mix(in srgb, var(--agent-color) 45%, transparent);
+}
+
+.chat-graph-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.chat-graph-name {
+  font-weight: 600;
+}
+
+.chat-graph-note {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.chat-graph-svg {
+  display: block;
+  width: 100%;
+  max-height: 200px;
+}
+
+/* A picker row's agent dots sit beside its row count. */
+.graph-picker-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.graph-picker-meta .menu-item-meta {
+  margin-left: 0;
+}

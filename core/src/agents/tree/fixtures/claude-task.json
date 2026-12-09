@@ -1,0 +1,45 @@
+[
+  {
+    "sessionUpdate": "tool_call",
+    "toolCallId": "toolu_task",
+    "title": "Task",
+    "kind": "think",
+    "status": "pending",
+    "rawInput": {},
+    "_meta": { "claudeCode": { "toolName": "Task" } }
+  },
+  {
+    "sessionUpdate": "tool_call_update",
+    "toolCallId": "toolu_task",
+    "title": "Survey the repo",
+    "kind": "think",
+    "status": "in_progress",
+    "rawInput": {
+      "description": "Survey the repo",
+      "prompt": "List the files in the project root.",
+      "subagent_type": "Explore"
+    },
+    "_meta": { "claudeCode": { "toolName": "Task" } }
+  },
+  {
+    "sessionUpdate": "tool_call",
+    "toolCallId": "toolu_read",
+    "title": "Read README.md",
+    "kind": "read",
+    "status": "in_progress",
+    "rawInput": { "file_path": "README.md" },
+    "_meta": { "claudeCode": { "toolName": "Read", "parentToolUseId": "toolu_task" } }
+  },
+  {
+    "sessionUpdate": "agent_message_chunk",
+    "content": { "type": "text", "text": "Three files." },
+    "_meta": { "claudeCode": { "parentToolUseId": "toolu_task" } }
+  },
+  {
+    "sessionUpdate": "tool_call_update",
+    "toolCallId": "toolu_task",
+    "status": "completed",
+    "content": [{ "type": "content", "content": { "type": "text", "text": "Three files." } }],
+    "_meta": { "claudeCode": { "toolName": "Task" } }
+  }
+]

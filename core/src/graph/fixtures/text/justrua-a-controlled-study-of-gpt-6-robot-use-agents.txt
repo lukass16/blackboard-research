@@ -1,0 +1,54 @@
+Ahn et al. (2022) M. Ahn, A. Brohan, N. Brown, et al. Do as I can, not as I say: grounding language in robotic affordances . In Conference on Robot Learning , Cited by: §3.3 , §7 .
+Berman et al. (2026) S. Berman, M. Ilie, J. Deng, and D. Freeman Claude plays robotics . Note: Anthropic research post, https://www.anthropic.com/research/claude-plays-robotics Cited by: §7 .
+Black et al. (2025) K. Black, N. Brown, D. Driess, A. Esmail, M. Equi, C. Finn, et al. π 0 \pi_{0} : A vision-language-action flow model for general robot control . Robotics: Science and Systems . Cited by: §7 .
+Bochkovskii et al. (2025) A. Bochkovskii, A. Delaunoy, H. Germain, et al. Depth pro: sharp monocular metric depth in less than a second . In International Conference on Learning Representations , Cited by: §5.2 .
+Brohan et al. (2023) A. Brohan, N. Brown, J. Carbajal, Y. Chebotar, et al. RT-2: vision-language-action models transfer web knowledge to robotic control . In Conference on Robot Learning , Cited by: §7 .
+Chen et al. (2026a) T. Chen, Y. Chen, Z. Li, et al. RoboDojo: a unified sim-and-real benchmark for comprehensive evaluation of generalist robot manipulation policies . arXiv preprint arXiv:2607.04434 . Cited by: §1 , §2.1 .
+Chen et al. (2025) T. Chen, Z. Chen, B. Chen, et al. RoboTwin 2.0: a scalable data generator and benchmark with strong domain randomization for robust bimanual robotic manipulation . arXiv preprint arXiv:2506.18088 . Cited by: §2.1 .
+Chen et al. (2026b) Y. Chen, Z. Bai, Z. Cao, et al. Show-Harness: just a VLM agent can play robots . arXiv preprint arXiv:2609.10522 . Cited by: §3.3 .
+Dexmal Team (2026) Dexmal Team DM0.5: an open-world foundation model for general-purpose embodied intelligence . Note: Blog post and model release, https://www.dexmal.com/blog/dm0.5/index_en.html Cited by: §3 .
+Fu et al. (2026) M. Fu, J. Yu, K. El-Refai, et al. CaP-X: a framework for benchmarking and improving coding agents for robot manipulation . arXiv preprint arXiv:2603.22435 . Cited by: §7 .
+Galbot Team et al. (2026) Galbot Team, X. Chen, X. Cheng, et al. Systematically exploring the capabilities of GPT-6 Astra as embodied policies . arXiv preprint arXiv:2609.38537 . Cited by: §1 , §1 , §7 .
+Gao et al. (2026) H. Gao, A. Zhou, J. Zhu, et al. HexaShell: a thin harness for exploring the limits of VLM agents as robot coding agents . arXiv preprint arXiv:2610.23479 . Cited by: §5.4 .
+Ge et al. (2026) S. Ge, A. Zhou, J. Zeng, et al. Make code as policy great again: frontier agents write, call, and evolve robot tools . arXiv preprint arXiv:2609.39018 . Cited by: §5.4 , §7 .
+Guo et al. (2026) M. Guo, Z. Mo, J. Wang, et al. Transferring the intelligence of VLMs to robotic control . arXiv preprint arXiv:2609.22966 . Cited by: §1 , §3.3 , §4.1 , §7 .
+He et al. (2026) B. He, Z. Qu, Z. Liu, et al. JustRL: scaling a 1.5B LLM with a simple RL recipe . In International Conference on Learning Representations, Blog Track , Cited by: §7 .
+Huang et al. (2026) R. Huang, X. Zhang, H. Chen, et al. Scaling online exploration for robot agents . arXiv preprint arXiv:2610.22496 . Cited by: §1 , §5.2 , §5 , §7 .
+Huang et al. (2023) W. Huang, C. Wang, R. Zhang, Y. Li, J. Wu, and L. Fei-Fei VoxPoser: composable 3D value maps for robotic manipulation with language models . In Conference on Robot Learning , Cited by: §7 .
+Isola (2026) P. Isola Robot-use agents . Note: Essay, https://web.mit.edu/phillipi/www/writing/robot-use-agents.html Cited by: §1 .
+Jia et al. (2026) M. Jia, Y. Lin, X. Zhang, Z. Zhang, X. Liu, and M. Jiang Agent as policy for robotic manipulation . arXiv preprint arXiv:2609.12541 . Cited by: §7 .
+Kim et al. (2024) M. J. Kim, K. Pertsch, S. Karamcheti, T. Xiao, et al. OpenVLA: an open-source vision-language-action model . In Conference on Robot Learning , Cited by: §7 .
+Kim et al. (2026) S. Kim, V. Bhat, P. Krishnamurthy, et al. CLARO: clutter aware robot orchestrator for open-vocabulary grasping using VLM agents . arXiv preprint arXiv:2610.24016 . Cited by: §1 , §5.3 , §5 , §7 .
+Kress-Gazit et al. (2024) H. Kress-Gazit, K. Hashimoto, N. Kuppuswamy, P. Shah, P. Horgan, G. Richardson, S. Feng, and B. Burchfiel Robot learning as an empirical science: best practices for policy evaluation . arXiv preprint arXiv:2409.09491 . Cited by: §2.4 .
+Li et al. (2026a) W. Li, Y. Chi, Y. Zheng, et al. EmbodiedEvo: self-evolving coding agent for physical intelligence . arXiv preprint arXiv:2610.18867 . Cited by: §1 , §4.2 , §4.3 , §7 .
+Li et al. (2026b) Z. Li, J. Yu, J. Zhang, et al. Where is physical RSI capability from? An observational scaling law of LLM-as-policy . arXiv preprint arXiv:2610.26848 . Cited by: §4.3 , §7 , §7 .
+Li et al. (2026c) Z. Li, Y. Zhang, W. Li, et al. Robo-Harness K1: harnessing robot-use agents via perception augmentation . arXiv preprint arXiv:2609.29389 . Cited by: §5.3 .
+Liang et al. (2023) J. Liang, W. Huang, F. Xia, et al. Code as policies: language model programs for embodied control . In IEEE International Conference on Robotics and Automation , Cited by: §3.3 , §5.4 , §7 .
+Liu et al. (2026) F. Liu, Y. Shen, A. Cheng, et al. RoboICL: embodied in-context learning with GPT-6 Astra . arXiv preprint arXiv:2609.34261 . Cited by: §1 , §4.1 .
+Lu et al. (2026) R. Lu, Y. Wu, E. Kou, et al. ASPIRE: agentic /skills discovery for robotics . arXiv preprint arXiv:2607.00272 . Cited by: §7 .
+Murali et al. (2025) A. Murali, B. Sundaralingam, Y. Chao, et al. GraspGen: a diffusion-based framework for 6-DOF grasping with on-generator training . arXiv preprint arXiv:2507.13097 . Cited by: §5.3 .
+OpenAI (2026a) OpenAI Codex . Note: Software, https://openai.com/codex/ Cited by: §2.2 .
+OpenAI (2026b) OpenAI GPT-6 Astra: a new generation of intelligence . Note: Blog post, https://openai.com/index/gpt-6-astra/ Cited by: §1 .
+OpenSenseNova (2026) OpenSenseNova SenseNova-RoboRSI: recursive self-improvement for embodied agents . Note: Code, https://github.com/OpenSenseNova/SenseNova-RoboRSI Cited by: §1 , §4.2 , §7 .
+Physical Intelligence et al. (2026) Physical Intelligence, B. Ai, A. Amin, R. Aniceto, et al. π 0.7 \pi_{0.7} : A steerable generalist robotic foundation model with emergent capabilities . arXiv preprint arXiv:2604.15483 . Cited by: §7 .
+Physical Intelligence et al. (2025) Physical Intelligence, K. Black, N. Brown, J. Darpinian, et al. π 0.5 \pi_{0.5} : A vision-language-action model with open-world generalization . Conference on Robot Learning . Cited by: §7 .
+Qu et al. (2026) B. Qu, W. Chen, and B. Zhang RoboHarness: a simple harness outperforms VLA and world actions models . arXiv preprint arXiv:2610.14018 . Cited by: §1 , §5.2 , §5 , §7 .
+RoboDojo Team (2026) RoboDojo Team RoboDojo simulation leaderboard . Note: Web page, https://robodojo-benchmark.com/leaderboard Cited by: §3 , §5.2 .
+SenseNova and Joint Research Team et al. (2026) SenseNova and Joint Research Team, Z. Cai, Z. Cao, T. Chen, et al. Has GPT-6-Astra achieved embodied intelligence? . arXiv preprint arXiv:2610.22471 . Cited by: §1 , §4.1 , §7 .
+Shinn et al. (2023) N. Shinn, F. Cassano, A. Gopinath, K. Narasimhan, and S. Yao Reflexion: language agents with verbal reinforcement learning . In Advances in Neural Information Processing Systems , Cited by: §7 .
+Si et al. (2026) R. Si, J. Bi, S. Yang, et al. Fewer tokens, better action: GPT-6 Astra robot agents with 14% higher success rate but 65% fewer tokens . arXiv preprint arXiv:2610.01939 . Cited by: §2.5 .
+Sundaralingam et al. (2023) B. Sundaralingam, S. K. S. Hari, A. Fishman, et al. cuRobo: parallelized collision-free minimum-jerk robot motion generation . arXiv preprint arXiv:2310.17274 . Cited by: §2.1 .
+Wang et al. (2026) C. Wang, Y. Shi, S. Xu, et al. Auriga technical report: a task-agnostic agent harness for zero-shot embodied manipulation . arXiv preprint arXiv:2611.01112 . Cited by: §1 , §5 .
+Wang et al. (2024) G. Wang, Y. Xie, Y. Jiang, A. Mandlekar, C. Xiao, Y. Zhu, L. Fan, and A. Anandkumar Voyager: an open-ended embodied agent with large language models . Transactions on Machine Learning Research . Cited by: §7 .
+Xie et al. (2024) T. Xie, D. Zhang, J. Chen, et al. OSWorld: benchmarking multimodal agents for open-ended tasks in real computer environments . In Advances in Neural Information Processing Systems , Cited by: §1 .
+XPolicyLab maintainers (2026) XPolicyLab maintainers Review comment on simulator depth for agent entries, pull request #151 . Note: GitHub, https://github.com/XPolicyLab/XPolicyLab/pull/151#issuecomment-6106209632 Cited by: §5.2 .
+Yang et al. (2026a) J. X. Yang, A. Khetan, and S. Zhang Astranomy: an empirical study of GPT-6 Astra as a native robot policy . In CoRL Late-Breaking Results , External Links: Link Cited by: §1 , §3.2 , §3.3 , §7 , §7 .
+Yang et al. (2024) J. Yang, C. E. Jimenez, A. Wettig, K. Lieret, S. Yao, K. Narasimhan, and O. Press SWE-agent: agent-computer interfaces enable automated software engineering . In Advances in Neural Information Processing Systems , Cited by: §7 .
+Yang et al. (2026b) Y. Yang, S. Chen, J. Gao, and H. Zhang ORA: open robot-use agents . Note: Code and blog post, https://github.com/hao-ai-lab/ORA Cited by: §1 , §5.3 , §5 , §7 .
+Yu et al. (2026a) E. Yu, H. Lv, J. Sun, et al. DM0: an embodied-native vision-language-action model towards physical AI . arXiv preprint arXiv:2602.14974 . Cited by: §7 .
+Yu et al. (2026b) H. Yu, H. Li, S. Li, et al. RoboDoctor: training-free recursive self-improvement for robot policies . arXiv preprint arXiv:2610.35604 . Cited by: §7 .
+Yuan et al. (2026) J. Yuan, Y. Zuo, X. Huang, et al. Democratizing robot-use agents: a unified harness with open models . arXiv preprint arXiv:2611.01560 . Cited by: §7 .
+Zhang et al. (2026) W. Zhang, K. Wang, Y. Ouyang, et al. An unexpected robot policy: early evaluations of GPT-6 Astra on RoboDojo and beyond . arXiv preprint arXiv:2609.24170 . Cited by: Appendix B , Table 15 , §1 , §1 , §2.1 , §7 .
+Zhao et al. (2023) T. Z. Zhao, V. Kumar, S. Levine, and C. Finn Learning fine-grained bimanual manipulation with low-cost hardware . In Robotics: Science and Systems , Cited by: §3.2 .
+Zhou et al. (2026a) H. Zhou, F. Yang, Z. Chen, et al. Who improves the robot? Toward physical recursive self-improvement . arXiv preprint arXiv:2610.18842 . Cited by: §4 .
+Zhou et al. (2026b) Y. Zhou, B. Hou, Y. Fu, et al. Large multimodal models for direct robot control: GPT-6 as a beginning . arXiv preprint arXiv:2610.28259 . Cited by: §1 , §5.2 , §5 , §7 .

@@ -1,0 +1,136 @@
+{
+  "id": "https://openalex.org/W3177828909",
+  "doi": "https://doi.org/10.1038/s41586-021-03819-2",
+  "title": "Highly accurate protein structure prediction with AlphaFold",
+  "publication_year": 2021,
+  "authorships": [
+    {
+      "author": {
+        "display_name": "John Jumper"
+      }
+    },
+    {
+      "author": {
+        "display_name": "Richard Evans"
+      }
+    },
+    {
+      "author": {
+        "display_name": "Alexander Pritzel"
+      }
+    },
+    {
+      "author": {
+        "display_name": "Tim Green"
+      }
+    },
+    {
+      "author": {
+        "display_name": "Michael Figurnov"
+      }
+    },
+    {
+      "author": {
+        "display_name": "Olaf Ronneberger"
+      }
+    }
+  ],
+  "primary_location": {
+    "source": {
+      "display_name": "Nature"
+    }
+  },
+  "publication_date": "2021-07-15",
+  "referenced_works": [
+    "https://openalex.org/W1537698211",
+    "https://openalex.org/W1589812083",
+    "https://openalex.org/W1605294025",
+    "https://openalex.org/W1976666280",
+    "https://openalex.org/W1979762151",
+    "https://openalex.org/W1982583124",
+    "https://openalex.org/W2014337316",
+    "https://openalex.org/W2017285544",
+    "https://openalex.org/W2033806446",
+    "https://openalex.org/W2037312364",
+    "https://openalex.org/W2045777307",
+    "https://openalex.org/W2051210555",
+    "https://openalex.org/W2061042699",
+    "https://openalex.org/W2065283382",
+    "https://openalex.org/W2069458148",
+    "https://openalex.org/W2072404529",
+    "https://openalex.org/W2102461176",
+    "https://openalex.org/W2109801072",
+    "https://openalex.org/W2110483430",
+    "https://openalex.org/W2113178668",
+    "https://openalex.org/W2119423166",
+    "https://openalex.org/W2129020329",
+    "https://openalex.org/W2129259959",
+    "https://openalex.org/W2138122982",
+    "https://openalex.org/W2140673705",
+    "https://openalex.org/W2144288821",
+    "https://openalex.org/W2161151688",
+    "https://openalex.org/W2166701319",
+    "https://openalex.org/W2194775991",
+    "https://openalex.org/W2271840356",
+    "https://openalex.org/W2557595285",
+    "https://openalex.org/W2626778328",
+    "https://openalex.org/W2888839841",
+    "https://openalex.org/W2898210859",
+    "https://openalex.org/W2906744519",
+    "https://openalex.org/W2949223833",
+    "https://openalex.org/W2949342052",
+    "https://openalex.org/W2949867299",
+    "https://openalex.org/W2950954328",
+    "https://openalex.org/W2952317511",
+    "https://openalex.org/W2953008890",
+    "https://openalex.org/W2957874522",
+    "https://openalex.org/W2962831078",
+    "https://openalex.org/W2963341956",
+    "https://openalex.org/W2966057938",
+    "https://openalex.org/W2966463509",
+    "https://openalex.org/W2968494487",
+    "https://openalex.org/W2969180072",
+    "https://openalex.org/W2970594786",
+    "https://openalex.org/W2972411752",
+    "https://openalex.org/W2975653430",
+    "https://openalex.org/W2980272550",
+    "https://openalex.org/W2980789587",
+    "https://openalex.org/W2981689412",
+    "https://openalex.org/W2984894304",
+    "https://openalex.org/W2995514860",
+    "https://openalex.org/W2997234557",
+    "https://openalex.org/W2999044305",
+    "https://openalex.org/W3022597535",
+    "https://openalex.org/W3033318436",
+    "https://openalex.org/W3035160371",
+    "https://openalex.org/W3035965352",
+    "https://openalex.org/W3038329114",
+    "https://openalex.org/W3044291258",
+    "https://openalex.org/W3048491903",
+    "https://openalex.org/W3083919430",
+    "https://openalex.org/W3097065222",
+    "https://openalex.org/W3099838549",
+    "https://openalex.org/W3101667854",
+    "https://openalex.org/W3107939614",
+    "https://openalex.org/W3112376646",
+    "https://openalex.org/W3117073871",
+    "https://openalex.org/W3132448805",
+    "https://openalex.org/W3133458480",
+    "https://openalex.org/W3136751755",
+    "https://openalex.org/W3146944767",
+    "https://openalex.org/W3161711259",
+    "https://openalex.org/W3163965514",
+    "https://openalex.org/W3167641553",
+    "https://openalex.org/W3178087467",
+    "https://openalex.org/W3183475563",
+    "https://openalex.org/W3199799076",
+    "https://openalex.org/W4229658977",
+    "https://openalex.org/W4388464011"
+  ],
+  "primary_topic": {
+    "display_name": "Protein Structure and Dynamics",
+    "field": {
+      "display_name": "Biochemistry, Genetics and Molecular Biology"
+    }
+  }
+}

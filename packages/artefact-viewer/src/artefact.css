@@ -1,0 +1,117 @@
+/*
+ * Base look for artefacts, linked as `lilac:lib/artefact.css`. A plain light page in one reading column. It is the same in every app theme.
+ */
+:where(:root) {
+  color-scheme: light;
+  --bg: #ffffff;
+  --text: #1c1b16;
+  --muted: #514e47;
+  --border: #d8d6d0;
+  --code: rgba(0, 0, 0, 0.045);
+  --callout: rgba(0, 0, 0, 0.035);
+  --accent: #65519d;
+  --font-note: var(--lilac-reading-font, Lora, Georgia, "Iowan Old Style", Palatino, serif);
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+}
+body {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.25rem 1.25rem 3rem;
+  font-family: var(--font-note);
+  font-size: 14px;
+  line-height: 1.55;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  margin: 1.3em 0 0.4em;
+}
+h1 {
+  font-size: 1.45rem;
+  margin-top: 0;
+}
+h2 {
+  font-size: 1.15rem;
+}
+h3 {
+  font-size: 1rem;
+}
+p,
+ul,
+ol,
+blockquote,
+figure,
+table,
+pre {
+  margin: 0 0 0.8em;
+}
+a {
+  color: inherit;
+  text-underline-offset: 2px;
+}
+code,
+pre {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--code);
+  border-radius: 4px;
+}
+code {
+  padding: 0.1em 0.3em;
+}
+pre {
+  padding: 0.8em 1em;
+  overflow-x: auto;
+}
+pre code {
+  padding: 0;
+  font-size: 1em;
+  background: none;
+}
+blockquote,
+aside[data-lilac-callout] {
+  margin-left: 0;
+  padding: 0.6em 1em;
+  background: var(--callout);
+  border-left: 2px solid var(--border);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+th,
+td {
+  padding: 0.35em 0.6em;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+figure {
+  margin-left: 0;
+  margin-right: 0;
+}
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+img,
+video {
+  height: auto;
+}
+figcaption,
+.muted {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 2em 0;
+}

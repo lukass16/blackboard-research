@@ -1,0 +1,1390 @@
+/* The three regions: sidebar | chat | workspace. Widths come from the shell fit, so the row cannot overflow. */
+.shell {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: var(--sidebar-width) var(--sidebar-gutter) minmax(0, 1fr) var(--workspace-gutter) var(
+      --workspace-width
+    );
+  /* One row that is exactly the shell height, so each region scrolls inside itself. */
+  grid-template-rows: minmax(0, 1fr);
+  background: var(--canvas);
+  transition: grid-template-columns 180ms ease;
+}
+
+/* No easing while a gutter is held, so the pane tracks the pointer. */
+.shell:has(.gutter[data-dragging]) {
+  transition: none;
+}
+
+.sidebar-slot {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  z-index: 12;
+}
+
+.sidebar-slot.is-closed,
+.workspace.is-closed {
+  visibility: hidden;
+}
+
+/* A pane that does not fit the row floats over the chat. The title-bar button opens it. */
+.sidebar-slot.is-overlay,
+.workspace.is-overlay {
+  position: absolute;
+  z-index: 12;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.sidebar-slot.is-overlay {
+  left: 0;
+  background: var(--sidebar);
+  animation: pane-in-left 180ms ease;
+}
+
+.workspace.is-overlay {
+  right: 0;
+  animation: pane-in-right 180ms ease;
+}
+
+@keyframes pane-in-left {
+  from {
+    transform: translateX(-12px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes pane-in-right {
+  from {
+    transform: translateX(12px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell,
+  .sidebar-slot.is-overlay,
+  .workspace.is-overlay {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* Click on the chat dismisses an overlay. The panes themselves sit above this. */
+.pane-scrim {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  z-index: 11;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.gutter.is-off {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.gutter-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 4px;
+  height: auto;
+}
+
+.sidebar-slot .gutter-edge {
+  right: 0;
+}
+
+.gutter-edge-left {
+  left: 0;
+}
+
+.workspace,
+.main-slot {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-slot {
+  position: relative;
+  z-index: 1;
+}
+
+/*
+ * A boundary handle. Invisible at rest (the gap between panes stays a gap); on hover or drag a short pill
+ * shows where to grab. It must never sit in a window drag region, or the drag would move the window.
+ */
+.gutter {
+  position: relative;
+  z-index: 3;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  border: none;
+  padding: 0;
+  background: transparent;
+  touch-action: none;
+  -webkit-app-region: no-drag;
+}
+
+/* A wider grab area than the visible gap. */
+.gutter::before {
+  content: "";
+  position: absolute;
+  inset: 0 -4px;
+}
+
+.gutter::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 32px;
+  border-radius: 2px;
+  background: var(--muted);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.12s;
+}
+
+.gutter:hover::after,
+.gutter:focus-visible::after,
+.gutter[data-dragging]::after {
+  opacity: 0.6;
+}
+
+.gutter:focus-visible {
+  outline: none;
+}
+
+.gutter-x {
+  cursor: col-resize;
+}
+
+/* Between stacked panes: overlaps the column's 6px gap exactly, so the spacing does not change. */
+.gutter-y {
+  flex: none;
+  height: 6px;
+  margin: -6px 0;
+  cursor: row-resize;
+}
+
+.gutter-y::before {
+  inset: -4px 0;
+}
+
+.gutter-y::after {
+  width: 32px;
+  height: 3px;
+}
+
+/* The left column has no gap between panes: the handle straddles the boundary instead. */
+.sidebar .gutter-y {
+  margin: -3px 0;
+}
+
+/* Expand: one pane over the whole window. The layout under it is untouched, so restoring is exact. */
+.maximized-slot {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  background: var(--canvas);
+}
+
+/* Sidebar: Projects, search, agents, files (the main element), settings. */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  /* Lets the rules at the end of this section react to the sidebar's own width, not the window's. */
+  container-type: inline-size;
+}
+
+/* Instant label for an icon button. Native `title` waits ~500ms; this does not. */
+.tip {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.tip-bubble {
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tip-bubble-wrap {
+  white-space: normal;
+  max-width: 240px;
+}
+
+.tip-bubble kbd {
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 11px;
+}
+
+/*
+ * Every vertical pane runs to the top of the window and carries its own toolbar. The toolbar drags the
+ * window; its buttons opt out. `--titlebar-inset` (80px on macOS, else 0) clears the traffic lights.
+ */
+.pane-toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  min-width: 0;
+  padding: 0 16px;
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+.pane-toolbar button,
+.pane-toolbar a,
+.pane-toolbar input {
+  -webkit-app-region: no-drag;
+}
+
+/* The right-most toolbar leaves room for the OS window buttons that Windows and Linux draw there. */
+.pane-toolbar.clear-window-buttons {
+  padding-right: max(12px, calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw)));
+}
+
+/* Also beats the sidebar's flat padding below, or "Projects" lands under the traffic lights. */
+.pane-toolbar.clear-traffic-lights,
+.sidebar .pane-toolbar.clear-traffic-lights {
+  padding-left: max(12px, var(--titlebar-inset, 0px));
+}
+
+.pane-status {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The way back to the project list. The label is always visible, not only on hover. */
+.projects-home {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.projects-home:hover,
+.projects-home:focus-visible {
+  background: var(--hover);
+  outline: none;
+}
+
+.sidebar-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--muted);
+}
+
+.sidebar-search:focus-within {
+  border-color: var(--faint);
+}
+
+.sidebar-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  color: var(--text);
+}
+
+.sidebar-search input:focus {
+  outline: none;
+}
+
+.sidebar-search input::placeholder {
+  color: var(--faint);
+}
+
+.sidebar h2,
+.file-tree h2 {
+  margin: 0 10px 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+/* A quiet text action, not a boxed button. */
+.sidebar-refresh {
+  padding: 2px 6px;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.sidebar-refresh:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
+/* The Agents window's edit bar: save state at the left, actions at the right. */
+.roster-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 0;
+}
+
+.roster-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+/* The sidebar's one way into editing: a quiet icon at the section's right edge. */
+.agents-edit {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-left: auto;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--faint);
+}
+
+.agents-edit:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.agent-limit {
+  color: var(--faint);
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: right;
+}
+
+.agent-add {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--faint);
+}
+
+/* The plus is two drawn bars, so it is centered exactly (a "+" glyph sits off-center in its box). */
+.agent-add,
+.swatch-custom {
+  position: relative;
+}
+
+.agent-add::before,
+.agent-add::after,
+.swatch-custom[aria-pressed="false"]::before,
+.swatch-custom[aria-pressed="false"]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+}
+
+.agent-add::before {
+  width: 10px;
+  height: 1.5px;
+}
+
+.agent-add::after {
+  width: 1.5px;
+  height: 10px;
+}
+
+.swatch-custom[aria-pressed="false"]::before {
+  width: 8px;
+  height: 1.5px;
+}
+
+.swatch-custom[aria-pressed="false"]::after {
+  width: 1.5px;
+  height: 8px;
+}
+
+.agent-add:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.agent-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26px;
+  align-items: center;
+  gap: 0;
+  height: 28px;
+  /* The gear's glyph sits 10px from the pill's end, the same inset the status dot has on the left. */
+  padding-right: 5px;
+  border-radius: var(--radius);
+  color: var(--text-2);
+}
+
+.agent-line.active {
+  background: var(--selected);
+  color: var(--text);
+}
+
+.agent-line > .tip {
+  display: flex;
+  min-width: 0;
+}
+
+.agent-row-hit {
+  display: grid;
+  grid-template-columns: 7px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  padding: 0 0 0 10px;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.agent-row-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.agent-row-label .tree-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--agent-color, var(--text-2));
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-line.active .agent-row-label .tree-name {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.agent-row-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: none;
+  /* A fixed cap: a percentage here resolves against the auto column and squeezes the row's marks. */
+  max-width: 130px;
+  min-width: 0;
+}
+
+.agent-edit-spacer {
+  width: 26px;
+  height: 26px;
+}
+
+/* The configure button: a clear gear, shown on hover, focus and the selected row. */
+.agent-edit {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  opacity: 0;
+}
+
+.agent-edit svg path {
+  stroke-width: 1.9;
+}
+
+.agent-line:hover .agent-edit,
+.agent-line:focus-within .agent-edit,
+.agent-line.active .agent-edit {
+  opacity: 0.85;
+}
+
+.agent-edit:hover {
+  opacity: 1;
+  background: var(--hover);
+}
+
+.agent-ago,
+.agent-now {
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.agent-now {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A dot per agent: sage and pulsing while it works, faint when idle. */
+.status-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+
+.agent-row-hit .status-dot {
+  background: var(--agent-color, var(--faint));
+}
+
+.status-dot.working {
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+/* Plan login beside each Claude/Codex agent: check, key dot, or click-to-log-in. */
+.login-indicator {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--faint);
+  font-size: 10px;
+  line-height: 1;
+}
+
+.login-indicator.plan {
+  color: var(--sage);
+  font-weight: 600;
+}
+
+.login-indicator.key {
+  width: 7px;
+  height: 7px;
+  background: var(--amber);
+}
+
+.login-indicator.absent {
+  width: 7px;
+  height: 7px;
+  background: var(--rose);
+  cursor: pointer;
+}
+
+.login-indicator.absent:hover {
+  filter: brightness(1.15);
+}
+
+button.login-indicator.absent {
+  background: var(--rose);
+}
+
+.sidebar-pane .file-tree {
+  flex: 1;
+  min-height: 0;
+  padding-top: 8px;
+  /* As tight as the agent list's foot, so Artefacts follows Files like Files follows Agents. */
+  padding-bottom: 4px;
+}
+
+.sidebar-settings {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: left;
+}
+
+.sidebar-settings:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+/* Narrow sidebar: drop secondary text first (hints, last-seen times), then badges, so rows never collide. */
+@container (max-width: 230px) {
+  .agent-ago,
+  .agent-now {
+    display: none;
+  }
+}
+
+@container (max-width: 190px) {
+  .sidebar .lead-badge {
+    display: none;
+  }
+}
+
+/* Chat column: header, the conversation, and the composer docked at the bottom. */
+.chat-column {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--chat);
+}
+
+.chat-drop {
+  position: absolute;
+  inset: 12px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--muted);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--chat) 92%, var(--text));
+  color: var(--text);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+/* Every pane is this one window: a header (title, own controls, layout actions) over a body that scrolls itself. */
+.pane {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--radius-lg);
+  background: var(--pane);
+  overflow: hidden;
+  container: pane / inline-size;
+}
+
+/* A minimized pane is its header alone. */
+.pane.is-minimized {
+  flex: none;
+}
+
+.pane-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The title keeps its natural width; the view's controls take the space after it. */
+.pane-title {
+  flex: none;
+  max-width: 50%;
+}
+
+.pane-actions {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.pane-toolbar .header-toggle {
+  border-radius: var(--radius);
+}
+
+.pane-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* The persistent element a pane's content is portaled into; the body adopts it. */
+.pane-host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.pane-host > * {
+  flex: 1;
+  min-height: 0;
+}
+
+.header-menu.is-fixed {
+  position: fixed;
+}
+
+/* A right-click menu opens over the tooltip of the row it was opened on. */
+.header-menu.context-menu {
+  z-index: 60;
+}
+
+.pane-menu-anchor {
+  display: flex;
+}
+
+/* Each side pane in the left column fills its share of the height and scrolls inside itself. */
+.sidebar-pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+}
+
+.sidebar-pane ul {
+  margin: 0;
+  padding: 0 8px 4px;
+  list-style: none;
+}
+
+.sidebar-search-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin: 8px 10px 6px;
+}
+
+/* A section heading in the left column (Agents), the same size and weight as the Files pane title. */
+.sidebar-section-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+}
+
+/* The Agents heading names the section, so the top row (Projects, layout actions) carries no title. */
+.sidebar [data-pane="roster"]:not(.is-minimized) > .pane-toolbar > .pane-title {
+  display: none;
+}
+
+/* Which saved roster the team came from. A quiet caption that opens the Roster window. */
+.roster-caption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 2px 6px;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--faint);
+  font: inherit;
+  font-size: 11px;
+}
+
+.roster-caption:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.roster-caption-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A dot for the state: amber when edited, blue when a newer version exists. */
+.roster-flag {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.roster-flag.edited {
+  background: var(--warn);
+}
+
+.roster-flag.update {
+  background: var(--blue);
+}
+
+/* The title and its chevron fold the section; the whole label is the hit area. */
+.section-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  margin-left: -6px;
+  padding: 0 8px 0 4px;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.section-toggle:hover {
+  background: var(--hover);
+}
+
+.section-chevron {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  transition: transform 120ms ease;
+}
+
+.section-chevron.open {
+  transform: rotate(90deg);
+}
+
+.sidebar-empty {
+  margin: 0 18px 8px;
+  color: var(--faint);
+  font-size: 11px;
+}
+
+/* Threads under Agents: one quiet row each. Mark, topic, agent dots, one line at the right. */
+.thread-line {
+  position: relative;
+  height: 28px;
+  border-radius: var(--radius);
+  color: var(--text-2);
+}
+
+.thread-line.active {
+  background: var(--selected);
+  color: var(--text);
+}
+
+.thread-row-hit {
+  display: grid;
+  grid-template-columns: 7px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  height: 28px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Stop sits over the meta while the row is hovered or focused, so the row keeps its height. */
+.thread-line .thread-row-stop {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: none;
+  background: var(--hover);
+  transform: translateY(-50%);
+}
+
+.thread-line:hover .thread-row-stop,
+.thread-row-stop:focus-visible {
+  display: block;
+}
+
+.thread-round {
+  font-variant-numeric: tabular-nums;
+}
+
+.thread-line:hover:not(.active) {
+  background: var(--hover);
+}
+
+.thread-row-topic {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Open and idle: a hollow ring. Done: a faint filled dot. Active shows the working spinner instead. */
+.thread-mark {
+  width: 7px;
+  height: 7px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+}
+
+.thread-row-hit[data-status="done"] {
+  color: var(--muted);
+}
+
+.thread-row-hit[data-status="done"] .thread-mark {
+  border-color: var(--faint);
+  background: var(--faint);
+}
+
+.thread-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  max-width: 130px;
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.thread-row-time {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The thread's last word was an agent's, to you. The one color here: it is a signal, not decoration. */
+.thread-waiting {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--warn);
+}
+
+.thread-more {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--faint);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.thread-more:hover {
+  color: var(--text);
+}
+
+.thread-more .section-chevron {
+  margin-left: -2px;
+}
+
+.header-toggles {
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+
+/* The window toggles, folded into one menu when the chat column is narrow. */
+.header-menu {
+  position: absolute;
+  top: 32px;
+  right: 0;
+  z-index: 30;
+  min-width: 168px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+
+.header-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font-size: 12px;
+  text-align: left;
+}
+
+.header-menu-item:hover,
+.header-menu-item.on {
+  background: var(--hover);
+}
+
+/* A lit toggle means its window is open: a faint lilac fill and glyph. */
+.header-toggle {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted);
+  transition:
+    background 0.12s,
+    color 0.12s;
+}
+
+.header-toggle:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.header-toggle.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* The pill floats in the chat column. A maximized window stays in the workspace, so this stays put. */
+.composer {
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 4px 40px 24px;
+}
+
+/*
+ * The left column stacks top-down: each section is as tall as its content, spare space gathers at the foot
+ * above Settings. Agents, Threads and Artefacts never shrink (a long file list once squeezed the agents out of sight)
+ * and scroll inside past their cap; Files gives way when the column overflows, so it always has the rest.
+ */
+.sidebar .pane {
+  flex: 0 0 auto;
+  max-height: 40%;
+}
+
+.sidebar section.pane[data-pane="artefacts"],
+.sidebar section.pane[data-pane="knowledge"],
+.sidebar section.pane[data-pane="threads"] {
+  max-height: 30%;
+}
+
+.sidebar section.pane[data-pane="files"] {
+  flex: 0 1 auto;
+  max-height: none;
+}
+
+/* A tool moved into the column below the sections takes the rest. */
+.sidebar
+section.pane:last-of-type:not(.is-minimized):not(
+  [data-pane="roster"],
+  [data-pane="threads"],
+  [data-pane="files"],
+  [data-pane="artefacts"],
+  [data-pane="knowledge"]
+) {
+  flex: 1 1 auto;
+  max-height: none;
+}
+
+.sidebar-settings {
+  margin-top: auto;
+}
+
+/* A view's own header controls, adopted from its pane-slot (see pane-slot.tsx). */
+.pane-slot {
+  display: contents;
+}
+
+.pane-controls {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.pane-controls button:not(.tree-toggle),
+.pane-controls select,
+.pane-controls-inline button,
+.pane-controls-inline select {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.pane-controls-inline {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 16px 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.pane-terminal-cwd {
+  overflow: hidden;
+  color: var(--faint);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * Panes are soft surfaces on the canvas gutter. Spacing and tone separate them: no divider lines,
+ * and a header shares its pane's surface.
+ */
+.workspace,
+.main-slot {
+  gap: 6px;
+  padding: 6px 3px 6px 6px;
+}
+
+.workspace {
+  padding-right: 6px;
+}
+
+.chat-drop {
+  border-radius: var(--radius-lg);
+}
+
+/*
+ * The header shares its pane's surface and has no border. Content scrolls under it and fades out
+ * through a soft mask, so headers side by side read as one continuous toolbar.
+ */
+.pane-toolbar {
+  position: relative;
+  z-index: 2;
+  background: var(--pane);
+}
+
+.pane-toolbar::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 24px;
+  background: linear-gradient(to bottom, var(--pane), transparent);
+  pointer-events: none;
+}
+
+.pane.is-minimized .pane-toolbar::after {
+  display: none;
+}
+
+/* The left column keeps its pre-restyle look: one flat column on the gutter, original sizes. Panes inside only add headers. */
+.sidebar .pane {
+  border-radius: 0;
+  background: none;
+}
+
+.sidebar .pane-toolbar {
+  height: 40px;
+  padding: 0 12px;
+  background: none;
+}
+
+.sidebar .pane-toolbar::after {
+  display: none;
+}
+
+/* The "Open window" button atop the left sidebar, and its flyout of windows to the right. */
+.sidebar-launcher-row {
+  display: flex;
+  flex: none;
+  margin: 8px 10px 0;
+}
+
+.window-launcher {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--radius);
+  /* A primary action: a quiet neutral fill and full-contrast text, still no colour. */
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 550;
+  text-align: left;
+  transition:
+    background 0.12s,
+    color 0.12s;
+}
+
+.window-launcher:hover,
+.window-launcher.on {
+  background: color-mix(in srgb, var(--text) 15%, transparent);
+}
+
+.window-flyout {
+  position: fixed;
+  /* It floats over pane toolbars, which drag the desktop window; there a drag region would eat the clicks. */
+  -webkit-app-region: no-drag;
+  z-index: 60;
+  min-width: 196px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--raised);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.28);
+}
+
+.window-item {
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius);
+}
+
+.window-item:hover {
+  background: var(--hover);
+}
+
+.window-item-open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 8px;
+  border: none;
+  background: none;
+  color: var(--text);
+  font-size: 12px;
+  text-align: left;
+}
+
+.window-item-open > svg:first-child {
+  color: var(--muted);
+}
+
+.window-item-label {
+  flex: 1;
+}
+
+.window-item-open kbd {
+  color: var(--faint);
+  font: inherit;
+  font-size: 11px;
+}
+
+.window-item.is-open .window-item-open > svg:last-child {
+  color: var(--accent);
+}
+
+.window-item-close {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 2px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted);
+}
+
+.window-item-close:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+/* The hovered window's one-line explanation, beside the list. */
+.window-about {
+  position: absolute;
+  left: calc(100% + 6px);
+  width: 220px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  pointer-events: none;
+}

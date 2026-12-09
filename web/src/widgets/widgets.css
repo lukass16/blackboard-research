@@ -1,0 +1,433 @@
+/* Widgets: small live tables and bars an agent makes. Plain surfaces; the agent's color marks who made it. */
+.widget-card {
+  width: 100%;
+  margin: 10px 0 2px;
+}
+
+.widget {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px 8px;
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+}
+
+.widget-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 8px;
+  min-height: 24px;
+}
+
+.widget-title {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+/* Who changed it last sits on its own line under the title, so a narrow chat never cuts the title. */
+.widget-meta {
+  flex-basis: 100%;
+  padding-left: 16px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.widget-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.widget-icon:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+/* A long table scrolls inside the card instead of stretching the chat. */
+.widget-scroll {
+  max-height: 440px;
+  overflow: auto;
+}
+
+.widget table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+/* Solid, bold grid lines between every row and column (opaque, never translucent). */
+.widget th,
+.widget td {
+  border: 2px solid var(--border);
+}
+
+/* The remove-row gutter sits outside the grid. */
+.widget th.widget-end,
+.widget td.widget-end {
+  border: 0;
+}
+
+.widget th,
+.widget td {
+  padding: 0;
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+/* Text wraps at a readable line length. A short cell is one line, so it looks as compact as before. */
+.widget th[data-type="text"],
+.widget td[data-type="text"] {
+  min-width: 10ch;
+  max-width: 60ch;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.widget [data-type="number"] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The header is also set apart by a tonal band. */
+.widget thead th {
+  background: var(--hover);
+  font-weight: 600;
+}
+
+.widget th button,
+.widget-cell {
+  display: inline-flex;
+  align-items: flex-start;
+  justify-content: inherit;
+  gap: 4px;
+  width: 100%;
+  min-height: 28px;
+  padding: 5px 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.4;
+  overflow-wrap: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.widget th button {
+  align-items: center;
+}
+
+.widget [data-type="number"] button {
+  justify-content: flex-end;
+}
+
+.widget-caret {
+  display: inline-grid;
+  place-items: center;
+}
+
+.widget-caret[data-dir="asc"] {
+  transform: rotate(180deg);
+}
+
+.widget tbody tr:hover td {
+  background: color-mix(in srgb, var(--hover) 60%, transparent);
+}
+
+.widget td input[type="checkbox"] {
+  margin: 8px;
+  accent-color: var(--agent-color, var(--text));
+}
+
+.widget-input {
+  display: block;
+  width: 100%;
+  min-width: 80px;
+  min-height: 28px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--selected);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.4;
+  resize: none;
+  field-sizing: content;
+  outline: 2px solid var(--agent-color, var(--text));
+  outline-offset: -2px;
+}
+
+.widget-end {
+  width: 22px;
+  text-align: center;
+}
+
+.widget-remove {
+  width: 20px;
+  height: 20px;
+  margin-top: 4px;
+  opacity: 0;
+}
+
+.widget tr:hover .widget-remove,
+.widget-remove:focus-visible {
+  opacity: 1;
+}
+
+.widget-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.widget-add,
+.widget-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.widget-add:hover,
+.widget-more:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.widget-more {
+  margin-left: auto;
+}
+
+.widget-error {
+  color: var(--bad);
+  font-size: 12px;
+}
+
+.widget-missing {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* An older card of a widget: one quiet line that jumps to the live one. */
+.widget-link {
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.widget-link:hover {
+  color: var(--text-2);
+}
+
+/* Progress: a row of stage pills. Done and active take the agent's color; finished work turns to the complete color. */
+.progress-bar {
+  position: relative;
+  display: flex;
+  gap: 3px;
+  width: 100%;
+  height: 22px;
+  padding: 7px 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.progress-segment {
+  flex: 1;
+  border-radius: var(--radius-pill);
+  background: var(--selected);
+}
+
+.progress-segment[data-state="done"] {
+  background: var(--agent-color, var(--text));
+}
+
+.progress-segment[data-state="active"] {
+  background: color-mix(in srgb, var(--agent-color, var(--text)) 55%, var(--selected));
+  animation: progress-pulse 1.6s ease-in-out infinite;
+}
+
+.widget-progress[data-status="complete"] .progress-segment {
+  background: var(--status-complete);
+  animation: none;
+}
+
+.widget-progress[data-status="idle"] .progress-segment[data-state="active"] {
+  animation: none;
+}
+
+@keyframes progress-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-segment[data-state="active"] {
+    animation: none;
+  }
+}
+
+/* The stage in hand, shown on hover or keyboard focus. */
+.progress-tip {
+  position: absolute;
+  top: calc(100% - 4px);
+  z-index: 1;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--selected);
+  color: var(--text);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.progress-bar:hover .progress-tip,
+.progress-bar:focus-visible .progress-tip {
+  opacity: 1;
+}
+
+.widget-progress[data-status="active"] .widget-state {
+  color: var(--status-active);
+}
+
+.widget-progress[data-status="complete"] .widget-state {
+  color: var(--status-complete);
+}
+
+.progress-updates {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.progress-updates li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.progress-who {
+  font-weight: 600;
+}
+
+.progress-what {
+  flex: 1;
+  color: var(--text-2);
+}
+
+.progress-when {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.progress-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.progress-stages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.progress-stage {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+}
+
+.progress-stage[data-state="active"] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.progress-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--selected);
+  color: var(--canvas);
+}
+
+.progress-stage[data-state="done"] .progress-mark {
+  background: var(--agent-color, var(--text));
+}
+
+.progress-stage[data-state="active"] .progress-mark {
+  background: color-mix(in srgb, var(--agent-color, var(--text)) 55%, var(--selected));
+}
+
+/* Saving is the person's call: a quiet line under the card, shown on hover until there is a copy to link. */
+.widget-save {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 2px;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.widget-card:hover .widget-save,
+.widget-save:focus-within,
+.widget-save[data-saved] {
+  opacity: 1;
+}
+
+.widget-save button {
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.widget-save button:hover {
+  background: var(--hover);
+  color: var(--text);
+}

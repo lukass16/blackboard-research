@@ -1,0 +1,43 @@
+[
+  {
+    "sessionUpdate": "tool_call",
+    "toolCallId": "call_task1",
+    "title": "task",
+    "kind": "think",
+    "status": "pending",
+    "locations": [],
+    "rawInput": {}
+  },
+  {
+    "sessionUpdate": "tool_call_update",
+    "toolCallId": "call_task1",
+    "kind": "think",
+    "status": "in_progress",
+    "title": "Survey the repo",
+    "locations": [],
+    "rawInput": {
+      "description": "Survey the repo",
+      "prompt": "List the files in the project root.",
+      "subagent_type": "general"
+    }
+  },
+  {
+    "sessionUpdate": "tool_call_update",
+    "toolCallId": "call_task1",
+    "status": "completed",
+    "title": "Survey the repo",
+    "content": [
+      {
+        "type": "content",
+        "content": {
+          "type": "text",
+          "text": "<task id=\"ses_child\" state=\"completed\">\n<task_result>\nall done\n</task_result>\n</task>"
+        }
+      }
+    ],
+    "rawOutput": {
+      "output": "<task id=\"ses_child\" state=\"completed\">\n<task_result>\nall done\n</task_result>\n</task>",
+      "metadata": { "sessionId": "ses_child", "parentSessionId": "ses_parent" }
+    }
+  }
+]
