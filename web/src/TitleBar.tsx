@@ -22,11 +22,11 @@ export function TitleBar({
 }) {
   const mark = (
     <>
-      <Logo size={16} />
+      <Logo size={16} wordmark />
       {name ? (
         <>
           {color ? <span className="dot" style={{ background: themeColor(color) }} /> : null}
-          {name}
+          <span className="titlebar-project">{name}</span>
         </>
       ) : null}
     </>

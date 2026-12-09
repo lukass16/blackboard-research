@@ -18,7 +18,7 @@ test("the viewer shows the file name and a sandboxed frame, with no project chro
   assert.doesNotMatch(html, /class="sidebar|chat-column|composer/);
   // The side panes start closed, and "Open in Lilac" is the way on to the regular window.
   assert.doesNotMatch(html, /viewer-pane/);
-  assert.match(html, /Open in Lilac/);
+  assert.match(html, /Open in Blackboard/);
   // Both side toggles are labelled. The annotation tools stay folded behind their toggle until asked for.
   assert.match(html, /Outline/);
   assert.match(html, /Chat/);

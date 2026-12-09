@@ -108,7 +108,7 @@ export function AgentsPane({
           <Icon name="search" size={14} />
           <input
             value={query}
-            placeholder="Search files and agents"
+            placeholder="Search agents"
             aria-label="Search"
             spellCheck={false}
             onChange={(event) => onQuery?.(event.target.value)}

@@ -330,14 +330,17 @@ test("without a bridge, core.ts dials the local core", async () => {
 });
 
 test("the tab title names the open project, or just the app on the home page", () => {
-  assert.equal(pageTitle(site), "p · Lilac");
+  assert.equal(pageTitle(site), "p · Blackboard");
   assert.equal(
     pageTitle({ ...site, search: "?env=env_1&project=%2Fwork%2Ffiber-traps%2F" }),
-    "fiber-traps · Lilac",
+    "fiber-traps · Blackboard",
   );
-  assert.equal(pageTitle({ ...site, search: "?env=env_1&project=C%3A%5Cwork%5Cmnist" }), "mnist · Lilac");
-  assert.equal(pageTitle({ ...site, search: "?env=env_1" }), "Lilac");
-  assert.equal(pageTitle({ ...site, search: "" }), "Lilac");
+  assert.equal(
+    pageTitle({ ...site, search: "?env=env_1&project=C%3A%5Cwork%5Cmnist" }),
+    "mnist · Blackboard",
+  );
+  assert.equal(pageTitle({ ...site, search: "?env=env_1" }), "Blackboard");
+  assert.equal(pageTitle({ ...site, search: "" }), "Blackboard");
 });
 
 test("an upload fits one relay frame once base64 grows it by a third", () => {

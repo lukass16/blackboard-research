@@ -19,7 +19,7 @@ export function SetupPanel({ core, tools }: { core?: Core; tools: ToolReport[] |
   const [error, setError] = useState<string>();
 
   if (!window.lilac?.tools) return null;
-  if (!tools) return <p className="tool-wait">Checking Claude Code, Codex, and OpenCode…</p>;
+  if (!tools) return <p className="tool-wait">Checking OpenCode…</p>;
 
   const start = (action: Promise<{ id: string }> | undefined) =>
     action?.then(
@@ -30,33 +30,35 @@ export function SetupPanel({ core, tools }: { core?: Core; tools: ToolReport[] |
   return (
     <>
       <ul className="tool-list">
-        {tools.map((tool) => (
-          <li key={tool.id} className="tool-row">
-            <span className="tool-name">{tool.label}</span>
-            <span className="tool-status">{toolStatus(tool)}</span>
-            <span className="spacer" />
-            {tool.installed ? null : (
-              <button
-                type="button"
-                disabled={!core}
-                onClick={() => void start(core?.call("tools/install", { tool: tool.id }))}
-              >
-                Install
-              </button>
-            )}
-            {tool.installed && tool.login && !tool.loggedIn ? (
-              <button
-                type="button"
-                disabled={!core}
-                onClick={() =>
-                  void start(core?.call("logins/start", { harness: tool.login as "claude" | "codex" }))
-                }
-              >
-                Log in
-              </button>
-            ) : null}
-          </li>
-        ))}
+        {tools
+          .filter((tool) => tool.id === "opencode")
+          .map((tool) => (
+            <li key={tool.id} className="tool-row">
+              <span className="tool-name">{tool.label}</span>
+              <span className="tool-status">{toolStatus(tool)}</span>
+              <span className="spacer" />
+              {tool.installed ? null : (
+                <button
+                  type="button"
+                  disabled={!core}
+                  onClick={() => void start(core?.call("tools/install", { tool: tool.id }))}
+                >
+                  Install
+                </button>
+              )}
+              {tool.installed && tool.login && !tool.loggedIn ? (
+                <button
+                  type="button"
+                  disabled={!core}
+                  onClick={() =>
+                    void start(core?.call("logins/start", { harness: tool.login as "claude" | "codex" }))
+                  }
+                >
+                  Log in
+                </button>
+              ) : null}
+            </li>
+          ))}
       </ul>
       {error ? <p className="tool-wait">{error}</p> : null}
       {shell ? (

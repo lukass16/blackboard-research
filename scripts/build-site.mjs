@@ -14,8 +14,7 @@ await cp("web/dist-site", "dist/app", { recursive: true });
 await cp("site/index.html", "dist/index.html");
 await cp("site/landing.css", "dist/landing.css");
 await cp("site/landing.js", "dist/landing.js");
-await cp("site/chalk-laptop.png", "dist/chalk-laptop.png");
-await cp("site/CNAME", "dist/CNAME");
+await cp("web/src/brand/chalk-laptop.png", "dist/chalk-laptop.png");
 await cp("web/src/theme/fonts/Geist-Variable.woff2", "dist/fonts/Geist-Variable.woff2");
 await cp("web/src/theme/fonts/Lora-Variable.woff2", "dist/fonts/Lora-Variable.woff2");
 

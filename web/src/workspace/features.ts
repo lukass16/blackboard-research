@@ -6,8 +6,8 @@ export const visibleAgents = (agents: string[], experimental: boolean) =>
   experimental ? agents : agents.filter((agent) => agent !== "echo");
 
 /**
- * Picker order. opencode is the default when the project configures it, then Claude.
- * Every other configured agent stays in the order from `lilac.toml`.
+ * Picker order. OpenCode is the base agent.
+ * Every other configured name stays in the order from the project file.
  */
 export function orderAgents(agents: string[]): string[] {
   const rank = (name: string) => (name === "opencode" ? 0 : name === "claude" ? 1 : 2);

@@ -226,9 +226,7 @@ function GeneralSection({
           ))}
         </div>
       </div>
-      <p className="settings-note">
-        Artefacts, summaries, reviews and the Knowledge window. Buttons and labels stay sans.
-      </p>
+      <p className="settings-note">Artefacts, summaries and reviews. Buttons and labels stay sans.</p>
       <PermissionLevelField core={core} />
       <AccessSection core={core} />
       <SyncSection core={core} />

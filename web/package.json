@@ -10,7 +10,7 @@
     "build:site": "tsc && vite build --base=/app/ --outDir dist-site",
     "preview": "vite preview",
     "typecheck": "tsc",
-    "test": "tsx --test src/**/*.test.ts src/**/*.test.tsx",
+    "test": "tsx --import ./scripts/register-assets.mjs --test src/**/*.test.ts src/**/*.test.tsx",
     "tarball": "node scripts/tarball.mjs",
     "smoke": "node scripts/smoke.mjs"
   },

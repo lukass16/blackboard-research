@@ -54,11 +54,11 @@ test("Accounts is sign-in and keys, and opens directly", () => {
       />
     </PlanLoginProvider>,
   );
-  assert.match(html, /Sign-ins and keys let an agent run, and the model is chosen on that agent/);
-  assert.match(html, />Claude Code</);
-  assert.match(html, />Codex</);
+  assert.match(html, /OpenCode runs through OpenRouter/);
+  assert.equal(html.includes("Claude"), false);
+  assert.equal(html.includes("Codex"), false);
   assert.match(html, />OpenCode</);
-  assert.match(html, /Anthropic key/);
+  assert.equal(html.includes("Anthropic key"), false);
   assert.match(html, /OpenRouter key/);
   assert.match(html, />Refresh</);
   assert.equal(html.includes("Recommended models"), false);

@@ -8,7 +8,7 @@ type Stored = { sidebar: number; sidebarOpen: boolean; workspace: number; worksp
 
 const DEFAULTS: Stored = {
   sidebar: SIDEBAR_WIDTH.initial,
-  sidebarOpen: false,
+  sidebarOpen: true,
   workspace: WORKSPACE_WIDTH.initial,
   workspaceOpen: false,
 };

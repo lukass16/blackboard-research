@@ -93,8 +93,8 @@ function roster(count: number): RosterMember[] {
   );
 }
 
-test("each harness shows its models, and an unusable one asks before saving", () => {
-  const claudeHtml = renderToStaticMarkup(
+test("edit agent is OpenCode through OpenRouter, with no model picker and no Claude", () => {
+  const html = renderToStaticMarkup(
     <EditAgent
       mode="edit"
       member={lead}
@@ -102,67 +102,18 @@ test("each harness shows its models, and an unusable one asks before saving", ()
       catalog={catalog}
       onClose={() => {}}
       onSave={() => {}}
+      onSetKey={() => {}}
     />,
   );
-  assert.match(claudeHtml, /aria-label="Edit agent"/);
-  assert.match(claudeHtml, /Manage accounts/);
-  assert.match(claudeHtml, /Claude Code/);
-  assert.match(claudeHtml, /Haiku/);
-  assert.match(claudeHtml, />Save</);
-  assert.equal(claudeHtml.includes("Save anyway"), false);
-  assert.equal(claudeHtml.includes(">Remove<"), false);
-
-  const theory: RosterMember = {
-    name: "Theory",
-    role: "Theory",
-    harness: "codex",
-    provider: "openai",
-    model: "gpt-5.5",
-    color: "#8eb4d4",
-    coordinator: false,
-  };
-  const codexHtml = renderToStaticMarkup(
-    <EditAgent
-      mode="edit"
-      member={theory}
-      members={[lead, theory]}
-      catalog={catalog}
-      onClose={() => {}}
-      onSave={() => {}}
-    />,
-  );
-  assert.match(codexHtml, /Codex is not installed/);
-  assert.match(codexHtml, /Codex needs a login or an API key/);
-  assert.match(codexHtml, />Log in</);
-  assert.match(codexHtml, /GPT-5\.5/);
-  assert.match(codexHtml, />Save anyway</);
-  assert.match(codexHtml, />Remove</);
-
-  const numerics: RosterMember = {
-    name: "Numerics",
-    role: "Numerics",
-    harness: "opencode",
-    provider: "openrouter",
-    model: "qwen/qwen3-coder",
-    effort: "low",
-    color: "#9cbe9a",
-    coordinator: false,
-  };
-  const openHtml = renderToStaticMarkup(
-    <EditAgent
-      mode="edit"
-      member={numerics}
-      members={[lead, numerics]}
-      catalog={catalog}
-      onClose={() => {}}
-      onSave={() => {}}
-    />,
-  );
-  assert.match(openHtml, /OpenRouter needs an API key/);
-  assert.match(openHtml, /aria-label="openrouter key"/);
-  assert.match(openHtml, />Qwen</);
-  assert.match(openHtml, />low</);
-  assert.match(openHtml, />Save anyway</);
+  assert.match(html, /aria-label="Edit agent"/);
+  assert.match(html, /OpenCode through OpenRouter/);
+  assert.match(html, /aria-label="OpenRouter key"/);
+  assert.match(html, />Save</);
+  assert.equal(html.includes("Claude"), false);
+  assert.equal(html.includes("Codex"), false);
+  assert.equal(html.includes('aria-label="Model"'), false);
+  assert.equal(html.includes("Haiku"), false);
+  assert.equal(html.includes(">Remove<"), false);
 });
 
 test("create asks for a role, picks a free color, and recommends six without blocking", () => {

@@ -18,13 +18,12 @@ import {
   toggleMinimized,
   zoomPane,
 } from "./panes";
-import { windowId } from "./windows";
 
 const ids = (layout: PaneLayout, area: "left" | "main" | "right") => panesIn(layout, area).map((p) => p.id);
 const find = (layout: PaneLayout, id: string) => layout.find((p) => p.id === id);
 
-test("the default layout is today's: channel in the centre, lists left, project and agent graph right", () => {
-  assert.deepEqual(ids(DEFAULT_PANES, "left"), ["roster", "threads", "files", "artefacts", "knowledge"]);
+test("the default layout is agents and threads on the left, the channel in the centre", () => {
+  assert.deepEqual(ids(DEFAULT_PANES, "left"), ["roster", "threads"]);
   assert.deepEqual(ids(DEFAULT_PANES, "main"), ["chat"]);
   assert.deepEqual(ids(DEFAULT_PANES, "right"), ["project", "agents"]);
 });
@@ -46,24 +45,22 @@ test("the Channel stays in the centre: it never moves, folds or closes", () => {
 });
 
 test("minimizing a side pane collapses it, and again restores it", () => {
-  const collapsed = toggleMinimized(DEFAULT_PANES, "files");
-  assert.equal(find(collapsed, "files")?.minimized, true);
-  assert.equal(find(toggleMinimized(collapsed, "files"), "files")?.minimized, false);
+  const collapsed = toggleMinimized(DEFAULT_PANES, "threads");
+  assert.equal(find(collapsed, "threads")?.minimized, true);
+  assert.equal(find(toggleMinimized(collapsed, "threads"), "threads")?.minimized, false);
 });
 
 test("the left sidebar's sections never close; tools do", () => {
   assert.equal(closePane(DEFAULT_PANES, "roster"), DEFAULT_PANES);
-  assert.equal(closePane(DEFAULT_PANES, "files"), DEFAULT_PANES);
+  assert.equal(closePane(DEFAULT_PANES, "threads"), DEFAULT_PANES);
   assert.equal(canClose("roster"), false);
-  assert.equal(canClose("files"), false);
-  assert.equal(closePane(DEFAULT_PANES, "artefacts"), DEFAULT_PANES);
-  assert.equal(canClose("artefacts"), false);
+  assert.equal(canClose("threads"), false);
   assert.equal(canClose("terminal"), true);
 });
 
 test("a side pane can move to the other column, and lands below the others", () => {
   const next = movePane(DEFAULT_PANES, "agents", "left");
-  assert.deepEqual(ids(next, "left"), ["roster", "threads", "files", "artefacts", "knowledge", "agents"]);
+  assert.deepEqual(ids(next, "left"), ["roster", "threads", "agents"]);
   assert.equal(movePane(DEFAULT_PANES, "roster", "left"), DEFAULT_PANES);
 });
 
@@ -71,9 +68,21 @@ test("closing removes a tool pane", () => {
   assert.deepEqual(ids(closePane(DEFAULT_PANES, "project"), "right"), ["agents"]);
 });
 
-test("a layout saved before the Artefacts section gets it in the left column, below Files", () => {
-  const old = DEFAULT_PANES.filter((item) => item.id !== "artefacts");
-  assert.deepEqual(parsePanes(JSON.stringify(old)), DEFAULT_PANES);
+test("files, artefacts and knowledge are left out of a restored layout", () => {
+  const old = [
+    { id: "roster", area: "left", minimized: false },
+    { id: "files", area: "left", minimized: true },
+    { id: "artefacts", area: "left", minimized: false },
+    { id: "knowledge", area: "left", minimized: false },
+    { id: "chat", area: "main", minimized: false },
+    { id: "knowledge-window", area: "right", minimized: false, params: { kind: "knowledge" } },
+  ];
+  const parsed = parsePanes(JSON.stringify(old));
+  assert.deepEqual(ids(parsed, "left"), ["roster", "threads"]);
+  assert.equal(find(parsed, "files"), undefined);
+  assert.equal(find(parsed, "artefacts"), undefined);
+  assert.equal(find(parsed, "knowledge"), undefined);
+  assert.equal(find(parsed, "knowledge-window"), undefined);
 });
 
 test("a layout saved before the Threads section gets it in the left column, below Agents", () => {
@@ -82,15 +91,9 @@ test("a layout saved before the Threads section gets it in the left column, belo
 });
 
 test("sidebar sections stay in the left column: they never move, and a saved layout brings them home", () => {
-  assert.equal(movePane(DEFAULT_PANES, "files", "right"), DEFAULT_PANES);
-  const moved = DEFAULT_PANES.map((item) => (item.id === "files" ? { ...item, area: "right" } : item));
-  assert.deepEqual(ids(parsePanes(JSON.stringify(moved)), "left"), [
-    "roster",
-    "threads",
-    "files",
-    "artefacts",
-    "knowledge",
-  ]);
+  assert.equal(movePane(DEFAULT_PANES, "threads", "right"), DEFAULT_PANES);
+  const moved = DEFAULT_PANES.map((item) => (item.id === "threads" ? { ...item, area: "right" } : item));
+  assert.deepEqual(ids(parsePanes(JSON.stringify(moved)), "left"), ["roster", "threads"]);
 });
 
 test("titles: built-ins have fixed names, tools use their window label", () => {
@@ -112,8 +115,9 @@ test("a saved layout round-trips; an unreadable one falls back to the default", 
   );
 });
 
-test("an empty project opens with the left sections folded and no tool windows", () => {
-  assert.ok(EMPTY_PROJECT_PANES.filter((item) => item.area === "left").every((item) => item.minimized));
+test("an empty project opens the left sidebar and leaves the right column empty", () => {
+  assert.ok(EMPTY_PROJECT_PANES.filter((item) => item.area === "left").every((item) => !item.minimized));
+  assert.deepEqual(ids(EMPTY_PROJECT_PANES, "left"), ["roster", "threads"]);
   assert.deepEqual(ids(EMPTY_PROJECT_PANES, "right"), []);
   assert.deepEqual(ids(EMPTY_PROJECT_PANES, "main"), ["chat"]);
 });
@@ -127,18 +131,18 @@ test("a layout saved by the old expand-to-centre is repaired: Agents back on top
     { id: "project", area: "right", minimized: false, params: { kind: "project" } },
   ];
   const repaired = parsePanes(JSON.stringify(broken));
-  assert.deepEqual(ids(repaired, "left"), ["roster", "threads", "files", "artefacts", "knowledge"]);
+  assert.deepEqual(ids(repaired, "left"), ["roster", "threads"]);
   assert.deepEqual(ids(repaired, "main"), ["chat"]);
-  assert.equal(find(repaired, "files")?.minimized, true);
+  assert.equal(find(repaired, "files"), undefined);
   assert.equal(find(repaired, "chat")?.size, undefined);
 });
 
 test("a layout that lost a sidebar section or the Channel gets them back", () => {
   const lost = parsePanes(JSON.stringify([{ id: "files", area: "left", minimized: false }]));
-  assert.deepEqual(ids(lost, "left"), ["roster", "threads", "files", "artefacts", "knowledge"]);
+  assert.deepEqual(ids(lost, "left"), ["roster", "threads"]);
   assert.deepEqual(ids(lost, "main"), ["chat"]);
-  const noFiles = parsePanes(JSON.stringify(DEFAULT_PANES.filter((item) => item.id !== "files")));
-  assert.deepEqual(ids(noFiles, "left"), ["roster", "threads", "files", "artefacts", "knowledge"]);
+  const noThreads = parsePanes(JSON.stringify(DEFAULT_PANES.filter((item) => item.id !== "threads")));
+  assert.deepEqual(ids(noThreads, "left"), ["roster", "threads"]);
   const tool = { id: "terminal", area: "main", minimized: false, params: { kind: "terminal" } };
   assert.deepEqual(ids(parsePanes(JSON.stringify([...DEFAULT_PANES, tool])), "right"), [
     "project",
@@ -217,17 +221,8 @@ test("pane zoom multiplies per pane, clamps, resets, and saves only when not 100
   assert.equal(find(parsePanes(JSON.stringify(bad)), "project")?.zoom, undefined);
 });
 
-test("a layout saved before the Knowledge section gets it in the left column, below Artefacts", () => {
-  const old = DEFAULT_PANES.filter((item) => item.id !== "knowledge");
-  assert.deepEqual(parsePanes(JSON.stringify(old)), DEFAULT_PANES);
-});
-
-test("the Knowledge window is its own pane: opening it leaves the sidebar section a plain section", () => {
-  const params = { kind: "knowledge" } as const;
-  const opened = openPane(DEFAULT_PANES, windowId(params), params);
-  assert.equal(find(opened, "knowledge")?.params, undefined);
-  assert.equal(find(opened, windowId(params))?.params?.kind, "knowledge");
-  // A layout saved when the window took the section over is repaired: the section returns, the window goes.
-  const old = DEFAULT_PANES.map((item) => (item.id === "knowledge" ? { ...item, params } : item));
-  assert.deepEqual(parsePanes(JSON.stringify(old)), DEFAULT_PANES);
+test("the right sidebar can open as one empty pane", () => {
+  const next = openPane(EMPTY_PROJECT_PANES, "empty", { kind: "empty" });
+  assert.deepEqual(ids(next, "right"), ["empty"]);
+  assert.equal(find(next, "empty")?.minimized, false);
 });

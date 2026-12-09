@@ -70,7 +70,7 @@ export function Viewer({
   return (
     <AnnotationBarPref>
       <div className="app viewer">
-        <TitleBar name="Lilac" onProjects={onClose}>
+        <TitleBar onProjects={onClose}>
           <button
             type="button"
             className={side ? "viewer-toggle on" : "viewer-toggle"}
@@ -87,12 +87,12 @@ export function Viewer({
             <PaneIcon side="right" filled={false} />
           </button>
           <button type="button" className="viewer-open" onClick={openInLilac}>
-            Open in Lilac
+            Open in Blackboard
           </button>
         </TitleBar>
         {recent ? (
           <div className="viewer-add" role="dialog" aria-label="Add to a project">
-            <p>This file is not in a project yet. Add it to one to open it in Lilac.</p>
+            <p>This file is not in a project yet. Add it to one to open it in Blackboard.</p>
             {recent.length === 0 ? <p className="viewer-add-empty">No projects yet.</p> : null}
             {recent.map((project) => (
               <div key={project.path} className="viewer-add-row">
@@ -102,7 +102,7 @@ export function Viewer({
                 </button>
                 <button
                   type="button"
-                  title="Share one file: marks made in Lilac land in the original"
+                  title="Share one file: marks made in Blackboard land in the original"
                   onClick={() => addTo(project, "link")}
                 >
                   Link

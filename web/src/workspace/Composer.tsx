@@ -272,10 +272,10 @@ export function Composer({
   }, []);
 
   // Writes the agent into lilac.toml through the core. It names a provider, never a key.
-  const addAgent = async (agent: "opencode" | "claude" | "codex") => {
+  const addAgent = async () => {
     setAddError(undefined);
     try {
-      onAgentsAdded((await core?.call("agents/add", { agent })) ?? []);
+      onAgentsAdded((await core?.call("agents/add", { agent: "opencode" })) ?? []);
     } catch (error) {
       setAddError(error instanceof Error ? error.message : String(error));
     }
@@ -661,32 +661,9 @@ export function Composer({
           <PermissionModeSelect core={core} agent={modeAgent} onMode={setPermissionMode} />
           <PermissionLevelMark core={core} agent={modeAgent} onOpen={onOpenAccess} />
           {noAgent ? (
-            <>
-              <button
-                type="button"
-                className="composer-goto-chat"
-                disabled={!core}
-                onClick={() => addAgent("opencode")}
-              >
-                Add opencode (OpenRouter)
-              </button>
-              <button
-                type="button"
-                className="composer-goto-chat"
-                disabled={!core}
-                onClick={() => addAgent("claude")}
-              >
-                Add Claude Code
-              </button>
-              <button
-                type="button"
-                className="composer-goto-chat"
-                disabled={!core}
-                onClick={() => addAgent("codex")}
-              >
-                Add Codex
-              </button>
-            </>
+            <button type="button" className="composer-goto-chat" disabled={!core} onClick={() => addAgent()}>
+              Add OpenCode (OpenRouter)
+            </button>
           ) : null}
         </div>
         <div className="composer-addressees">

@@ -111,7 +111,7 @@ function Desktop({ bridge }: { bridge: Bridge }) {
 function Browser() {
   const site = pageSiteBridge();
   const hostedHome = site && !addressedProject(window.location);
-  // Tabs of several projects stay tellable apart. Desktop windows and `pnpm dev:web` keep "Lilac".
+  // Tabs of several projects stay tellable apart. Desktop windows and `pnpm dev:web` keep "Blackboard".
   useEffect(() => {
     if (site) document.title = pageTitle(window.location);
   }, [site]);

@@ -26,7 +26,8 @@ export function AccountsSection({
     <>
       {typeof window !== "undefined" && window.lilac?.account ? <LilacAccount bridge={window.lilac} /> : null}
       <p className="settings-note">
-        Sign-ins and keys let an agent run, and the model is chosen on that agent.
+        OpenCode runs through OpenRouter. The key stays out of the project. Set it here, or as
+        OPENROUTER_API_KEY where the core runs.
       </p>
       <AccountStatus
         rows={accountRows(logins, keys)}
@@ -53,22 +54,7 @@ export function AccountsSection({
         core={core}
         provider="openrouter"
         label="OpenRouter key"
-        placeholder="sk-or-..."
-        onChange={onKeyChange}
-      />
-      <KeyField
-        core={core}
-        provider="anthropic"
-        label="Anthropic key"
-        placeholder="sk-ant-..."
-        onChange={onKeyChange}
-      />
-      {/* Codex can run on this key when there is no ChatGPT login. */}
-      <KeyField
-        core={core}
-        provider="openai"
-        label="OpenAI key"
-        placeholder="sk-..."
+        placeholder="OpenRouter key"
         onChange={onKeyChange}
       />
       <BudgetField key={keyChanges} core={core} />

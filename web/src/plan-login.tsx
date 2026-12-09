@@ -17,7 +17,7 @@ export const PLAN_LOGIN_POLL_CAP = 90;
 
 /** What Log in does. The token stays in the official CLI. */
 export const PLAN_LOGIN_HINT =
-  "Log in opens the Terminal and runs the official CLI. Sign in in the browser; status updates on its own. Lilac never reads the token.";
+  "Log in opens the Terminal and runs the official CLI. Sign in in the browser; status updates on its own. This app never reads the token.";
 
 export function planLabel(harness: "claude" | "codex"): string {
   return harness === "claude" ? "Claude Code" : "Codex";

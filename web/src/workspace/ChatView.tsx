@@ -181,7 +181,7 @@ export function ChatView({
       <div className="chat-view-inner">
         {quiet && !thread ? (
           <div className="chat-empty">
-            <Logo size={44} />
+            <Logo size={44} wordmark />
             <p>One channel for this project. A line with no @ goes to the coordinator.</p>
             <ChannelLogin core={core} members={members} onLogin={onLogin} />
           </div>

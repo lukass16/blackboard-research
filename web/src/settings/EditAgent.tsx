@@ -1,8 +1,6 @@
 import {
   type AgentDraft,
   agentLimitNote,
-  type Effort,
-  type Harness,
   type HarnessCatalog,
   type RosterMember,
   type Skill,
@@ -25,7 +23,8 @@ import { accountForHarness } from "./accounts";
 import { ColorPicker } from "./ColorPicker";
 
 /**
- * Create or edit one agent: name, harness, model, effort, color, and an optional one-line role.
+ * Create or edit one agent: name, color, and an optional one-line role.
+ * The agent is OpenCode through OpenRouter. There is no model picker.
  * The same chrome as Settings. Readiness sits on the harness: installed, logged in, or a key.
  * An unusable combination stays on screen as a warning, and the button becomes Save anyway.
  * Traits and the profile text sit above color and save with the agent. A plain browser has no core, so they are skipped.
@@ -60,10 +59,7 @@ export function EditAgent({
   const creating = mode === "create";
   const [name, setName] = useState(member?.name ?? "");
   const [role, setRole] = useState(member?.role ?? "");
-  const [harness, setHarness] = useState<Harness>(member?.harness ?? catalog[0]?.harness ?? "claude-code");
-  const [provider, setProvider] = useState(member?.provider ?? "");
-  const [model, setModel] = useState(member?.model ?? "");
-  const [effort, setEffort] = useState<Effort | "">(member?.effort ?? "");
+  const harness = "opencode" as const;
   const [color, setColor] = useState(member?.color || unusedAgentColor(members.map((item) => item.color)));
   const [keyDraft, setKeyDraft] = useState("");
   const [keyError, setKeyError] = useState<string>();
@@ -90,8 +86,7 @@ export function EditAgent({
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   const [skillText, setSkillText] = useState("");
   const entry = catalog.find((item) => item.harness === harness);
-  const chosen = selectedModel(entry, provider, model);
-  const readiness = entry?.readiness.find((item) => item.provider === (chosen?.provider || provider));
+  const readiness = entry?.readiness.find((item) => item.provider === "openrouter") ?? entry?.readiness[0];
   const auth = useOptionalPlanLogin();
   // Same sign-in row as Settings. Hide it until the catalog or the probe has something to say.
   const accountKnown =
@@ -99,10 +94,8 @@ export function EditAgent({
   const account = accountKnown
     ? accountForHarness(harness, readiness, entry?.label, auth?.logins, auth?.keys)
     : undefined;
-  const keyFixes = readiness?.fixes.filter((fix) => fix.kind === "key") ?? [];
-  const blocked = !entry?.installed || readiness?.ok === false;
+  const blocked = entry ? !entry.installed : false;
   const nameError = mentionError(name, members, member?.name ?? "");
-  const efforts = chosen?.model.effort ? (entry?.efforts ?? []) : [];
   const limit = agentLimitNote(members.length);
 
   useEffect(() => {
@@ -174,29 +167,6 @@ export function EditAgent({
     };
   }, [core, selectedSkills]);
 
-  // Create starts on the first model of the harness once the catalog arrives.
-  useEffect(() => {
-    if (!creating || model || catalog.length === 0) return;
-    const row = catalog.find((item) => item.harness === harness) ?? catalog[0];
-    const group = row?.groups[0];
-    const first = group?.models[0];
-    if (!row || !group || !first) return;
-    setHarness(row.harness);
-    setProvider(group.provider);
-    setModel(first.id);
-    setEffort(first.effort ? (row.efforts[0] ?? "") : "");
-  }, [catalog, creating, harness, model]);
-
-  const pickHarness = (next: Harness) => {
-    const row = catalog.find((item) => item.harness === next);
-    const first = row?.groups[0]?.models[0];
-    const group = row?.groups[0];
-    setHarness(next);
-    setProvider(group?.provider ?? "");
-    setModel(first?.id ?? "");
-    setEffort(first?.effort ? (row?.efforts[0] ?? "") : "");
-  };
-
   const save = () => {
     if (nameError) return;
     const trimmed = name.trim();
@@ -209,8 +179,9 @@ export function EditAgent({
         name: trimmed,
         role: nextRole,
         harness,
-        ...(chosen ? { provider: chosen.provider, model: chosen.model.id } : {}),
-        ...(effort && efforts.includes(effort) ? { effort } : {}),
+        provider: "openrouter",
+        ...(member?.harness === "opencode" && member.model ? { model: member.model } : {}),
+        ...(member?.harness === "opencode" && member.effort ? { effort: member.effort } : {}),
         color,
       });
     const skillRefs = orderedSkillRefs(library, selectedSkills);
@@ -308,104 +279,43 @@ export function EditAgent({
             {core && !creating && member ? (
               <AgentPlacement core={core} agent={member.name} coordinator={member.coordinator} />
             ) : null}
-            <div className="settings-field">
-              <span>Harness</span>
-              <div className="segmented">
-                {catalog.map((item) => (
-                  <button
-                    key={item.harness}
-                    type="button"
-                    className={item.harness === harness ? "active" : ""}
-                    onClick={() => pickHarness(item.harness)}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <p className="settings-note">
+              OpenCode through OpenRouter. Set OPENROUTER_API_KEY where the core runs, or paste it below. The
+              key is not stored in the project.
+            </p>
             {entry?.installWarning ? <p className="settings-hint">{entry.installWarning}</p> : null}
             {account ? <AccountStatus rows={[account]} onLogin={onLogin} /> : null}
             <button type="button" className="settings-link" onClick={() => onManageAccounts?.()}>
               Manage accounts
             </button>
-            <div className="edit-fixes">
-              {keyFixes.map((fix) =>
-                fix.kind === "key" ? (
-                  <form
-                    key={fix.provider}
-                    className="settings-row"
-                    onSubmit={(event) => {
-                      event.preventDefault();
-                      const key = keyDraft.trim();
-                      if (!key) return;
-                      setKeyError(undefined);
-                      void Promise.resolve(onSetKey?.(fix.provider, key))
-                        .then(() => setKeyDraft(""))
-                        .catch((reason: Error) => setKeyError(reason.message));
-                    }}
-                  >
-                    <input
-                      className="settings-input"
-                      type="password"
-                      aria-label={`${fix.provider} key`}
-                      placeholder={`${fix.provider} key`}
-                      value={keyDraft}
-                      autoComplete="off"
-                      onChange={(event) => setKeyDraft(event.target.value)}
-                    />
-                    <button type="submit" className="settings-action" disabled={!keyDraft.trim()}>
-                      Set key
-                    </button>
-                  </form>
-                ) : null,
-              )}
-            </div>
-            {keyError ? <p className="settings-hint">{keyError}</p> : null}
-            <label className="settings-field stacked">
-              <span>Model</span>
-              <select
-                className="settings-input"
-                aria-label="Model"
-                value={chosen ? `${chosen.provider}\n${chosen.model.id}` : ""}
-                onChange={(event) => {
-                  const [nextProvider, nextModel] = event.target.value.split("\n");
-                  setProvider(nextProvider ?? "");
-                  setModel(nextModel ?? "");
-                  const row = entry?.groups
-                    .find((group) => group.provider === nextProvider)
-                    ?.models.find((item) => item.id === nextModel);
-                  if (!row?.effort) setEffort("");
-                  else if (!effort) setEffort(entry?.efforts[0] ?? "");
+            {onSetKey ? (
+              <form
+                className="settings-row"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const key = keyDraft.trim();
+                  if (!key) return;
+                  setKeyError(undefined);
+                  void Promise.resolve(onSetKey("openrouter", key))
+                    .then(() => setKeyDraft(""))
+                    .catch((reason: Error) => setKeyError(reason.message));
                 }}
               >
-                {(entry?.groups ?? []).map((group) => (
-                  <optgroup key={group.provider} label={group.label}>
-                    {group.models.map((item) => (
-                      <option key={`${group.provider}:${item.id}`} value={`${group.provider}\n${item.id}`}>
-                        {item.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            </label>
-            {efforts.length > 0 ? (
-              <div className="settings-field">
-                <span>Effort</span>
-                <div className="segmented">
-                  {efforts.map((item) => (
-                    <button
-                      key={item}
-                      type="button"
-                      className={item === effort ? "active" : ""}
-                      onClick={() => setEffort(item)}
-                    >
-                      {item}
-                    </button>
-                  ))}
-                </div>
-              </div>
+                <input
+                  className="settings-input"
+                  type="password"
+                  aria-label="OpenRouter key"
+                  placeholder="OpenRouter key"
+                  value={keyDraft}
+                  autoComplete="off"
+                  onChange={(event) => setKeyDraft(event.target.value)}
+                />
+                <button type="submit" className="settings-action" disabled={!keyDraft.trim()}>
+                  Set key
+                </button>
+              </form>
             ) : null}
+            {keyError ? <p className="settings-hint">{keyError}</p> : null}
             {core ? (
               <ProfileSection
                 traits={traits}
@@ -474,17 +384,6 @@ export function EditAgent({
       </div>
     </div>
   );
-}
-
-function selectedModel(entry: HarnessCatalog | undefined, provider: string, model: string) {
-  if (!entry) return;
-  const group =
-    entry.groups.find((item) => item.provider === provider && item.models.some((row) => row.id === model)) ??
-    entry.groups.find((item) => item.models.some((row) => row.id === model)) ??
-    entry.groups[0];
-  const row = group?.models.find((item) => item.id === model) ?? group?.models[0];
-  if (!group || !row) return;
-  return { provider: group.provider, model: row };
 }
 
 /** Library order, then any ref the file still names that the list does not. */

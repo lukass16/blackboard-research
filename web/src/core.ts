@@ -2,6 +2,7 @@ import type { Methods, Notifications } from "@lilac/core/protocol";
 import { useEffect, useState } from "react";
 import { resolveCoreUrl } from "./core-url";
 import { pageSiteBridge } from "./site/bridge";
+import { createPagesCore, isPagesChat } from "./site/pages-core";
 
 /** A live JSON-RPC connection to the core: typed requests plus subscriptions to core pushes. */
 export type Core = {
@@ -109,20 +110,23 @@ export function connectCore({ local, streamUrl, onCore }: CoreSource): () => voi
 /** React's view of `connectCore`: the live core, or `undefined` while it is unreachable. */
 export function useCore(): Core | undefined {
   const [core, setCore] = useState<Core>();
-  useEffect(
-    () =>
-      connectCore({
-        local: resolveCoreUrl({
-          shell: window.lilac?.coreUrl,
-          search: window.location.search,
-          saved: localStorage.getItem("lilac.core"),
-        }),
-        // The desktop shell, or on the hosted site the site bridge, mints the relay address.
-        streamUrl: (lastClose) =>
-          (window.lilac ?? pageSiteBridge())?.streamUrl?.(lastClose) ?? Promise.resolve(undefined),
-        onCore: setCore,
+  useEffect(() => {
+    // The public host has no core. Chat goes to the proxy, which holds the OpenRouter key.
+    if (isPagesChat(window.location.hostname, Boolean(window.lilac), pageSiteBridge() !== undefined)) {
+      setCore(createPagesCore());
+      return;
+    }
+    return connectCore({
+      local: resolveCoreUrl({
+        shell: window.lilac?.coreUrl,
+        search: window.location.search,
+        saved: localStorage.getItem("lilac.core"),
       }),
-    [],
-  );
+      // The desktop shell, or on the hosted site the site bridge, mints the relay address.
+      streamUrl: (lastClose) =>
+        (window.lilac ?? pageSiteBridge())?.streamUrl?.(lastClose) ?? Promise.resolve(undefined),
+      onCore: setCore,
+    });
+  }, []);
   return core;
 }

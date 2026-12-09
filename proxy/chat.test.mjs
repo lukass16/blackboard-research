@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { complete, MODEL, messagesFrom, OPENCODE_MODEL, redactSecrets } from "./chat.mjs";
+
+const KEY = "sk-or-test-key";
+
+test("messages keep role and text, and drop a pasted key", () => {
+  assert.deepEqual(
+    messagesFrom({
+      messages: [{ role: "user", content: `hello ${KEY}`, apiKey: KEY }],
+      key: KEY,
+    }),
+    [{ role: "user", content: "hello [redacted]" }],
+  );
+});
+
+test("the completion is the OpenCode OpenRouter request for the cheap Qwen model", async () => {
+  let seen;
+  const fetchImpl = async (url, init) => {
+    seen = { url, init };
+    return new Response(JSON.stringify({ choices: [{ message: { content: `ok ${KEY}` } }] }), {
+      status: 200,
+    });
+  };
+  const text = await complete({
+    messages: [{ role: "user", content: "hi" }],
+    key: KEY,
+    fetch: fetchImpl,
+    base: "https://openrouter.test/api/v1",
+  });
+  assert.equal(text, "ok [redacted]");
+  assert.equal(seen.url, "https://openrouter.test/api/v1/chat/completions");
+  assert.equal(seen.init.headers.authorization, `Bearer ${KEY}`);
+  assert.equal(seen.init.headers["x-title"], "opencode");
+  const body = JSON.parse(seen.init.body);
+  assert.equal(body.model, MODEL);
+  assert.equal(OPENCODE_MODEL, `openrouter/${MODEL}`);
+  assert.equal(JSON.stringify(body).includes(KEY), false);
+});
+
+test("a missing key is refused before any request", async () => {
+  await assert.rejects(
+    () => complete({ messages: [{ role: "user", content: "hi" }], key: "" }),
+    /not configured/,
+  );
+});
+
+test("redactSecrets hides the key shape", () => {
+  assert.equal(redactSecrets(`prefix ${KEY} suffix`), "prefix [redacted] suffix");
+});

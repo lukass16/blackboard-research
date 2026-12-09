@@ -24,8 +24,6 @@ import { useArtefacts } from "./artefacts/use-artefacts";
 import { useCore } from "./core";
 import { setSources } from "./editor/sources";
 import { Guide } from "./Guide";
-import { useGraphList } from "./graph/GraphList";
-import { giveGraph, showGraph } from "./graph/use-graph";
 import type { Project } from "./home/bridge";
 import { beginPlanLogin, PlanLoginBridge, PlanLoginProvider, triggerLoginWatch } from "./plan-login";
 import { useRosterState } from "./roster/use-roster";
@@ -38,14 +36,7 @@ import { PaneFrame } from "./shell/PaneFrame";
 import { dragWidth, PaneGutter } from "./shell/PaneGutter";
 import { PaneToggle } from "./shell/PaneToggles";
 import { PaneSlot } from "./shell/pane-slot";
-import {
-  AgentsPane,
-  ArtefactsPane,
-  FilesPane,
-  KnowledgePane,
-  ProjectsButton,
-  ThreadsPane,
-} from "./shell/Sidebar";
+import { AgentsPane, ProjectsButton, ThreadsPane } from "./shell/Sidebar";
 import { shortcutText } from "./shell/Tooltip";
 import { WindowLauncher } from "./shell/WindowLauncher";
 import { viewerKind } from "./viewers/viewer-kind";
@@ -63,7 +54,6 @@ import { ChatView } from "./workspace/ChatView";
 import { Composer } from "./workspace/Composer";
 import { applyChannelEvent, type ChannelState, EMPTY_CHANNEL, mergeHistory } from "./workspace/channel";
 import { middleEllipsis } from "./workspace/chat";
-import type { Reveal } from "./workspace/FileTree";
 import { visibleAgents } from "./workspace/features";
 import type { InspectTarget } from "./workspace/inspect";
 import {
@@ -150,10 +140,7 @@ export function App({
 }) {
   const core = useCore();
   const [health, setHealth] = useState<Methods["health"]["result"]>();
-  const [files, setFiles] = useState<string[]>([]);
-  const [symlinks, setSymlinks] = useState<string[]>([]);
-  const [reveal, setReveal] = useState<Reveal>();
-  // One search box filters both the Agents and the Files panes.
+  // One search box filters the Agents pane and the thread list.
   const [query, setQuery] = useState("");
   // `?settings=accounts` (and `focus=permission`) opens that section on load.
   const linkedSettings = settingsLinkFromSearch(window.location.search);
@@ -217,15 +204,9 @@ export function App({
   // Notes an agent changed and the user has not reviewed: path → the note before the edits.
   const [reviews, setReviews] = useState<Record<string, string>>({});
   const projectId = project?.path ?? health?.project;
-  // The explorer's "show ignored files" switch reads through this. Stable, so it is not re-asked on every render.
-  const listIgnored = useCallback(
-    (dir?: string) => core?.call("files/ignored", { dir }) ?? Promise.resolve([]),
-    [core],
-  );
   const layout = useLayout(projectId);
   // One list for the sidebar group and the Artefacts window.
   const artefacts = useArtefacts(core);
-  const graphs = useGraphList(core);
   const { sidebarWidth, workspaceWidth } = layout;
 
   // Pane layout: which pane (the channel, the lists, each open tool) is in which area. Saved per project.
@@ -282,13 +263,6 @@ export function App({
   const main = mainPane(panes);
   const toolPanes = panes.filter((item) => item.params);
   // The tool open as a file or artefact, so the file tree can highlight it.
-  const [focusedId, setFocusedId] = useState<string>();
-  const focusedParams = main?.params ?? toolPanes.find((item) => item.id === focusedId)?.params;
-  // The viewer's open file is its active tab.
-  const activeFile =
-    focusedParams?.kind === "artefact"
-      ? focusedParams.active
-      : (focusedParams as { path?: string } | undefined)?.path;
   const openWindows: OpenWindow[] = toolPanes.map((item) => ({
     id: item.id,
     kind: (item.params as WindowParams).kind,
@@ -470,15 +444,6 @@ export function App({
     const onReviewUpdated = core.on("review/updated", ({ changed }) =>
       setReviews((current) => ({ ...current, ...changed })),
     );
-    const loadFiles = () =>
-      core.call("files/list").then((list) => {
-        if (cancelled) return;
-        setFiles(list.files);
-        setSymlinks(list.symlinks);
-      });
-    loadFiles();
-    // A new note on disk should show up in the tree.
-    const onNotes = core.on("notes/changed", () => loadFiles());
     const loadQuestions = () => {
       core.call("questions/list").then((list) => !cancelled && setQuestions(list));
       core.call("graph/read").then((next) => !cancelled && setGraph(next));
@@ -530,7 +495,6 @@ export function App({
       clearTimeout(flushTrace);
       onActivity();
       onReviewUpdated();
-      onNotes();
       onQuestions();
       onRuns();
     };
@@ -592,11 +556,8 @@ export function App({
 
   // The chat pointing at something (a note, run, question…) opens it in the workspace.
   function openReference(target: InspectTarget) {
-    if (target.kind === "file") {
-      openFile(target.path);
-      // A file the user followed from chat: show where it lives, folders on the way open.
-      setReveal({ path: target.path });
-    } else if (target.kind === "thread") setThreadId(target.id);
+    if (target.kind === "file") openFile(target.path);
+    else if (target.kind === "thread") setThreadId(target.id);
     else if (target.kind === "run") openRun(target.id);
     else if (target.kind === "source") openWindow({ kind: "knowledge" });
     else if (target.kind === "question") openQuestion(target.id);
@@ -672,6 +633,10 @@ export function App({
   }
   function onToggleWorkspace() {
     const next = togglePane(workspaceWish, fit.workspace.place);
+    // The column has nothing to show until a pane exists, so the first open is an empty pane.
+    if (next.open && panesIn(panesRef.current, "right").length === 0) {
+      changePanes(openPane(panesRef.current, "empty", { kind: "empty" }));
+    }
     layout.setWorkspaceOpen(next.open);
     layout.setWorkspaceReveal(next.reveal);
   }
@@ -700,7 +665,6 @@ export function App({
     const id = windowId(params);
     const next = openPane(panesRef.current, id, params);
     changePanes(next);
-    setFocusedId(id);
     revealArea(next.find((item) => item.id === id)?.area ?? "right");
   }
   // A header toggle: close the tool if it is open, otherwise open it.
@@ -715,7 +679,6 @@ export function App({
     const open = panesRef.current.find((item) => item.id === id);
     if (!open) return openWindow(params);
     if (open.minimized) changePanes(toggleMinimized(panesRef.current, id));
-    setFocusedId(id);
     revealArea(open.area);
   }
   // Back to the default window setup for this project: columns, pane sizes, open and folded panes, no expand.
@@ -731,7 +694,6 @@ export function App({
     const params = path ? openViewerTab(viewer, path) : { kind: "artefact" as const, tabs: viewer?.tabs };
     const next = openPane(panesRef.current, "artefact", params);
     changePanes(next);
-    setFocusedId("artefact");
     if (placementForOpen(shownAt, requested) === "central") setMaximized("artefact");
     else revealArea(next.find((item) => item.id === "artefact")?.area ?? "right");
   }
@@ -946,44 +908,6 @@ export function App({
         active={threadId}
         onOpen={setThreadId}
         onStop={stopThread}
-      />
-    ),
-    files: (
-      <FilesPane
-        project={projectName}
-        projectId={projectId}
-        query={query}
-        files={files}
-        artefacts={artefacts}
-        symlinks={symlinks}
-        activeFile={activeFile}
-        reveal={reveal}
-        listIgnored={listIgnored}
-        onOpenFile={openFile}
-        onOpenFileInNewWindow={(path) => openFile(path, true)}
-      />
-    ),
-    artefacts: (
-      <ArtefactsPane
-        query={query}
-        artefacts={artefacts ?? []}
-        activeFile={activeFile}
-        onOpenFile={openFile}
-      />
-    ),
-    knowledge: (
-      <KnowledgePane
-        query={query}
-        core={core}
-        graphs={graphs}
-        onOpenGraph={(name) => {
-          showGraph(name);
-          openWindow({ kind: "knowledge" });
-        }}
-        onGiveGraph={(name) => {
-          giveGraph(name);
-          openWindow({ kind: "knowledge" });
-        }}
       />
     ),
     chat: (
