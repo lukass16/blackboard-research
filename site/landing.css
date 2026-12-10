@@ -9,7 +9,7 @@
 @font-face {
   font-family: "Lora";
   src: url("/fonts/Lora-Variable.woff2") format("woff2");
-  font-weight: 700;
+  font-weight: 400 700;
   font-display: swap;
 }
 
@@ -19,6 +19,7 @@
   --chalk: #f3efe6;
   --dust: #c9c3b6;
   --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text: "Lora", Georgia, "Iowan Old Style", Palatino, "Times New Roman", serif;
   background: var(--board);
   color: var(--chalk);
   font-family: var(--font);
@@ -107,6 +108,7 @@ h1 {
 .lead p {
   margin: 1.5rem 0 0;
   max-width: 16em;
+  font-family: var(--text);
   font-size: clamp(1.25rem, 2.1vw, 1.6rem);
   font-weight: 400;
   line-height: 1.35;
@@ -165,6 +167,7 @@ figcaption img {
 
 .reading p {
   margin: 0 0 1.15em;
+  font-family: var(--text);
   font-size: clamp(1.4rem, 2.3vw, 1.85rem);
   font-weight: 400;
   line-height: 1.4;
