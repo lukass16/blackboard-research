@@ -1,4 +1,4 @@
-/* Landing page. Near-black board, chalk type, one cyan accent, corner ticks on the frames. */
+/* Landing page. The board matches the chalk mark's ground. */
 @font-face {
   font-family: "Geist";
   src: url("/fonts/Geist-Variable.woff2") format("woff2");
@@ -9,17 +9,17 @@
 @font-face {
   font-family: "Lora";
   src: url("/fonts/Lora-Variable.woff2") format("woff2");
-  font-weight: 500 700;
+  font-weight: 400 700;
   font-display: swap;
 }
 
 :root {
   color-scheme: dark;
-  --board: #0b0c0c;
-  --chalk: #f2efe7;
-  --dust: #a8a59b;
-  --accent: #66e4f2;
+  --board: #0e100f;
+  --chalk: #f3efe6;
+  --dust: #c9c3b6;
   --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text: "Lora", Georgia, "Iowan Old Style", Palatino, "Times New Roman", serif;
   background: var(--board);
   color: var(--chalk);
   font-family: var(--font);
@@ -40,46 +40,28 @@ body {
 }
 
 a {
-  color: var(--accent);
+  color: inherit;
   font-weight: 400;
   text-decoration: none;
-  border-bottom: 1px solid rgba(102, 228, 242, 0.45);
+  border-bottom: 1px solid rgba(243, 239, 230, 0.45);
   padding-bottom: 0.08em;
 }
 
 a:hover {
-  border-bottom-color: var(--accent);
+  border-bottom-color: var(--chalk);
 }
 
 a:focus-visible {
-  outline: 1px solid var(--accent);
+  outline: 1px solid var(--chalk);
   outline-offset: 4px;
 }
 
 .opening {
-  position: relative;
   min-height: 100vh;
   /* biome-ignore lint/suspicious/noDuplicateProperties: dvh where the browser has it */
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background-image: radial-gradient(rgba(242, 239, 231, 0.09) 1px, transparent 1.2px);
-  background-size: 24px 24px;
-}
-
-.opening::after,
-.stage::after {
-  content: "";
-  position: absolute;
-  inset: 16px;
-  z-index: 2;
-  pointer-events: none;
-  opacity: 0.5;
-  background:
-    linear-gradient(var(--chalk), var(--chalk)) 0 0 / 4px 4px no-repeat,
-    linear-gradient(var(--chalk), var(--chalk)) 100% 0 / 4px 4px no-repeat,
-    linear-gradient(var(--chalk), var(--chalk)) 0 100% / 4px 4px no-repeat,
-    linear-gradient(var(--chalk), var(--chalk)) 100% 100% / 4px 4px no-repeat;
 }
 
 .bar {
@@ -112,24 +94,21 @@ a:focus-visible {
   width: min(220px, 58vw);
   height: auto;
   margin-left: calc(min(220px, 58vw) * -0.12);
-  /* The file's black ground drops out, so the chalk sits on the board. */
-  mix-blend-mode: screen;
-  background: transparent;
 }
 
 h1 {
   margin: 1.6rem 0 0;
   max-width: 8em;
-  font-family: "Lora", Georgia, "Iowan Old Style", Palatino, "Times New Roman", serif;
   font-size: clamp(3.15rem, 7vw, 5.75rem);
-  font-weight: 500;
-  letter-spacing: -0.03em;
+  font-weight: 400;
+  letter-spacing: -0.035em;
   line-height: 0.98;
 }
 
 .lead p {
   margin: 1.5rem 0 0;
   max-width: 16em;
+  font-family: var(--text);
   font-size: clamp(1.25rem, 2.1vw, 1.6rem);
   font-weight: 400;
   line-height: 1.35;
@@ -164,18 +143,13 @@ figcaption {
   gap: 8px;
   margin: 0;
   color: var(--dust);
-  font-family: "Geist Mono", ui-monospace, monospace;
-  font-size: 11px;
+  font-size: 1.05rem;
   font-weight: 400;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 figcaption img {
   width: min(280px, 70vw);
   height: auto;
-  mix-blend-mode: screen;
-  background: transparent;
 }
 
 .stage.is-empty video {
@@ -193,6 +167,7 @@ figcaption img {
 
 .reading p {
   margin: 0 0 1.15em;
+  font-family: var(--text);
   font-size: clamp(1.4rem, 2.3vw, 1.85rem);
   font-weight: 400;
   line-height: 1.4;
