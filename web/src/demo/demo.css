@@ -31,6 +31,20 @@
   grid-template-columns: 232px minmax(0, 1fr) minmax(0, 1.05fr);
 }
 
+/* Each pane has its cell, so the Knowledge window can lie over the channel and the paper. */
+.bb-demo .sidebar-slot {
+  grid-column: 1;
+  grid-row: 1;
+}
+.bb-demo .main-slot {
+  grid-column: 2;
+  grid-row: 1;
+}
+.bb-demo .workspace {
+  grid-column: 3;
+  grid-row: 1;
+}
+
 .bb-demo .sidebar .pane-body {
   flex: 1;
 }

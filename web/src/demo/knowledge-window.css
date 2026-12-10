@@ -1,0 +1,452 @@
+/*
+ * The Knowledge window from the first demo, as it was: its board colors, lenses, nodes, detail panel and
+ * legend. Every rule sits under .bb-window, so the inline graph card keeps its own.
+ */
+
+/* The window covers the channel and the paper, never the sidebar. */
+.bb-demo .bb-window-slot {
+  position: relative;
+  z-index: 40;
+  grid-column: 2 / -1;
+  grid-row: 1;
+  pointer-events: none;
+}
+.bb-window-slot > .bb-window {
+  pointer-events: auto;
+}
+@media (max-width: 760px) {
+  .bb-demo .bb-window-slot {
+    grid-column: 1;
+  }
+}
+
+.bb-window {
+  --bb-ground: #0b0c0c;
+  --bb-pane: #161817;
+  --bb-raised: #1c1f1d;
+  --bb-hover: #252927;
+  --bb-chalk: #f2efe7;
+  --bb-chalk-2: #d4d0c4;
+  --bb-muted: #a8a59b;
+  --bb-display: "Geist", system-ui, sans-serif;
+  --bb-read: "Lora", Georgia, serif;
+  --bb-ease: cubic-bezier(0.22, 0.9, 0.3, 1);
+  color: var(--bb-chalk);
+  font-family: var(--bb-display);
+  letter-spacing: -0.01em;
+}
+.bb-window *,
+.bb-window *::before,
+.bb-window *::after {
+  box-sizing: border-box;
+}
+.bb-window h2,
+.bb-window h3 {
+  margin: 0;
+  font-family: var(--bb-display);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+.bb-window p {
+  margin: 0;
+}
+.bb-window button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Links: one line per kind, here and in the library. */
+.bb-window .bb-edge {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.bb-window .bb-edge.kind-support {
+  stroke: var(--bb-green);
+}
+.bb-window .bb-edge.kind-conflict {
+  stroke: var(--bb-red);
+  stroke-dasharray: 6 5;
+}
+.bb-window .bb-edge.kind-qualify {
+  stroke: var(--bb-amber);
+  stroke-dasharray: 1.5 5;
+  stroke-width: 2.6;
+}
+.bb-window .bb-edge.kind-depend {
+  stroke: var(--bb-gray);
+  stroke-dasharray: 4 4;
+}
+.bb-window .bb-edge.kind-paper {
+  stroke: #3d413e;
+  stroke-width: 1.2;
+}
+.bb-window .bb-icon-button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: var(--bb-raised);
+  transition: background 0.2s;
+}
+.bb-window .bb-icon-button:hover {
+  background: var(--bb-hover);
+}
+.bb-window .bb-icon-button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bb-window .bb-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--bb-hover);
+  color: var(--bb-chalk);
+  font-size: 14px;
+  text-decoration: none;
+  transition:
+    transform 0.15s,
+    background 0.2s;
+}
+.bb-window .bb-button:active {
+  transform: scale(0.97);
+}
+.bb-window .bb-primary {
+  background: var(--bb-chalk);
+  color: var(--bb-ground);
+}
+/* Breathing: the one control that moves the story on. */
+@keyframes bb-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(242, 239, 231, 0.32);
+  }
+  50% {
+    box-shadow: 0 0 0 9px rgba(242, 239, 231, 0);
+  }
+}
+.bb-window .is-breathing {
+  animation: bb-breathe 1.9s var(--bb-ease) infinite;
+}
+/* The library window */
+.bb-window {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  background: #101211;
+  overflow: hidden;
+  box-shadow: 0 30px 120px rgba(0, 0, 0, 0.7);
+}
+.bb-window-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 20px 10px 26px;
+}
+.bb-window-head > div:first-child {
+  flex: 1;
+}
+.bb-window-head h2 {
+  font-size: 26px;
+}
+.bb-window-head p {
+  margin-top: 4px;
+  color: var(--bb-muted);
+  font-size: 13px;
+}
+.bb-window .bb-lenses {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 99px;
+  background: var(--bb-raised);
+}
+.bb-window .bb-lens {
+  position: relative;
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  font-size: 14px;
+  color: var(--bb-chalk-2);
+}
+.bb-window .bb-lens span:last-child {
+  position: relative;
+}
+.bb-window .bb-lens.is-on {
+  color: var(--bb-ground);
+}
+.bb-window .bb-lens-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 99px;
+  background: var(--bb-chalk);
+}
+.bb-window-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.bb-window .bb-graph {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  user-select: none;
+}
+.bb-window .bb-graph:active {
+  cursor: grabbing;
+}
+.bb-window .bb-gnode {
+  cursor: pointer;
+  outline: none;
+}
+.bb-window .bb-gnode:focus-visible .bb-dot {
+  stroke: var(--bb-chalk);
+  stroke-width: 3;
+}
+.bb-window .bb-gnode .bb-dot {
+  fill: var(--bb-chalk-2);
+  transition:
+    fill 0.3s,
+    opacity 0.3s;
+}
+.bb-window .bb-gnode.kind-paper .bb-dot {
+  fill: var(--bb-pane);
+  stroke: var(--bb-chalk-2);
+  stroke-width: 2;
+}
+.bb-window .bb-gnode-body.is-alab .bb-dot {
+  fill: var(--bb-yellow);
+}
+.bb-window .bb-gnode-body.is-lab .bb-dot {
+  fill: var(--bb-chalk);
+}
+.bb-window .bb-gnode-body.role-objection .bb-dot {
+  fill: var(--bb-ground);
+  stroke: var(--bb-red);
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+.bb-window .bb-gnode-body.is-hit .bb-dot {
+  fill: var(--bb-red);
+}
+.bb-window .bb-gnode-body.hit-c1 .bb-dot {
+  fill: var(--bb-amber);
+}
+.bb-window .bb-ring {
+  fill: none;
+  stroke: var(--bb-chalk);
+  stroke-width: 2;
+}
+.bb-window .bb-gnode-body.is-hit .bb-ring {
+  stroke: var(--bb-red);
+}
+.bb-window .bb-gnode-body.hit-c1 .bb-ring {
+  stroke: var(--bb-amber);
+}
+.bb-window .bb-glabel {
+  fill: var(--bb-chalk-2);
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  paint-order: stroke;
+  stroke: #101211;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.bb-window .bb-glabel-paper,
+.bb-window .bb-gnode.is-key .bb-glabel,
+.bb-window .bb-gnode.is-focus .bb-glabel {
+  opacity: 1;
+}
+.bb-window .bb-glabel-paper {
+  fill: var(--bb-muted);
+  font-size: 13px;
+}
+.bb-window .bb-gnode.is-key .bb-glabel {
+  fill: var(--bb-chalk);
+  font-size: 15px;
+}
+.bb-window .bb-gnode.is-key .bb-glabel.is-struck {
+  fill: var(--bb-red);
+}
+.bb-window .bb-weakest {
+  fill: var(--bb-red);
+}
+.bb-window .bb-weakest-text {
+  fill: var(--bb-ground);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.bb-window .bb-graph .is-dim {
+  opacity: 0.18;
+  transition: opacity 0.25s;
+}
+.bb-window .bb-gnode.is-dim {
+  filter: saturate(0.4);
+}
+.bb-window .bb-gnode.is-dim .bb-gnode-body {
+  opacity: 0.25;
+}
+.bb-window .bb-graph.lens-methods .kind-paper .bb-gnode-body {
+  opacity: 0.15;
+  transition: opacity 0.6s;
+}
+.bb-window .bb-graph.lens-methods .bb-edge.kind-paper {
+  opacity: 0.15;
+}
+.bb-window .bb-graph .kind-paper .bb-gnode-body {
+  transition: opacity 0.6s;
+}
+.bb-window .bb-clusters text {
+  fill: var(--bb-chalk);
+  font-size: 19px;
+  letter-spacing: -0.035em;
+  opacity: 0;
+  transition: opacity 0.6s 0.4s;
+}
+.bb-window .bb-graph.lens-methods .bb-clusters text {
+  opacity: 0.9;
+}
+.bb-window .bb-years {
+  opacity: 0;
+  transition: opacity 0.6s 0.3s;
+}
+.bb-window .bb-graph.lens-timeline .bb-years {
+  opacity: 1;
+}
+.bb-window .bb-years line {
+  stroke: #232725;
+  stroke-width: 1;
+}
+.bb-window .bb-years text {
+  fill: var(--bb-muted);
+  font-size: 13px;
+}
+.bb-window .bb-pulse {
+  fill: var(--tone);
+  filter: drop-shadow(0 0 8px var(--tone));
+}
+.bb-window .bb-legend {
+  position: absolute;
+  left: 24px;
+  bottom: 18px;
+  display: flex;
+  gap: 18px;
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 99px;
+  background: var(--bb-pane);
+  list-style: none;
+  color: var(--bb-chalk-2);
+  font-size: 13px;
+}
+.bb-window .bb-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bb-window .bb-legend svg {
+  width: 28px;
+  height: 8px;
+}
+.bb-window .bb-detail {
+  position: absolute;
+  top: 10px;
+  right: 18px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 360px;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--bb-pane);
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+.bb-window .bb-detail-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.bb-window .bb-detail-kicker {
+  color: var(--bb-muted);
+  font-size: 12.5px;
+}
+.bb-window .bb-detail h3 {
+  font-size: 21px;
+}
+.bb-window .bb-detail-quote {
+  margin: 0;
+  font-family: var(--bb-read);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--bb-chalk-2);
+}
+.bb-window .bb-detail-paper {
+  color: var(--bb-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.bb-window .bb-detail-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+}
+.bb-window .bb-detail-links li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bb-raised);
+}
+.bb-window .bb-link-kind {
+  font-size: 12px;
+}
+.bb-window .bb-link-kind.kind-support {
+  color: var(--bb-green);
+}
+.bb-window .bb-link-kind.kind-conflict {
+  color: var(--bb-red);
+}
+.bb-window .bb-link-kind.kind-qualify {
+  color: var(--bb-amber);
+}
+.bb-window .bb-link-kind.kind-depend {
+  color: var(--bb-muted);
+}
+.bb-window .bb-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bb-window .is-breathing {
+    animation: none;
+  }
+}
