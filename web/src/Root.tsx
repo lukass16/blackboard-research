@@ -3,6 +3,7 @@ import { loadLibs } from "./artefacts/libs";
 import type { Bridge, HomeState, Opened } from "./home/bridge";
 import { Home } from "./home/Home";
 import { addressedProject, pageSiteBridge, pageTitle } from "./site/bridge";
+import { showsDemo } from "./site/public-host";
 import { SiteHome } from "./site/SiteHome";
 
 // The workspace is the heavy part (editor, dock, terminal). The viewer and the home screen do not need it,
@@ -10,6 +11,7 @@ import { SiteHome } from "./site/SiteHome";
 // React holds a revealed Suspense fallback for 300 ms, which would delay a file that is ready to show.
 const loadApp = () => import("./App");
 const loadViewer = () => import("./artefacts/Viewer");
+const loadDemo = () => import("./demo/Demo");
 
 /** A code-split module, loaded `delay` ms after `enabled`. `undefined` until it arrives. */
 function useChunk<T>(load: () => Promise<T>, enabled: boolean, delay = 0) {
@@ -109,6 +111,13 @@ function Desktop({ bridge }: { bridge: Bridge }) {
  * and their projects, and the open project's Back button returns there.
  */
 function Browser() {
+  const demo = showsDemo(window.location);
+  const demoChunk = useChunk(loadDemo, demo);
+  if (demo) return demoChunk ? <demoChunk.Demo /> : <div className="app" />;
+  return <Workspace />;
+}
+
+function Workspace() {
   const site = pageSiteBridge();
   const hostedHome = site && !addressedProject(window.location);
   // Tabs of several projects stay tellable apart. Desktop windows and `pnpm dev:web` keep "Blackboard".

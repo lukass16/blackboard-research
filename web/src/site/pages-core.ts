@@ -14,6 +14,7 @@ import { PAPER_PATH, paperFor, seedSteps } from "../claims/play";
 import { isSeedDraft, SEED_DRAFT } from "../claims/seed";
 import type { Core } from "../core";
 import { CHAT_PROXY_URL } from "./chat-proxy";
+import { isPublicHostname } from "./public-host";
 import { type ChatActions, graphSlug, type OpenedGraph, takeChatActions } from "./take-actions";
 import { isWrittenArtefact, takeProjectFiles } from "./take-files";
 
@@ -28,14 +29,7 @@ const member = {
   coordinator: true,
 };
 
-/** Hosts that serve the static site. A CloudFront hostname is the preview; the custom domains are the stable site. */
-export function isPublicHostname(hostname: string) {
-  return (
-    hostname === "blackboard-research.com" ||
-    hostname === "www.blackboard-research.com" ||
-    hostname.endsWith(".cloudfront.net")
-  );
-}
+export { isPublicHostname };
 
 /** The published site, once the proxy URL is set. A desktop shell or a hosted `?env=` page keeps its own core. */
 export function isPagesChat(hostname: string, hasShell: boolean, hosted: boolean) {
