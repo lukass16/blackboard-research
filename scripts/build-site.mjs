@@ -20,6 +20,8 @@ await cp("site/landing.css", "dist/landing.css");
 await cp("site/landing.js", "dist/landing.js");
 await cp("site/data-room", "dist/data-room", { recursive: true });
 await cp("site/media", "dist/media", { recursive: true });
+await cp("site/chalk-laptop.svg", "dist/chalk-laptop.svg");
+await cp("site/favicon.svg", "dist/favicon.svg");
 await cp("web/src/theme/fonts/Geist-Variable.woff2", "dist/fonts/Geist-Variable.woff2");
 await cp("web/src/theme/fonts/Lora-Variable.woff2", "dist/fonts/Lora-Variable.woff2");
 
