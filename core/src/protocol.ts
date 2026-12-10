@@ -1121,6 +1121,8 @@ export type ChannelMessage = {
   graph?: { name: string; rows: string[] };
   /** A widget the agent shows: the chat paints its live card under the line. */
   widget?: { id: string };
+  /** A paper artefact the agent read: the chat paints its claims as a small graph under the line. */
+  paper?: string;
 };
 
 /** What a Task may use before its thread pauses and asks a person. Each is a limit; a missing one is the default. */

@@ -1,8 +1,12 @@
+import { ClaimGraph } from "../claims/ClaimGraph";
 import { ChatGraph } from "../graph/ChatGraph";
 import { Icon } from "../shell/Icon";
 import { WidgetCard } from "../widgets/WidgetCard";
 import { ActivitySpinner } from "./activity-panel";
+import { formatBytes } from "./chat";
 import { AgentDots, BubbleAgentSteps, Chevron } from "./chat-rows";
+import { FileIcon } from "./FileIcon";
+import { fileKind } from "./file-kind";
 import { ProposalCard } from "./ProposalCard";
 import type { TranscriptItem, TranscriptPaint } from "./transcript";
 import { agentStyle, TranscriptClock, toStyle } from "./transcript-chrome";
@@ -73,7 +77,14 @@ function BubbleItem({ item, paint }: { item: TranscriptItem; paint: TranscriptPa
         <TranscriptClock text={item.clock} iso={item.iso} />
         <div className="channel-user">
           {item.label ? <AddressChip item={item} /> : null}
-          <div className="channel-prose">{paint.prose(item.text)}</div>
+          {item.files?.map((file) => (
+            <div key={file.name} className="channel-attached">
+              <FileIcon kind={fileKind(file.name)} />
+              <span>{file.name}</span>
+              <span className="channel-attached-size">{formatBytes(file.bytes)}</span>
+            </div>
+          ))}
+          {item.text ? <div className="channel-prose">{paint.prose(item.text)}</div> : null}
         </div>
       </div>
     );
@@ -97,6 +108,7 @@ function BubbleItem({ item, paint }: { item: TranscriptItem; paint: TranscriptPa
           ) : null}
           {item.proposal ? <ProposalCard id={item.proposal} /> : null}
           {item.graph ? <ChatGraph graph={item.graph} /> : null}
+          {item.paper ? <ClaimGraph path={item.paper} /> : null}
           {item.widget ? <WidgetCard id={item.widget.id} live={item.widget.live} /> : null}
           <BubbleAgentSteps
             messageId={item.key}

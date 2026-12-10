@@ -25,10 +25,13 @@ await esbuild.build({
       name: "inline-skill",
       setup(build) {
         build.onLoad({ filter: /chat\.mjs$/ }, async (args) => {
-          const contents = readFileSync(args.path, "utf8").replace(
-            'const ARTEFACT_SKILL = ""; // inline-skill',
-            `const ARTEFACT_SKILL = ${JSON.stringify(skill)};`,
-          );
+          const source = readFileSync(args.path, "utf8");
+          const marker = 'const ARTEFACT_SKILL = ""; // inline-skill';
+          if (!source.includes(marker)) throw new Error("chat.mjs lost its inline-skill marker");
+          // With the skill inline, the repo read that needs `import.meta` never runs. CJS has no `import.meta`.
+          const contents = source
+            .replace(marker, `const ARTEFACT_SKILL = ${JSON.stringify(skill)};`)
+            .replaceAll("import.meta.url", '"file:///var/task/index.js"');
           return { contents, loader: "js" };
         });
       },

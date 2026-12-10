@@ -1,5 +1,5 @@
 import type { ChannelThread } from "@lilac/core/channel-threads";
-import type { ChannelMessage, RosterMember } from "@lilac/core/protocol";
+import type { ChannelAttachment, ChannelMessage, RosterMember } from "@lilac/core/protocol";
 import type { ReactNode } from "react";
 import { themeColor } from "../theme-color";
 import { formatDuration } from "./agent-tree";
@@ -39,6 +39,8 @@ export type TranscriptItem =
       kind: "user";
       key: string;
       text: string;
+      /** Files sent with the line, shown as chips above its text. */
+      files?: Array<{ name: string; role: ChannelAttachment["role"]; bytes: number }>;
       label?: string;
       /** Who received this line. Same names as the chip. */
       tip?: string;
@@ -68,6 +70,8 @@ export type TranscriptItem =
       proposal?: string;
       /** The graph this line shows: its card paints under the text. */
       graph?: { name: string; rows: string[] };
+      /** The paper artefact this line read: its claim graph paints under the text. */
+      paper?: string;
       /** The widget this line shows. Only the newest line of a widget paints its live card; older ones link to it. */
       widget?: { id: string; live: boolean };
       /** How long the turn ran, like `15s`. Unset while it runs or when the trace has no clock. */
@@ -301,6 +305,13 @@ export function buildTranscript(input: {
         kind: "user",
         key: message.id,
         text: message.text,
+        ...(message.attachments?.length
+          ? {
+              files: message.attachments
+                .filter((file) => file.role !== "paste")
+                .map((file) => ({ name: file.name, role: file.role, bytes: file.bytes })),
+            }
+          : {}),
         label,
         tip,
         toColor,
@@ -330,6 +341,7 @@ export function buildTranscript(input: {
       doneWhen: message.doneWhen,
       proposal: message.proposal,
       graph: message.graph,
+      paper: message.paper,
       widget: message.widget && {
         id: message.widget.id,
         live: newestCard.get(message.widget.id) === message.id,
