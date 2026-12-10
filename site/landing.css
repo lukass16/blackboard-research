@@ -63,7 +63,7 @@ body {
 
 .bar {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 24px;
   padding: 40px 8vw 0;
@@ -86,12 +86,20 @@ body {
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
   margin: 0;
   font-family: var(--text);
   font-size: clamp(1.3rem, 1.6vw, 1.5rem);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1;
+}
+
+.wordmark img {
+  width: 1.75em;
+  height: auto;
 }
 
 /* The hero and the film share one width: as wide as the page allows while the film still fits the screen. */
@@ -266,13 +274,21 @@ video {
     padding: 24px 20px 0;
   }
 
+  .bar {
+    gap: 12px;
+  }
+
   .bar nav {
-    gap: 18px;
+    gap: 14px;
     white-space: nowrap;
   }
 
   .bar nav a {
-    font-size: 0.9rem;
+    font-size: 0.85rem;
+  }
+
+  .wordmark {
+    font-size: 1.15rem;
   }
 
   .page {
