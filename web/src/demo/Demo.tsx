@@ -12,6 +12,7 @@ import { Chevron, ToolRow } from "../workspace/chat-rows";
 import { FileIcon } from "../workspace/FileIcon";
 import {
   ANSWERS,
+  type Ask,
   clock,
   DRAFT,
   type Intent,
@@ -29,11 +30,13 @@ import { claimOf, claimTone, PAPER, passage, type Tone } from "./a-lab/paper";
 import { ClaimEditor } from "./ClaimEdit";
 import { Connectors } from "./Connectors";
 import { useFollowBottom } from "./follow";
-import { GraphOpenContext, LibraryGraph } from "./LibraryGraph";
+import { KnowledgeCard } from "./KnowledgeCard";
+import { GraphOpenContext, LibraryWindow } from "./LibraryWindow";
 import { type Focus, PaperPane } from "./PaperPane";
 import { OutputCard } from "./Reply";
 import { type Editing, type Edits, EditsContext, saveRead, type YourReads } from "./yours";
 import "./demo.css";
+import "./knowledge-window.css";
 
 const AGENT = { "--agent-color": "var(--agent-neutral)" } as CSSProperties;
 
@@ -97,7 +100,7 @@ export function Demo() {
   const [reads, setReads] = useState<YourReads>({});
   const [editing, setEditing] = useState<Editing>();
   const [pickedAt, setPickedAt] = useState<string>();
-  const [graph, setGraph] = useState<{ node?: string }>();
+  const [graph, setGraph] = useState<{ node?: string; run: number; origin: string }>();
   const edits = useMemo<Edits>(
     () => ({
       reads,
@@ -116,7 +119,7 @@ export function Demo() {
   const last = turns.at(-1);
   const working = last?.who === "agent" && last.shown < doneAt(last.intent);
   const read = turns.some((turn) => turn.who === "agent");
-  const asked = new Set(turns.flatMap((turn) => (turn.who === "agent" ? [turn.intent] : [])));
+  const asked = new Set<Ask>(turns.flatMap((turn) => (turn.who === "agent" ? [turn.intent] : [])));
   const marked = turns.some((turn) => turn.who === "agent" && turn.intent === "mark" && turn.shown > 0);
   const { lit, newest } = useMemo(() => litSoFar(turns), [turns]);
   const library = turns.some((turn) => turn.who === "agent" && turn.intent === "read" && turn.shown > 4);
@@ -156,13 +159,44 @@ export function Demo() {
     if (newest) setFocus({ passage: newest.passage, nonce: Date.now() });
   }, [beat]);
 
+  // The read builds the graph with its claims: when it finishes, the window opens on its own, once.
+  const readDone = turns.find(
+    (turn) => turn.who === "agent" && turn.intent === "read" && turn.shown >= doneAt("read"),
+  )?.id;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a finished read opens the window once
+  useEffect(() => {
+    if (readDone !== undefined) openGraph();
+  }, [readDone]);
+
   const scroller = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const { follow } = useFollowBottom(scroller, content);
 
+  // The window grows out of the graph card in the reply, or out of the sidebar's library.
+  const openGraph = useMemo(
+    () => (node?: string) => {
+      const cards = document.querySelectorAll(".bb-graph-card");
+      const from = (
+        cards[cards.length - 1] ?? document.querySelector(".bb-library")
+      )?.getBoundingClientRect();
+      const frame = document.querySelector(".bb-window-slot")?.getBoundingClientRect();
+      const origin =
+        from && frame
+          ? `${from.left + from.width / 2 - frame.left}px ${from.top + from.height / 2 - frame.top}px`
+          : "50% 50%";
+      setGraph({ node, run: Date.now(), origin });
+    },
+    [],
+  );
+
   const send = (text: string) => {
     if (working || !text.trim()) return;
     const intent = intentOf(text, read);
+    if (intent === "graph") {
+      setDraft("");
+      openGraph();
+      return;
+    }
     const id = turns.length;
     setTurns((current) => [
       ...current,
@@ -177,10 +211,6 @@ export function Demo() {
     setFocus({ passage, nonce: Date.now() });
     if (narrow()) setView("paper");
   };
-  const openGraph = useMemo(() => (node?: string) => setGraph({ node }), []);
-  const connected = turns.some(
-    (turn) => turn.who === "agent" && turn.intent === "connect" && turn.shown >= doneAt("connect"),
-  );
 
   const restart = () => {
     setTurns([]);
@@ -210,17 +240,7 @@ export function Demo() {
       <GraphOpenContext value={openGraph}>
         <div className="app bb-demo" data-view={view} style={{ "--grain": grain } as CSSProperties}>
           <div className="shell bb-shell">
-            <Sidebar
-              library={library}
-              connected={connected}
-              onLibrary={
-                connected
-                  ? () => openGraph()
-                  : read && !working && !asked.has("connect")
-                    ? () => send("How do these claims connect?")
-                    : undefined
-              }
-            />
+            <Sidebar library={library} onLibrary={readDone !== undefined ? () => openGraph() : undefined} />
             <div className="main-slot">
               <section className="pane" aria-label="Channel">
                 <header className="pane-toolbar">
@@ -330,21 +350,26 @@ export function Demo() {
                 </div>
               </section>
             </div>
+            <div className="bb-window-slot">
+              <AnimatePresence>
+                {graph ? (
+                  <LibraryWindow
+                    key={graph.run}
+                    run={graph.run}
+                    initial={graph.node}
+                    origin={graph.origin}
+                    reduced={reduced}
+                    onShowPassage={(passage) => {
+                      setGraph(undefined);
+                      show(passage);
+                    }}
+                    onClose={() => setGraph(undefined)}
+                  />
+                ) : null}
+              </AnimatePresence>
+            </div>
           </div>
           <Connectors live={live} />
-          <AnimatePresence>
-            {graph ? (
-              <LibraryGraph
-                key="graph"
-                initial={graph.node}
-                onShow={(passage) => {
-                  setGraph(undefined);
-                  show(passage);
-                }}
-                onClose={() => setGraph(undefined)}
-              />
-            ) : null}
-          </AnimatePresence>
         </div>
       </GraphOpenContext>
     </EditsContext>
@@ -367,15 +392,7 @@ function BackIcon() {
 }
 
 /** The lab library, beside the thread. A-Lab's claims join it once Blackboard has cut them. */
-function Sidebar({
-  library,
-  connected,
-  onLibrary,
-}: {
-  library: boolean;
-  connected: boolean;
-  onLibrary?: () => void;
-}) {
+function Sidebar({ library, onLibrary }: { library: boolean; onLibrary?: () => void }) {
   const before = CLAIMS.filter((row) => row.meta.arrives !== "alab").length;
   const papers = PAPERS.filter((row) => library || row.meta.arrives !== "alab").length;
   return (
@@ -402,9 +419,7 @@ function Sidebar({
                 className={`bb-library${library ? " is-grown" : ""}`}
                 disabled={!onLibrary}
                 onClick={onLibrary}
-                title={
-                  connected ? "Open the full graph" : onLibrary ? "How do these claims connect?" : undefined
-                }
+                title={onLibrary ? "Open the full graph" : undefined}
               >
                 <span className="bb-library-name">Lab library</span>
                 <span className="bb-library-count">
@@ -539,6 +554,7 @@ function AgentTurn({
             </div>
           ),
           card,
+          done && turn.intent === "read" ? <KnowledgeCard key="graph" uid={uid} /> : null,
           done && answer.steps.length ? (
             <div key="worked" className="channel-actions">
               <button
@@ -572,7 +588,7 @@ function Composer({
   draft: string;
   paper: boolean;
   working: boolean;
-  suggestions: { intent: Intent; label: string }[];
+  suggestions: { intent: Ask; label: string }[];
   onDraft: (text: string) => void;
   onSend: (text: string) => void;
 }) {

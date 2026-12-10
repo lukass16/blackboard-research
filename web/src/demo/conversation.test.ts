@@ -73,3 +73,10 @@ test("the run says how long it took, and how much faster it plays", () => {
   assert.ok(workedMs(ANSWERS.read) > 60_000);
   assert.equal(SPEED, 10);
 });
+
+test("after the read, asking how the claims connect opens the graph the read built, with no run of its own", () => {
+  assert.equal(intentOf("How do these claims connect?", true), "graph");
+  assert.equal(intentOf("Show me the graph", true), "graph");
+  assert.ok(!("graph" in ANSWERS));
+  assert.ok(!("connect" in ANSWERS));
+});

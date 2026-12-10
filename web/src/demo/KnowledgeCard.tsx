@@ -7,7 +7,7 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { CLAIMS, claimLinks, type LinkKind, PAPERS } from "./a-lab/knowledge";
-import { useOpenGraph } from "./LibraryGraph";
+import { useOpenGraph } from "./LibraryWindow";
 import { useEdits } from "./yours";
 
 type Node = {

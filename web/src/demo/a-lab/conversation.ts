@@ -8,10 +8,13 @@ import type { Tone } from "./paper";
 
 export type Lit = { passage: string; tone: Tone };
 
-export type Intent = "read" | "why" | "c1" | "connect" | "mark" | "other";
+export type Intent = "read" | "why" | "c1" | "mark" | "other";
+
+/** What a question asks for: an answer, or the library graph, which the read already built. */
+export type Ask = Intent | "graph";
 
 /** The output card under an answer. */
-export type Card = "claims" | "opposite" | "c1" | "graph" | "mark" | "workspace";
+export type Card = "claims" | "opposite" | "c1" | "mark" | "workspace";
 
 /**
  * One working step. It starts by lighting its passages, and the line on screen links `point` (a source in
@@ -105,7 +108,7 @@ export const ANSWERS: Record<Intent, Answer> = {
         reveal: "verdicts",
       },
     ],
-    text: "The headline holds two claims. Rely on C1 with care. Don't rely on C2 yet: the measurement cannot show the targets were new.",
+    text: "The headline holds two claims. Rely on C1 with care. Don't rely on C2 yet: the measurement cannot show the targets were new. In your lab library, the 2026 correction contests C2, and your cathode hypothesis rests on it.",
     card: "claims",
   },
   why: {
@@ -123,15 +126,6 @@ export const ANSWERS: Record<Intent, Answer> = {
     ],
     text: "C1 holds with care. The fits show the targets formed, but each one rests on powder XRD alone, and a 2024 critique re-read the patterns.",
     card: "c1",
-  },
-  connect: {
-    steps: [
-      { label: "Searching the lab library · 10 papers", ms: 1100 },
-      { label: "Linking C1 and C2 to 7 claims", ms: 1000 },
-      { label: "Reading the 2026 correction", ms: 900 },
-    ],
-    text: "Two papers question how C1 reads its patterns, and one supports how it planned them. The 2026 correction narrows C1 and contests C2, and your lab's cathode hypothesis rests on C2.",
-    card: "graph",
   },
   mark: {
     steps: [{ label: "Updating the lab library", ms: 800 }],
@@ -165,18 +159,18 @@ export function revealed(answer: Answer, shown: number, done: boolean) {
 }
 
 /** Follow-ups offered under the composer, in order, until each has been asked. */
-export const SUGGESTIONS: { intent: Intent; label: string }[] = [
+export const SUGGESTIONS: { intent: Ask; label: string }[] = [
   { intent: "why", label: "Why does C2 fail?" },
-  { intent: "connect", label: "How do these claims connect?" },
+  { intent: "graph", label: "How do these claims connect?" },
   { intent: "mark", label: "Mark C2: don't rely on it" },
   { intent: "c1", label: "Can we use C1?" },
 ];
 
-/** Which answer a question gets. Nothing is answered before the paper is read. */
-export function intentOf(text: string, read: boolean): Intent {
+/** Which answer a question gets, or the graph. Nothing is answered before the paper is read. */
+export function intentOf(text: string, read: boolean): Ask {
   if (!read) return "read";
   const asked = text.toLowerCase();
-  if (/connect|graph|library|relat|link|other papers|cite/.test(asked)) return "connect";
+  if (/connect|graph|library|relat|link|other papers|cite/.test(asked)) return "graph";
   if (/\bmark|accept|reject|unreliable|don'?t rely|do not rely|flag/.test(asked)) return "mark";
   if (/\bc1\b|made|41|synthes|use it|first claim/.test(asked)) return "c1";
   if (/why|fail|measure|xrd|\bc2\b|new|novel|explain/.test(asked)) return "why";

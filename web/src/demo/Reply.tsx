@@ -7,7 +7,6 @@ import { type Card, type Reveal, WORKSPACE_URL } from "./a-lab/conversation";
 import { C1, C2, C2_CHECKS, LAB, OPPOSITE, passage, type Tone } from "./a-lab/paper";
 import { ClaimEditor, YourRead } from "./ClaimEdit";
 import { sourceProps } from "./Connectors";
-import { KnowledgeCard } from "./KnowledgeCard";
 import { useEdits } from "./yours";
 
 export type Show = (passage: string) => void;
@@ -247,7 +246,6 @@ export function OutputCard({
   if (card === "claims") return <ClaimsCard uid={uid} marked={marked} progress={progress} onShow={onShow} />;
   if (card === "opposite") return <OppositeCard uid={uid} onShow={onShow} />;
   if (card === "c1") return <C1Card uid={uid} onShow={onShow} />;
-  if (card === "graph") return <KnowledgeCard uid={uid} />;
   if (card === "mark") return <MarkCard />;
   return (
     <a className="bb-card bb-workspace-link" href={WORKSPACE_URL}>
