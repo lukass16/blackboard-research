@@ -11,7 +11,7 @@ import type {
 } from "@lilac/core/protocol";
 import { GRAPH_TIMELINE_BINS, PROTOCOL_VERSION } from "@lilac/core/protocol";
 import { PAPER_PATH, paperFor, seedSteps } from "../claims/play";
-import { isSeedDraft, SEED_DRAFT } from "../claims/seed";
+import { isSeedDraft, SEED_DRAFT, SEED_REPLY } from "../claims/seed";
 import type { Core } from "../core";
 import { CHAT_PROXY_URL } from "./chat-proxy";
 import { isPublicHostname } from "./public-host";
@@ -375,23 +375,38 @@ export function createPagesCore(options: PagesOptions = {}): Core {
       trace.push(prompt);
       notify("trace/event", prompt);
       try {
-        // The seeded link plays the recording. The person's line is already up, and thinking stays until the last beat.
+        // The seeded link plays the recording, as the demo does: each beat is a step of one turn, and the
+        // reply is one line at the end. The person's line is already up, and thinking stays until then.
         if (isSeedDraft(text)) {
           for (const step of seedSteps(reduceMotion)) {
             if (step.wait > 0) await wait(step.wait);
-            notify("channel/event", {
-              kind: "message",
-              message: {
-                id: crypto.randomUUID(),
-                from: AGENT,
-                to: "user",
-                kind: "say",
-                text: step.frame.line,
-                time: Date.now(),
+            const tool: TraceEvent = {
+              kind: "update",
+              agent: AGENT,
+              update: {
+                sessionUpdate: "tool_call",
+                toolCallId: `seed-${step.frame.ms}`,
+                title: step.frame.line,
+                status: "completed",
               },
-            });
+              seq: ++seq,
+              time: Date.now(),
+            };
+            trace.push(tool);
+            notify("trace/event", tool);
             remember(PAPER_PATH, paperFor(step.frame));
           }
+          notify("channel/event", {
+            kind: "message",
+            message: {
+              id: crypto.randomUUID(),
+              from: AGENT,
+              to: "user",
+              kind: "say",
+              text: SEED_REPLY,
+              time: Date.now(),
+            },
+          });
           return { id, files: [PAPER_PATH] };
         }
         const response = await fetchImpl(url, {

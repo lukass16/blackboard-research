@@ -1,14 +1,11 @@
 /**
- * A line from a point in the reply to the passage it came from. The newest point is linked while the reply
- * makes it; pointing at a source chip links that one. Ends are read every frame, so the line follows both
- * the channel and the PDF as they scroll.
+ * A line from a source chip in the chat to the passage it came from, while the chip is pointed at. Ends are
+ * read every frame, so the line follows both the channel and the PDF as they scroll.
  */
 
 import { motion } from "motion/react";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { Tone } from "./a-lab/paper";
-import { POINTS } from "./a-lab/script";
-import { useLatest } from "./clock";
 
 let hovered: { id: string; passage: string; tone: Tone } | undefined;
 const listeners = new Set<() => void>();
@@ -26,18 +23,18 @@ export const hover = {
 
 const useHovered = () => useSyncExternalStore(hover.subscribe, () => hovered);
 
-export function Connectors({ hidden }: { hidden: boolean }) {
-  const point = useLatest(POINTS);
+export function Connectors() {
   const pointed = useHovered();
-  const lines = [point, pointed && pointed.id !== point?.id ? pointed : undefined].filter(
-    (item): item is NonNullable<typeof item> => Boolean(item),
-  );
-  if (hidden) return null;
   return (
     <svg className="bb-connectors" aria-hidden="true">
-      {lines.map((line) => (
-        <Line key={`${line.id}-${line.passage}`} id={line.id} passage={line.passage} tone={line.tone} />
-      ))}
+      {pointed ? (
+        <Line
+          key={`${pointed.id}-${pointed.passage}`}
+          id={pointed.id}
+          passage={pointed.passage}
+          tone={pointed.tone}
+        />
+      ) : null}
     </svg>
   );
 }

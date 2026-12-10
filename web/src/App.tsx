@@ -219,7 +219,7 @@ export function App({
   const { sidebarWidth, workspaceWidth } = layout;
 
   // Pane layout: which pane (the channel, the lists, each open tool) is in which area. Saved per project.
-  // The public chat always opens on the agent view, beside the channel. A saved layout is for the desktop app.
+  // The public chat always opens on the channel alone, until a paper opens beside it. A saved layout is for the desktop app.
   const [panes, setPanes] = useState<PaneLayout>(() => {
     if (pagesChat) return DEFAULT_PANES;
     return projectId ? parsePanes(localStorage.getItem(panesKey(projectId))) : EMPTY_PROJECT_PANES;

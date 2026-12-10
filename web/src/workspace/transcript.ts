@@ -285,10 +285,12 @@ export function buildTranscript(input: {
         ];
       return [paintMessage(row.message)];
     });
+  // With one agent, every line goes to it: no address and no lead badge to tell it apart.
+  const solo = members.length === 1;
   const paintMessage = (message: ChannelMessage): TranscriptItem => {
     if (message.kind === "notice" || message.from === CHANNEL)
       return { kind: "notice", key: message.id, text: message.text, align: false };
-    const label = addressLabel(message);
+    const label = solo ? undefined : addressLabel(message);
     const toColor = label ? chipInk(members, message.to) : undefined;
     const recipients = message.audience && message.audience.length > 1 ? message.audience : [message.to];
     const tip = label ? recipientsLabel(recipients) : undefined;
@@ -311,7 +313,7 @@ export function buildTranscript(input: {
       kind: "agent",
       key: message.id,
       name: member?.name ?? message.from,
-      lead: member?.coordinator === true,
+      lead: !solo && member?.coordinator === true,
       engine: engineLabel(
         turns.findLast(
           (item) =>

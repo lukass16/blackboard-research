@@ -1,6 +1,6 @@
 # Blackboard
 
-The site for blackboard-research.com. `/` is the landing page. `/app/` is the workspace: the channel, the agent view, and the file reader. The A-Lab link starts in the composer, and Enter plays that run with the paper's claims as highlights. Back in the app returns to `/`. The preview host uses that same split.
+The site for blackboard-research.com. `/` is the landing page. `/demo/` is the A-Lab demo: the workspace's chat with the paper attached and the answers prepared, so Enter reads the paper and lights its claims on the PDF. `/app/` is the workspace: the channel, the agent view, and the file reader, where the A-Lab link in the composer plays the same run with the paper's claims as highlights. Back in either returns to `/`. The preview host uses that same split.
 
 The workspace keeps the channel, agents, threads, and settings. The preview opens with the agent view beside the channel. The terminal, the changes view, and run logs stay out of the launcher.
 
@@ -18,6 +18,6 @@ pnpm preview
 
 ## Publish
 
-`pnpm build` writes `dist/`. `dist/index.html` is the landing page and `dist/app/` is the workspace. `python3 proxy/host.py --preview dist /tmp/blackboard-chat/index.js` uploads that directory under `preview/` and leaves the custom-domain DNS and bucket root alone. Without `--preview`, the same command uploads to the bucket root, which `blackboard-research.com` and `www` serve, and invalidates `/*`. It reads `OPENROUTER_API_KEY` from the environment only when that variable is set, and otherwise leaves the key already in Secrets Manager. The workflow on `main` only checks that the site builds; publishing is a manual run.
+`pnpm build` writes `dist/`. `dist/index.html` is the landing page, `dist/demo/` the demo, and `dist/app/` the workspace. The demo page is the workspace build's `index.html`; it loads the same assets from `/app/` and picks the demo by its path. `python3 proxy/host.py --preview dist /tmp/blackboard-chat/index.js` uploads that directory under `preview/` and leaves the custom-domain DNS and bucket root alone. Without `--preview`, the same command uploads to the bucket root, which `blackboard-research.com` and `www` serve, and invalidates `/*`. It reads `OPENROUTER_API_KEY` from the environment only when that variable is set, and otherwise leaves the key already in Secrets Manager. The workflow on `main` only checks that the site builds; publishing is a manual run.
 
 `https://d22dnii0gwn9hn.cloudfront.net` serves the preview.

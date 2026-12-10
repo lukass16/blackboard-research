@@ -182,7 +182,11 @@ export function ChatView({
         {quiet && !thread ? (
           <div className="chat-empty">
             <Logo size={44} wordmark />
-            <p>One channel. A line with no @ goes to the coordinator.</p>
+            <p>
+              {members.length === 1
+                ? `Send a paper. ${members[0].name} reads it, cuts its claims, and checks each one.`
+                : "One channel. A line with no @ goes to the coordinator."}
+            </p>
             <ChannelLogin core={core} members={members} onLogin={onLogin} />
           </div>
         ) : null}

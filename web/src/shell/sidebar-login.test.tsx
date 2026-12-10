@@ -19,6 +19,7 @@ const roster: RosterMember[] = [
     color: "#888",
     coordinator: true,
   },
+  { name: "Numerics", role: "worker", harness: "codex", color: "#777", coordinator: false },
 ];
 
 test("sidebar rows show no login mark until the login status is known", () => {

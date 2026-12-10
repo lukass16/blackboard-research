@@ -709,7 +709,8 @@ test("an agent line is a marker and a name, and markdown is not raw dashes", () 
   assert.match(html, /class="channel-who"/);
   assert.match(html, /class="channel-dot"/);
   assert.match(html, /class="channel-name"/);
-  assert.match(html, /class="lead-badge"/);
+  // A channel of one agent has no lead to tell apart.
+  assert.equal(html.includes("lead-badge"), false);
   assert.equal(html.includes("Coordinator"), false);
   assert.equal(html.includes("Claude Code"), false);
   assert.match(html, /1 minute ago/);
@@ -749,17 +750,12 @@ test("the composer is a pill with send inside and a mode line", () => {
   assert.equal(html.includes('aria-label="Model"'), false);
   assert.equal(html.includes('aria-label="Effort"'), false);
   assert.equal(html.includes("Qwen3 Coder"), false);
-  assert.match(html, /Message the channel \(@ to mention\) · (Ctrl\+L|⌘L) adds selection/);
+  assert.match(html, /Message Lead · (Ctrl\+L|⌘L) adds selection/);
   assert.equal(html.includes("@ at the start of a line"), false);
-  assert.match(
-    html,
-    /aria-label="Attach files"[\s\S]*aria-label="Permission mode"[\s\S]*composer-addressees[\s\S]*to Lead/,
-  );
-  assert.match(html, /title="Recipients: @Lead"/);
-  assert.equal(html.includes("composer-to-remove"), false);
-  assert.match(html, /class="composer-to is-lead"/);
-  assert.match(html, />to Lead</);
-  assert.match(html, /lead-badge/);
+  assert.match(html, /aria-label="Attach files"[\s\S]*aria-label="Permission mode"/);
+  // One agent hears every line: no addressee chip to pick or drop.
+  assert.equal(html.includes("composer-to"), false);
+  assert.equal(html.includes("lead-badge"), false);
   assert.match(html, /aria-label="Attach files"/);
   assert.equal(html.includes('aria-label="Agent"'), false);
   assert.equal(html.includes('aria-label="Mode"'), false);
@@ -791,7 +787,7 @@ test("the addressee chips and tooltip name exactly who will receive the draft", 
   assert.match(both, />to Theory</);
 });
 
-test("the composer addresses the channel, not a picked agent", () => {
+test("with one agent the composer messages it, and keeps the mode and permission controls", () => {
   const html = renderToStaticMarkup(
     <Composer
       members={[
@@ -800,7 +796,7 @@ test("the composer addresses the channel, not a picked agent", () => {
       onAgentsAdded={() => {}}
     />,
   );
-  assert.match(html, /Message the channel \(@ to mention\)/);
+  assert.match(html, /Message Lead/);
   assert.match(html, /aria-label="Permission mode"/);
   assert.match(html, /data-level="full"/);
   assert.match(html, /Permissions:/);

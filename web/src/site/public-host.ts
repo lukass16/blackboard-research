@@ -7,9 +7,12 @@ export function isPublicHostname(hostname: string) {
   );
 }
 
-/** The A-Lab demo: the public site's app, or `?demo=1` anywhere. `?workspace=1` or `?env=` keeps the workspace. */
-export function showsDemo(location: { hostname: string; search: string }) {
+/**
+ * The A-Lab demo: the site's `/demo/`, or `?demo=1` anywhere. `/app/` is the workspace, except an old demo
+ * deep link (`/app/?state=`), which still opens the demo.
+ */
+export function showsDemo(location: { pathname: string; search: string }) {
   const params = new URLSearchParams(location.search);
   if (params.has("demo")) return params.get("demo") !== "0";
-  return isPublicHostname(location.hostname) && !params.has("workspace") && !params.has("env");
+  return /^\/demo(\/|$)/.test(location.pathname) || params.has("state");
 }

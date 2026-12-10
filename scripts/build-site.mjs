@@ -9,9 +9,12 @@ if (web.status !== 0) process.exit(web.status ?? 1);
 
 await rm("dist", { recursive: true, force: true });
 await mkdir("dist/fonts", { recursive: true });
-// The same split on both hosts: / is the landing page, /app/ is the workspace.
+// The same split on both hosts: / is the landing page, /demo/ the A-Lab demo, /app/ the workspace.
+// The demo is the same build: its page loads the assets under /app/ and picks the demo by its path.
 // The preview upload stores this directory under preview/, and the host rewrite adds that prefix.
 await cp("web/dist-site", "dist/app", { recursive: true });
+await mkdir("dist/demo", { recursive: true });
+await cp("web/dist-site/index.html", "dist/demo/index.html");
 await cp("site/index.html", "dist/index.html");
 await cp("site/landing.css", "dist/landing.css");
 await cp("site/landing.js", "dist/landing.js");

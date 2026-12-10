@@ -4052,10 +4052,11 @@ button.channel-working {
   font-weight: 600;
 }
 
-/* The prose sits in line with the name, with room to read. */
+/* The prose sits in line with the name, with room to read, in the reading serif the demo uses too. */
 .channel-chat .channel-prose {
-  font-size: 14px;
-  line-height: 1.65;
+  font-family: var(--font-reading);
+  font-size: 15px;
+  line-height: 1.6;
 }
 
 /* The clock is quiet and shows on hover, at the end of the author line. */

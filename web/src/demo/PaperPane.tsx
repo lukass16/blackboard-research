@@ -1,17 +1,16 @@
 /**
- * The paper as published: the 2023 PDF drawn by pdf.js, page by page. Passages the reply reads are found in
- * each page's text and drawn over the canvas as highlights. The pane follows the reply: when a new point is
- * made, it scrolls to that passage.
+ * The paper as published: the 2023 PDF drawn by pdf.js, page by page. Passages the chat has read are found in
+ * each page's text and drawn over the canvas as highlights, in the tone of what the chat found. The pane
+ * scrolls to the passage in focus: the newest one lit, or the one a source chip asked for. A lit passage
+ * that bears on a claim can be clicked, to say what the reader thinks it shows.
  */
 
-import { animate, motion } from "motion/react";
+import { animate, motion, useReducedMotion } from "motion/react";
 import * as pdfjs from "pdfjs-dist";
 import PdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?worker&inline";
-import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { PAPER, PAPER_URL, PASSAGES, type Tone } from "./a-lab/paper";
-import { LIT, POINTS } from "./a-lab/script";
+import { memo, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { claimOf, PAPER_URL, PASSAGES, type Tone } from "./a-lab/paper";
 import { findPassage, type Rect, segmentRects, type TextItem } from "./anchors";
-import { enterFrom, useCue, useLatest } from "./clock";
 
 const PAGE_WIDTH = 595;
 const PAGE_GAP = 18;
@@ -84,7 +83,23 @@ function passageRects(loaded: Loaded | undefined) {
   return rects;
 }
 
-export function PaperPane({ flash }: { flash?: { passage: string; nonce: number } }) {
+export type Focus = { passage: string; nonce: number };
+
+export function PaperPane({
+  lit,
+  focus: focused,
+  yours,
+  onPick,
+  children,
+}: {
+  lit: ReadonlyMap<string, Tone>;
+  focus?: Focus;
+  /** Claims the reader has edited. The passage each one cites carries a mark. */
+  yours?: ReadonlySet<string>;
+  onPick?: (passage: string) => void;
+  /** Floats over the pane, as the editor a pick opens. */
+  children?: ReactNode;
+}) {
   const { loaded, error } = usePdf();
   const scroller = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -109,9 +124,8 @@ export function PaperPane({ flash }: { flash?: { passage: string; nonce: number 
     });
   }, [loaded, scale]);
 
-  const point = useLatest(POINTS);
-  const focus = flash?.passage ?? point?.passage;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new flash of the same passage scrolls again
+  const focus = focused?.passage;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new focus on the same passage scrolls again
   useEffect(() => {
     const element = scroller.current;
     const found = focus ? rects.get(focus) : undefined;
@@ -145,7 +159,7 @@ export function PaperPane({ flash }: { flash?: { passage: string; nonce: number 
       },
     });
     return () => controls.stop();
-  }, [focus, rects, scale, tops, flash?.nonce]);
+  }, [focus, rects, scale, tops, focused?.nonce]);
 
   const onScroll = () => {
     const element = scroller.current;
@@ -156,18 +170,10 @@ export function PaperPane({ flash }: { flash?: { passage: string; nonce: number 
   };
 
   return (
-    <section className="bb-paper" aria-label="Paper">
-      <header className="bb-paper-head">
-        <div className="bb-paper-title">
-          <h2>{PAPER.title}</h2>
-          <p>
-            {PAPER.venue.split(" ")[0]} {PAPER.year} · {PAPER.license}
-          </p>
-        </div>
-        <span className="bb-page-count">
-          {loaded ? `${page} / ${loaded.sizes.length}` : error ? "Could not load" : "Loading…"}
-        </span>
-      </header>
+    <div className="bb-paper">
+      <span className="bb-page-count">
+        {loaded ? `${page} / ${loaded.sizes.length}` : error ? "Could not load" : "Loading…"}
+      </span>
       <div className="bb-paper-scroll" ref={scroller} onScroll={onScroll} data-pdf-pane>
         {error ? <p className="bb-paper-error">Could not open the PDF: {error}</p> : null}
         {loaded && scale
@@ -190,8 +196,10 @@ export function PaperPane({ flash }: { flash?: { passage: string; nonce: number 
                         id={item.id}
                         rects={found.rects}
                         scale={scale}
+                        tone={lit.get(item.id)}
                         current={focus === item.id}
-                        flashed={flash?.passage === item.id ? flash.nonce : undefined}
+                        yours={claimOf(item.id)?.passage === item.id && yours?.has(claimOf(item.id)?.id ?? "")}
+                        onPick={onPick}
                       />
                     ) : null;
                   })}
@@ -199,7 +207,8 @@ export function PaperPane({ flash }: { flash?: { passage: string; nonce: number 
               ))
           : null}
       </div>
-    </section>
+      {children}
+    </div>
   );
 }
 
@@ -259,21 +268,25 @@ const Page = memo(function Page({
   );
 });
 
-/** A passage: an invisible anchor always, and a highlight once the reply has read it. */
+/** A passage: an invisible anchor always, and a highlight once the chat has read it. */
 function Passage({
   id,
   rects,
   scale,
+  tone,
   current,
-  flashed,
+  yours,
+  onPick,
 }: {
   id: string;
   rects: Rect[];
   scale: number;
+  tone?: Tone;
   current: boolean;
-  flashed?: number;
+  yours?: boolean;
+  onPick?: (passage: string) => void;
 }) {
-  const lit = LIT.filter((item) => item.passage === id);
+  const reduced = useReducedMotion();
   const box = rects.reduce(
     (acc, rect) => ({
       x: Math.min(acc.x, rect.x),
@@ -283,74 +296,49 @@ function Passage({
     }),
     { x: Number.POSITIVE_INFINITY, y: Number.POSITIVE_INFINITY, r: 0, b: 0 },
   );
+  const place = {
+    left: box.x * scale,
+    top: box.y * scale,
+    width: (box.r - box.x) * scale,
+    height: (box.b - box.y) * scale,
+  };
+  const claim = tone && onPick ? claimOf(id) : undefined;
   return (
     <>
-      <div
-        className="bb-anchor"
-        data-passage={id}
-        style={{
-          left: box.x * scale,
-          top: box.y * scale,
-          width: (box.r - box.x) * scale,
-          height: (box.b - box.y) * scale,
-        }}
-      />
-      {lit.map((item) => (
-        <Highlight key={`${item.state}-${item.at}`} {...item} rects={rects} scale={scale} current={current} />
-      ))}
-      {flashed !== undefined && !lit.length ? (
-        <Highlight
-          key={flashed}
-          passage={id}
-          tone="evidence"
-          state={-1}
-          at={0}
-          rects={rects}
-          scale={scale}
-          current
-        />
+      {claim && onPick ? (
+        <button
+          type="button"
+          className="bb-anchor is-pickable"
+          data-passage={id}
+          style={place}
+          aria-label={`Your read of ${claim.id.toUpperCase()}`}
+          title={`Edit ${claim.id.toUpperCase()} or add a note`}
+          onClick={() => onPick(id)}
+        >
+          {yours ? <span className="bb-yours-mark">You</span> : null}
+        </button>
+      ) : (
+        <div className="bb-anchor" data-passage={id} style={place} />
+      )}
+      {tone ? (
+        <div className={`bb-highlight tone-${tone}${current ? " is-current" : ""}`}>
+          {rects.map((rect, index) => (
+            <motion.span
+              key={`${rect.x}-${rect.y}`}
+              className="bb-highlight-line"
+              style={{
+                left: rect.x * scale - 2,
+                top: rect.y * scale,
+                width: rect.w * scale + 4,
+                height: rect.h * scale,
+              }}
+              initial={reduced ? false : { scaleX: 0, opacity: 0.4 }}
+              animate={{ scaleX: 1, opacity: 1 }}
+              transition={{ duration: 0.28, delay: index * 0.18, ease: [0.25, 0.8, 0.3, 1] }}
+            />
+          ))}
+        </div>
       ) : null}
     </>
-  );
-}
-
-function Highlight({
-  tone,
-  state,
-  at,
-  rects,
-  scale,
-  current,
-}: {
-  passage: string;
-  tone: Tone;
-  state: number;
-  at: number;
-  rects: Rect[];
-  scale: number;
-  current: boolean;
-}) {
-  const scripted = useCue(Math.max(0, state), at);
-  // A flash from the library is not on the script: it always draws in.
-  const cue = state < 0 ? "live" : scripted;
-  if (cue === "hidden") return null;
-  return (
-    <div className={`bb-highlight tone-${tone}${current ? " is-current" : ""}`}>
-      {rects.map((rect, index) => (
-        <motion.span
-          key={`${rect.x}-${rect.y}`}
-          className="bb-highlight-line"
-          style={{
-            left: rect.x * scale - 2,
-            top: rect.y * scale,
-            width: rect.w * scale + 4,
-            height: rect.h * scale,
-          }}
-          initial={enterFrom(cue, { scaleX: 0, opacity: 0.4 })}
-          animate={{ scaleX: 1, opacity: 1 }}
-          transition={{ duration: 0.28, delay: index * 0.22, ease: [0.25, 0.8, 0.3, 1] }}
-        />
-      ))}
-    </div>
   );
 }
