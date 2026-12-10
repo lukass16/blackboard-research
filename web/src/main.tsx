@@ -14,6 +14,7 @@ import "./workspace/windows.css";
 import "./viewers/viewers.css";
 import "./artefacts/artefacts.css";
 import "./claims/claims.css";
+import "./claims/full-graph.css";
 import "./site/site.css";
 
 // Theme and notes font are set before the first paint.

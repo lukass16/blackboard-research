@@ -850,10 +850,31 @@
 }
 
 /* The knowledge card */
+.bb-graph-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
 .bb-graph-kicker {
-  margin: 0 0 4px;
+  margin: 0;
   color: var(--muted);
   font-size: 12px;
+}
+.bb-graph-open {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.bb-graph-open:hover {
+  background: var(--hover);
 }
 .bb-mini-node {
   cursor: pointer;
@@ -863,7 +884,7 @@
   fill: transparent;
 }
 .bb-mini-node:focus-visible circle,
-.bb-mini-node.is-selected circle {
+.bb-mini-node:hover circle {
   stroke: var(--text);
   stroke-width: 2.5;
 }
@@ -896,76 +917,6 @@
   margin: 0;
   color: var(--faint);
   font-size: 12px;
-}
-.bb-node-detail {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: var(--radius);
-  background: var(--canvas);
-}
-.bb-node-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.bb-node-kicker {
-  color: var(--muted);
-  font-size: 12px;
-}
-.bb-node-row strong {
-  display: block;
-  font-family: var(--bb-read);
-  font-size: 15px;
-  font-weight: 500;
-}
-.bb-node-row blockquote {
-  margin: 4px 0 0;
-  padding-left: 10px;
-  border-left: 2px solid var(--line);
-  color: var(--text-2);
-  font-family: var(--bb-read);
-  font-size: 13.5px;
-  font-style: italic;
-  line-height: 1.45;
-}
-.bb-node-paper {
-  margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-.bb-node-links {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 12.5px;
-}
-.bb-link-kind {
-  margin-right: 8px;
-  font-weight: 500;
-}
-.bb-link-kind.kind-support {
-  color: var(--bb-green);
-}
-.bb-link-kind.kind-conflict {
-  color: var(--bb-red);
-}
-.bb-link-kind.kind-qualify {
-  color: var(--bb-amber);
-}
-.bb-link-kind.kind-depend {
-  color: var(--bb-gray);
-}
-.bb-node-actions {
-  display: flex;
-  gap: 6px;
-}
-.bb-node-actions a.bb-pane-button {
-  text-decoration: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .bb-check.is-new,

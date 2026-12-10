@@ -5,7 +5,7 @@
  * edit a claim, or click its highlight on the PDF, and their read shows in the cards and the graph.
  */
 
-import { useReducedMotion } from "motion/react";
+import { AnimatePresence, useReducedMotion } from "motion/react";
 import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Logo } from "../home/Logo";
 import { Chevron, ToolRow } from "../workspace/chat-rows";
@@ -29,6 +29,7 @@ import { claimOf, claimTone, PAPER, passage, type Tone } from "./a-lab/paper";
 import { ClaimEditor } from "./ClaimEdit";
 import { Connectors } from "./Connectors";
 import { useFollowBottom } from "./follow";
+import { GraphOpenContext, LibraryGraph } from "./LibraryGraph";
 import { type Focus, PaperPane } from "./PaperPane";
 import { OutputCard } from "./Reply";
 import { type Editing, type Edits, EditsContext, saveRead, type YourReads } from "./yours";
@@ -96,6 +97,7 @@ export function Demo() {
   const [reads, setReads] = useState<YourReads>({});
   const [editing, setEditing] = useState<Editing>();
   const [pickedAt, setPickedAt] = useState<string>();
+  const [graph, setGraph] = useState<{ node?: string }>();
   const edits = useMemo<Edits>(
     () => ({
       reads,
@@ -175,6 +177,10 @@ export function Demo() {
     setFocus({ passage, nonce: Date.now() });
     if (narrow()) setView("paper");
   };
+  const openGraph = useMemo(() => (node?: string) => setGraph({ node }), []);
+  const connected = turns.some(
+    (turn) => turn.who === "agent" && turn.intent === "connect" && turn.shown >= doneAt("connect"),
+  );
 
   const restart = () => {
     setTurns([]);
@@ -183,6 +189,7 @@ export function Demo() {
     setView("chat");
     setReads({});
     setEditing(undefined);
+    setGraph(undefined);
   };
 
   const picked = editing?.where === "paper" ? editing : undefined;
@@ -200,123 +207,146 @@ export function Demo() {
 
   return (
     <EditsContext value={edits}>
-      <div className="app bb-demo" data-view={view} style={{ "--grain": grain } as CSSProperties}>
-        <div className="shell bb-shell">
-          <Sidebar
-            library={library}
-            onLibrary={
-              read && !working && !asked.has("connect")
-                ? () => send("How do these claims connect?")
-                : undefined
-            }
-          />
-          <div className="main-slot">
-            <section className="pane" aria-label="Channel">
-              <header className="pane-toolbar">
-                <a className="projects-home bb-narrow-only" href="/" aria-label="Back">
-                  <BackIcon />
-                </a>
-                <span className="pane-title">Channel</span>
-                <span className="pane-status">demo</span>
-                <div className="pane-actions">
-                  <button
-                    type="button"
-                    className="bb-pane-button bb-narrow-only"
-                    onClick={() => setView("paper")}
-                  >
-                    Paper
-                  </button>
-                  <button type="button" className="bb-pane-button" onClick={restart} disabled={!turns.length}>
-                    Start over
-                  </button>
-                </div>
-              </header>
-              <div className="pane-body">
-                <div className="pane-host">
-                  <section className="chat-column">
-                    <div className="chat-body">
-                      <div className="chat-view channel-chat" ref={scroller} data-channel-scroll>
-                        <div className="chat-view-inner" ref={content}>
-                          {turns.length === 0 ? (
-                            <div className="chat-empty">
-                              <Logo size={44} wordmark />
-                              <p>
-                                Send the paper. Blackboard reads it, cuts its claims, and checks each one.
-                              </p>
+      <GraphOpenContext value={openGraph}>
+        <div className="app bb-demo" data-view={view} style={{ "--grain": grain } as CSSProperties}>
+          <div className="shell bb-shell">
+            <Sidebar
+              library={library}
+              connected={connected}
+              onLibrary={
+                connected
+                  ? () => openGraph()
+                  : read && !working && !asked.has("connect")
+                    ? () => send("How do these claims connect?")
+                    : undefined
+              }
+            />
+            <div className="main-slot">
+              <section className="pane" aria-label="Channel">
+                <header className="pane-toolbar">
+                  <a className="projects-home bb-narrow-only" href="/" aria-label="Back">
+                    <BackIcon />
+                  </a>
+                  <span className="pane-title">Channel</span>
+                  <span className="pane-status">demo</span>
+                  <div className="pane-actions">
+                    <button
+                      type="button"
+                      className="bb-pane-button bb-narrow-only"
+                      onClick={() => setView("paper")}
+                    >
+                      Paper
+                    </button>
+                    <button
+                      type="button"
+                      className="bb-pane-button"
+                      onClick={restart}
+                      disabled={!turns.length}
+                    >
+                      Start over
+                    </button>
+                  </div>
+                </header>
+                <div className="pane-body">
+                  <div className="pane-host">
+                    <section className="chat-column">
+                      <div className="chat-body">
+                        <div className="chat-view channel-chat" ref={scroller} data-channel-scroll>
+                          <div className="chat-view-inner" ref={content}>
+                            {turns.length === 0 ? (
+                              <div className="chat-empty">
+                                <Logo size={44} wordmark />
+                                <p>
+                                  Send the paper. Blackboard reads it, cuts its claims, and checks each one.
+                                </p>
+                              </div>
+                            ) : null}
+                            <div className="channel-log">
+                              {turns.map((turn) =>
+                                turn.who === "you" ? (
+                                  <UserTurn key={turn.id} text={turn.text} paper={turn.paper} />
+                                ) : (
+                                  <AgentTurn key={turn.id} turn={turn} marked={marked} onShow={show} />
+                                ),
+                              )}
                             </div>
-                          ) : null}
-                          <div className="channel-log">
-                            {turns.map((turn) =>
-                              turn.who === "you" ? (
-                                <UserTurn key={turn.id} text={turn.text} paper={turn.paper} />
-                              ) : (
-                                <AgentTurn key={turn.id} turn={turn} marked={marked} onShow={show} />
-                              ),
-                            )}
                           </div>
                         </div>
                       </div>
-                    </div>
-                    <Composer
-                      draft={draft}
-                      paper={!read}
-                      working={working}
-                      suggestions={suggestions}
-                      onDraft={setDraft}
-                      onSend={send}
-                    />
-                  </section>
-                </div>
-              </div>
-            </section>
-          </div>
-          <div className="workspace">
-            <section className="pane" aria-label="Paper">
-              <header className="pane-toolbar">
-                <span className="pane-title">Artefacts</span>
-                <span className="bb-paper-tab" title={PAPER.title}>
-                  <FileIcon kind="pdf" />
-                  {PAPER.file}
-                </span>
-                <div className="pane-actions">
-                  <button
-                    type="button"
-                    className="bb-pane-button bb-narrow-only"
-                    onClick={() => setView("chat")}
-                  >
-                    Chat
-                  </button>
-                </div>
-              </header>
-              <div className="pane-body">
-                <PaperPane lit={lit} focus={focus} yours={new Set(Object.keys(reads))} onPick={pick}>
-                  {pickedClaim && pickedPassage ? (
-                    <div
-                      className={`bb-pick tone-${claimTone(pickedClaim)}`}
-                      role="dialog"
-                      aria-label="Your read"
-                    >
-                      <header className="bb-pick-head">
-                        <span className="bb-claim-id">{pickedClaim.id.toUpperCase()}</span>
-                        <span className="bb-pick-where">{passage(pickedPassage).label}</span>
-                        <span className="bb-badge">
-                          {claimTone(pickedClaim) === "fail" ? "Fail" : "Partial"}
-                        </span>
-                      </header>
-                      <ClaimEditor
-                        key={pickedClaim.id}
-                        claim={pickedClaim}
-                        onDone={() => setEditing(undefined)}
+                      <Composer
+                        draft={draft}
+                        paper={!read}
+                        working={working}
+                        suggestions={suggestions}
+                        onDraft={setDraft}
+                        onSend={send}
                       />
-                    </div>
-                  ) : null}
-                </PaperPane>
-              </div>
-            </section>
+                    </section>
+                  </div>
+                </div>
+              </section>
+            </div>
+            <div className="workspace">
+              <section className="pane" aria-label="Paper">
+                <header className="pane-toolbar">
+                  <span className="pane-title">Artefacts</span>
+                  <span className="bb-paper-tab" title={PAPER.title}>
+                    <FileIcon kind="pdf" />
+                    {PAPER.file}
+                  </span>
+                  <div className="pane-actions">
+                    <button
+                      type="button"
+                      className="bb-pane-button bb-narrow-only"
+                      onClick={() => setView("chat")}
+                    >
+                      Chat
+                    </button>
+                  </div>
+                </header>
+                <div className="pane-body">
+                  <PaperPane lit={lit} focus={focus} yours={new Set(Object.keys(reads))} onPick={pick}>
+                    {pickedClaim && pickedPassage ? (
+                      <div
+                        className={`bb-pick tone-${claimTone(pickedClaim)}`}
+                        role="dialog"
+                        aria-label="Your read"
+                      >
+                        <header className="bb-pick-head">
+                          <span className="bb-claim-id">{pickedClaim.id.toUpperCase()}</span>
+                          <span className="bb-pick-where">{passage(pickedPassage).label}</span>
+                          <span className="bb-badge">
+                            {claimTone(pickedClaim) === "fail" ? "Fail" : "Partial"}
+                          </span>
+                        </header>
+                        <ClaimEditor
+                          key={pickedClaim.id}
+                          claim={pickedClaim}
+                          onDone={() => setEditing(undefined)}
+                        />
+                      </div>
+                    ) : null}
+                  </PaperPane>
+                </div>
+              </section>
+            </div>
           </div>
+          <Connectors live={live} />
+          <AnimatePresence>
+            {graph ? (
+              <LibraryGraph
+                key="graph"
+                initial={graph.node}
+                onShow={(passage) => {
+                  setGraph(undefined);
+                  show(passage);
+                }}
+                onClose={() => setGraph(undefined)}
+              />
+            ) : null}
+          </AnimatePresence>
         </div>
-        <Connectors live={live} />
-      </div>
+      </GraphOpenContext>
     </EditsContext>
   );
 }
@@ -337,7 +367,15 @@ function BackIcon() {
 }
 
 /** The lab library, beside the thread. A-Lab's claims join it once Blackboard has cut them. */
-function Sidebar({ library, onLibrary }: { library: boolean; onLibrary?: () => void }) {
+function Sidebar({
+  library,
+  connected,
+  onLibrary,
+}: {
+  library: boolean;
+  connected: boolean;
+  onLibrary?: () => void;
+}) {
   const before = CLAIMS.filter((row) => row.meta.arrives !== "alab").length;
   const papers = PAPERS.filter((row) => library || row.meta.arrives !== "alab").length;
   return (
@@ -364,7 +402,9 @@ function Sidebar({ library, onLibrary }: { library: boolean; onLibrary?: () => v
                 className={`bb-library${library ? " is-grown" : ""}`}
                 disabled={!onLibrary}
                 onClick={onLibrary}
-                title={onLibrary ? "How do these claims connect?" : undefined}
+                title={
+                  connected ? "Open the full graph" : onLibrary ? "How do these claims connect?" : undefined
+                }
               >
                 <span className="bb-library-name">Lab library</span>
                 <span className="bb-library-count">

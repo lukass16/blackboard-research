@@ -1,0 +1,366 @@
+/*
+ * The full graph: the whole window, over the chat and the paper. It wears the inline graph's colors, so a
+ * line means the same in both: green supports, red conflicts, amber qualifies, gray depends on.
+ */
+
+.fg-window {
+  --fg-green: #1fe08a;
+  --fg-amber: #ff9f1c;
+  --fg-red: #ff4b4b;
+  --fg-gray: #8f8c84;
+  position: fixed;
+  inset: 14px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--canvas);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 45%);
+  color: var(--text);
+  font-family: var(--font-ui);
+  outline: none;
+}
+.fg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px 10px;
+}
+.fg-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.fg-head p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.fg-head-actions,
+.fg-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fg-button {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.fg-button:hover {
+  background: var(--hover);
+}
+.fg-button.is-primary {
+  border-color: transparent;
+  background: var(--text);
+  color: var(--canvas);
+}
+.fg-button.is-primary:hover {
+  opacity: 0.88;
+}
+.fg-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.fg-stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.fg-svg {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  cursor: grab;
+  touch-action: none;
+}
+.fg-svg:active {
+  cursor: grabbing;
+}
+.fg-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 18px 14px;
+}
+.fg-risk-text {
+  margin: 0;
+  font-family: var(--font-reading);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.fg-risk-text::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--fg-red);
+  vertical-align: 1px;
+}
+.fg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 12px;
+  list-style: none;
+}
+.fg-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.fg-legend svg {
+  width: 22px;
+  height: 8px;
+  overflow: visible;
+}
+.fg-note-key {
+  fill: var(--text);
+}
+
+/* Edges, in the inline graph's lines. */
+.fg-edge {
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  transition: opacity 0.2s;
+}
+.fg-edge.kind-from {
+  stroke: var(--muted);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+.fg-edge.kind-support {
+  stroke: var(--fg-green);
+}
+.fg-edge.kind-conflict {
+  stroke: var(--fg-red);
+  stroke-dasharray: 6 5;
+}
+.fg-edge.kind-qualify {
+  stroke: var(--fg-amber);
+  stroke-dasharray: 1.5 5;
+  stroke-width: 2.8;
+}
+.fg-edge.kind-depend {
+  stroke: var(--fg-gray);
+  stroke-dasharray: 4 4;
+}
+.fg-svg .is-dim,
+.fg-svg .fg-edge.is-dim {
+  opacity: 0.18;
+}
+
+/* Nodes: a paper is a ring, a claim is filled in its verdict's color, the lab and the reader are solid. */
+.fg-node {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.2s;
+}
+.fg-hit {
+  fill: transparent;
+}
+.fg-dot {
+  fill: var(--raised);
+  stroke: var(--text-2);
+  stroke-width: 1.6;
+  transition:
+    stroke 0.2s,
+    stroke-width 0.2s;
+}
+.fg-node.kind-claim .fg-dot {
+  fill: var(--tone, #ffd60a);
+  stroke: none;
+}
+.fg-node.kind-lab .fg-dot,
+.fg-node.kind-note .fg-dot {
+  fill: var(--text);
+  stroke: none;
+}
+.fg-node.kind-note {
+  cursor: default;
+}
+.fg-node:hover .fg-dot,
+.fg-node:focus-visible .fg-dot,
+.fg-node.is-selected .fg-dot {
+  stroke: var(--text);
+  stroke-width: 3;
+}
+.fg-ring {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.6;
+}
+.fg-risk {
+  fill: none;
+  stroke: var(--fg-red);
+  stroke-width: 2.2;
+}
+.fg-pulse {
+  fill: var(--fg-red);
+}
+.fg-label,
+.fg-caption {
+  paint-order: stroke;
+  stroke: var(--canvas);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.fg-label {
+  fill: var(--text-2);
+  font-size: 13px;
+}
+.fg-node:hover .fg-label,
+.fg-node.is-selected .fg-label {
+  fill: var(--text);
+}
+.fg-id {
+  fill: #111;
+  font-size: 14px;
+  font-weight: 600;
+}
+.fg-caption {
+  fill: var(--text-2);
+  font-family: var(--font-reading);
+  font-size: 13.5px;
+}
+
+/* The side panel: a node's words, or how to read the graph. */
+.fg-detail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 10px;
+  width: 340px;
+  margin: 0 14px 14px 0;
+  padding: 14px 16px;
+  overflow-y: auto;
+  border-radius: 12px;
+  background: var(--raised);
+}
+.fg-detail.is-hint {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.fg-detail.is-hint p {
+  margin: 0;
+}
+.fg-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.fg-kicker {
+  color: var(--muted);
+  font-size: 12px;
+}
+.fg-row strong {
+  display: block;
+  font-family: var(--font-reading);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.fg-row blockquote {
+  margin: 6px 0 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--line);
+  color: var(--text-2);
+  font-family: var(--font-reading);
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.5;
+}
+.fg-cite {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.fg-your-note {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-reading);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.fg-your-note span {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--canvas);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  vertical-align: 1px;
+}
+.fg-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  list-style: none;
+}
+.fg-link-kind {
+  margin-right: 8px;
+  font-weight: 500;
+}
+.fg-link-kind.kind-support {
+  color: var(--fg-green);
+}
+.fg-link-kind.kind-conflict {
+  color: var(--fg-red);
+}
+.fg-link-kind.kind-qualify {
+  color: var(--fg-amber);
+}
+.fg-link-kind.kind-depend {
+  color: var(--fg-gray);
+}
+
+@media (max-width: 760px) {
+  .fg-window {
+    inset: 0;
+    border: 0;
+    border-radius: 0;
+  }
+  .fg-body {
+    flex-direction: column;
+  }
+  .fg-detail {
+    width: auto;
+    max-height: 42%;
+    margin: 0 10px 10px;
+  }
+  .fg-label,
+  .fg-caption {
+    font-size: 17px;
+  }
+  .fg-id {
+    font-size: 16px;
+  }
+}

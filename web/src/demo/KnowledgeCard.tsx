@@ -1,14 +1,13 @@
 /**
- * The lab's library around A-Lab, small enough to sit in a reply. It builds as it arrives: the neighbours, then
- * C1 and C2 landing among them, then each link in turn, then the 2026 correction, whose word runs through C2 to
- * the lab's hypothesis. A node opens the words it was cut from. A claim the reader edited wears a ring, and
- * their note joins the graph as a node of its own.
+ * A preview of the lab library around A-Lab, small enough to sit in a reply. It builds as it arrives: the
+ * neighbours, then C1 and C2 landing among them, then each link in turn, then the 2026 correction, whose word
+ * runs through C2 to the lab's hypothesis. The full graph is one click away, and a node opens it at that node.
+ * A claim the reader edited wears a ring, and their note joins the graph as a node of its own.
  */
 
 import { motion, useReducedMotion } from "motion/react";
-import { useState } from "react";
 import { CLAIMS, claimLinks, type LinkKind, PAPERS } from "./a-lab/knowledge";
-import type { Show } from "./Reply";
+import { useOpenGraph } from "./LibraryGraph";
 import { useEdits } from "./yours";
 
 type Node = {
@@ -20,15 +19,17 @@ type Node = {
   tone?: string;
   /** The library rows this node stands for. */
   rows: string[];
+  /** The same node in the full graph. */
+  full: string;
   arrives?: "correction";
 };
 
 const NODES: Node[] = [
-  { id: "c1", label: "C1", x: 136, y: 112, kind: "claim", tone: "partial", rows: ["c1"] },
-  { id: "c2", label: "C2", x: 264, y: 112, kind: "claim", tone: "fail", rows: ["c2"] },
-  { id: "xrd", label: "XRD-AutoAnalyzer", x: 52, y: 40, kind: "paper", rows: ["xrd-model"] },
-  { id: "dara", label: "Dara", x: 168, y: 28, kind: "paper", rows: ["dara-multi"] },
-  { id: "arrows", label: "ARROWS3", x: 44, y: 180, kind: "paper", rows: ["arrows-fewer"] },
+  { id: "c1", label: "C1", x: 136, y: 112, kind: "claim", tone: "partial", rows: ["c1"], full: "c1" },
+  { id: "c2", label: "C2", x: 264, y: 112, kind: "claim", tone: "fail", rows: ["c2"], full: "c2" },
+  { id: "xrd", label: "XRD-AutoAnalyzer", x: 52, y: 40, kind: "paper", rows: ["xrd-model"], full: "p-xrdaa" },
+  { id: "dara", label: "Dara", x: 168, y: 28, kind: "paper", rows: ["dara-multi"], full: "p-dara" },
+  { id: "arrows", label: "ARROWS3", x: 44, y: 180, kind: "paper", rows: ["arrows-fewer"], full: "p-arrows" },
   {
     id: "prx",
     label: "PRX Energy critique",
@@ -36,9 +37,10 @@ const NODES: Node[] = [
     y: 196,
     kind: "paper",
     rows: ["prx-disorder", "prx-novel"],
+    full: "p-prx",
   },
-  { id: "gnome", label: "GNoME", x: 334, y: 36, kind: "paper", rows: ["gnome-2m"] },
-  { id: "h1", label: "Our hypothesis", x: 350, y: 184, kind: "lab", rows: ["h1"] },
+  { id: "gnome", label: "GNoME", x: 334, y: 36, kind: "paper", rows: ["gnome-2m"], full: "p-gnome" },
+  { id: "h1", label: "Our hypothesis", x: 350, y: 184, kind: "lab", rows: ["h1"], full: "h1" },
   {
     id: "corr",
     label: "2026 correction",
@@ -47,6 +49,7 @@ const NODES: Node[] = [
     kind: "paper",
     rows: ["corr-36", "corr-novel", "corr-leak"],
     arrives: "correction",
+    full: "p-correction",
   },
 ];
 
@@ -84,24 +87,21 @@ const CORRECTION_LINKS = AT.correction + 0.35;
 const PULSE = CORRECTION_LINKS + EDGES.filter((edge) => edge.correction).length * 0.26 + 0.3;
 const AT_RISK = PULSE + 0.9;
 
-const LEGEND: { kind: LinkKind; label: string; verb: [string, string] }[] = [
-  { kind: "support", label: "Supports", verb: ["Supports", "Supported by"] },
-  { kind: "conflict", label: "Conflicts", verb: ["Conflicts with", "Contested by"] },
-  { kind: "qualify", label: "Qualifies", verb: ["Qualifies", "Qualified by"] },
-  { kind: "depend", label: "Depends on", verb: ["Depends on", "Relied on by"] },
+const LEGEND: { kind: LinkKind; label: string; verb: string }[] = [
+  { kind: "support", label: "Supports", verb: "supports" },
+  { kind: "conflict", label: "Conflicts", verb: "conflicts with" },
+  { kind: "qualify", label: "Qualifies", verb: "qualifies" },
+  { kind: "depend", label: "Depends on", verb: "depends on" },
 ];
-const verbOf = (kind: LinkKind) => LEGEND.find((item) => item.kind === kind)?.verb ?? ["", ""];
+const verbOf = (kind: LinkKind) => LEGEND.find((item) => item.kind === kind)?.verb ?? "";
 
 /** Where each claim's note sits: beside it, clear of the other links. */
 const NOTE_AT: Record<string, { x: number; y: number }> = { c1: { x: 76, y: 112 }, c2: { x: 324, y: 112 } };
 
-/** The passage each A-Lab claim was cut from. */
-const PDF_PASSAGE: Record<string, string> = { c1: "made", c2: "new" };
-
-export function KnowledgeCard({ uid, onShow }: { uid: string; onShow: Show }) {
+export function KnowledgeCard({ uid }: { uid: string }) {
   const reduced = useReducedMotion() ?? false;
   const { reads } = useEdits();
-  const [selected, setSelected] = useState<string>();
+  const open = useOpenGraph();
   const notes = Object.entries(NOTE_AT).flatMap(([claim, spot]) => {
     const note = reads[claim]?.note;
     return note ? [{ node: { id: `note-${claim}`, label: "Your note", ...spot }, claim, note }] : [];
@@ -117,9 +117,14 @@ export function KnowledgeCard({ uid, onShow }: { uid: string; onShow: Show }) {
   const corrC2 = { a: at("corr"), b: at("c2"), c: at("h1") };
   return (
     <figure className="bb-graph-card">
-      <p className="bb-graph-kicker">
-        Lab library · {PAPERS.length} papers · {CLAIMS.length} claims
-      </p>
+      <div className="bb-graph-head">
+        <p className="bb-graph-kicker">
+          Lab library · {PAPERS.length} papers · {CLAIMS.length} claims
+        </p>
+        <button type="button" className="bb-graph-open" onClick={() => open()}>
+          Open full graph
+        </button>
+      </div>
       <svg className="bb-mini" viewBox="0 0 400 236" role="img" aria-label="How C1 and C2 connect">
         {EDGES.map((edge) => {
           const a = at(edge.from);
@@ -137,13 +142,13 @@ export function KnowledgeCard({ uid, onShow }: { uid: string; onShow: Show }) {
                   strokeWidth={6}
                   strokeLinecap="round"
                   fill="none"
-                  initial={reduced ? false : { pathLength: 0 }}
-                  animate={{ pathLength: 1 }}
+                  initial={reduced ? false : { pathLength: 0, opacity: 0 }}
+                  animate={{ pathLength: 1, opacity: 1 }}
                   transition={reduced ? { duration: 0 } : { delay: linkOrder(edge), duration: 0.45 }}
                 />
               </mask>
               <path className={`bb-edge kind-${edge.kind}`} d={d} mask={`url(#${mask})`}>
-                <title>{`${a.label} ${verbOf(edge.kind)[0].toLowerCase()} ${b.label}`}</title>
+                <title>{`${a.label} ${verbOf(edge.kind)} ${b.label}`}</title>
               </path>
             </g>
           );
@@ -183,16 +188,15 @@ export function KnowledgeCard({ uid, onShow }: { uid: string; onShow: Show }) {
           return (
             <motion.g
               key={node.id}
-              className={`bb-mini-node kind-${node.kind}${node.tone ? ` tone-${node.tone}` : ""}${selected === node.id ? " is-selected" : ""}`}
+              className={`bb-mini-node kind-${node.kind}${node.tone ? ` tone-${node.tone}` : ""}`}
               role="button"
               tabIndex={0}
-              aria-label={`${node.label}: open`}
-              aria-pressed={selected === node.id}
-              onClick={() => setSelected(selected === node.id ? undefined : node.id)}
+              aria-label={`${node.label}: open in the full graph`}
+              onClick={() => open(node.full)}
               onKeyDown={(event) => {
                 if (event.key === "Enter" || event.key === " ") {
                   event.preventDefault();
-                  setSelected(selected === node.id ? undefined : node.id);
+                  open(node.full);
                 }
               }}
               initial={reduced ? false : { opacity: 0, scale: claim ? 0.4 : 0.8 }}
@@ -263,16 +267,7 @@ export function KnowledgeCard({ uid, onShow }: { uid: string; onShow: Show }) {
             {item.note}
           </p>
         ))}
-        {selected ? (
-          <NodeDetail
-            node={NODES.find((node) => node.id === selected) as Node}
-            uid={uid}
-            onShow={onShow}
-            onClose={() => setSelected(undefined)}
-          />
-        ) : (
-          <p className="bb-graph-hint">Click a node to read the words it was cut from.</p>
-        )}
+        <p className="bb-graph-hint">Open the full graph to read each node in the paper's words.</p>
         <ul className="bb-legend">
           {LEGEND.map((item) => (
             <li key={item.kind}>
@@ -285,84 +280,5 @@ export function KnowledgeCard({ uid, onShow }: { uid: string; onShow: Show }) {
         </ul>
       </figcaption>
     </figure>
-  );
-}
-
-const labelOf = (id: string) => NODES.find((node) => node.id === id)?.label ?? id;
-
-/** A node's rows: each claim in the paper's words, the paper, and how the node connects. */
-function NodeDetail({
-  node,
-  uid,
-  onShow,
-  onClose,
-}: {
-  node: Node;
-  uid: string;
-  onShow: Show;
-  onClose: () => void;
-}) {
-  const rows = CLAIMS.filter((row) => node.rows.includes(row.id));
-  const paper = PAPERS.find((row) => row.id === rows[0]?.paper);
-  const links = EDGES.filter((edge) => edge.from === node.id || edge.to === node.id);
-  const passageId = PDF_PASSAGE[node.id];
-  return (
-    <div className="bb-node-detail">
-      <div className="bb-node-head">
-        <span className="bb-node-kicker">
-          {node.kind === "lab"
-            ? "Your lab · hypothesis"
-            : node.kind === "claim"
-              ? "A-Lab · claim"
-              : paper?.meta.short}
-        </span>
-        <button type="button" className="bb-edit-button" onClick={onClose}>
-          Close
-        </button>
-      </div>
-      {rows.map((row) => (
-        <div key={row.id} className="bb-node-row">
-          <strong>{row.title}</strong>
-          <blockquote>“{row.excerpt}”</blockquote>
-        </div>
-      ))}
-      {paper ? (
-        <p className="bb-node-paper">
-          {paper.authors}. <em>{paper.venue}</em>, {paper.year}.
-        </p>
-      ) : null}
-      {links.length ? (
-        <ul className="bb-node-links">
-          {links.map((edge) => {
-            const outgoing = edge.from === node.id;
-            return (
-              <li key={edge.id}>
-                <span className={`bb-link-kind kind-${edge.kind}`}>
-                  {verbOf(edge.kind)[outgoing ? 0 : 1]}
-                </span>
-                {labelOf(outgoing ? edge.to : edge.from)}
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
-      <div className="bb-node-actions">
-        {passageId ? (
-          <button
-            type="button"
-            className="bb-pane-button"
-            data-src={`${uid}-node-${node.id}`}
-            onClick={() => onShow(passageId)}
-          >
-            Show in the PDF
-          </button>
-        ) : null}
-        {paper?.url ? (
-          <a className="bb-pane-button" href={paper.url} target="_blank" rel="noreferrer">
-            Open paper
-          </a>
-        ) : null}
-      </div>
-    </div>
   );
 }

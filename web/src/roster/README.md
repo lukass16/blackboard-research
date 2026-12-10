@@ -12,12 +12,12 @@ roster.css         the window's styles
 
 ## States
 
-| State | Title | Flag | Buttons |
-| --- | --- | --- | --- |
-| None | `Not saved` | none | Save as new, Change |
-| In sync | `name vN` | none | Save as vN+1, Save as new, Change |
-| Edited | `name vN` | Edited | adds Reset (back to `name vN`) |
-| Update available | `name vN` | `vM available` | adds Pull vM |
+| State            | Title       | Flag           | Buttons                           |
+| ---------------- | ----------- | -------------- | --------------------------------- |
+| None             | `Not saved` | none           | Save as new, Change               |
+| In sync          | `name vN`   | none           | Save as vN+1, Save as new, Change |
+| Edited           | `name vN`   | Edited         | adds Reset (back to `name vN`)    |
+| Update available | `name vN`   | `vM available` | adds Pull vM                      |
 
 Signed out, Save and Change are off and the window says how to sign in. History works without an account.
 
@@ -33,10 +33,10 @@ An agent always shows with its own color. The state chips are the only other col
 
 `home/Rosters.tsx` is the launcher page next to Environments (footer link `Rosters`, Back returns to the project list). It is the account's saved teams, and a roster is edited inside a project, not here.
 
-| Part | Does |
-| --- | --- |
+| Part            | Does                                                                                                                                                  |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `RosterGallery` | One card per roster: name, `vN`, the agents as colors, agent count and last change. Duplicate and Delete show on hover, and Delete asks once in place |
-| `RosterDetail` | One roster opened: its team and its versions newest first. Restore saves an old version as the newest one, so nothing is overwritten |
-| `Rosters` | Loads through the bridge (`rosters`, `rosterVersions`, `duplicateRoster`, `deleteRoster`, `restoreRoster`). Signed out, it points to Settings |
+| `RosterDetail`  | One roster opened: its team and its versions newest first. Restore saves an old version as the newest one, so nothing is overwritten                  |
+| `Rosters`       | Loads through the bridge (`rosters`, `rosterVersions`, `duplicateRoster`, `deleteRoster`, `restoreRoster`). Signed out, it points to Settings         |
 
 The desktop shell does the account calls (`desktop/src/remote.ts`). A duplicate is saved under the first free `name-copy`, `name-copy-2`, and remembers its source (`forkOf`).
