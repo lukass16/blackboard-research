@@ -36,7 +36,7 @@ import { PaneFrame } from "./shell/PaneFrame";
 import { dragWidth, PaneGutter } from "./shell/PaneGutter";
 import { PaneToggle } from "./shell/PaneToggles";
 import { PaneSlot } from "./shell/pane-slot";
-import { AgentsPane, ProjectsButton, ThreadsPane } from "./shell/Sidebar";
+import { AgentsPane, LandingBack, ProjectsButton, ThreadsPane } from "./shell/Sidebar";
 import { shortcutText } from "./shell/Tooltip";
 import { WindowLauncher } from "./shell/WindowLauncher";
 import { pageSiteBridge } from "./site/bridge";
@@ -1033,9 +1033,14 @@ export function App({
         slot={slot}
         leading={
           area === "main" && !sidebarShown ? (
-            sideToggle("left")
+            <>
+              {sideToggle("left")}
+              {pagesChat ? <LandingBack /> : null}
+            </>
           ) : id === "roster" && onHome ? (
             <ProjectsButton onProjects={onHome} shortcut={projectsShortcut} />
+          ) : id === "roster" && pagesChat ? (
+            <LandingBack />
           ) : undefined
         }
         extra={

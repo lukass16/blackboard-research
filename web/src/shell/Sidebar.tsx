@@ -24,6 +24,19 @@ import { type ThreadRow, threadList } from "../workspace/thread-list";
 import { Icon } from "./Icon";
 import { Tooltip } from "./Tooltip";
 
+/**
+ * The published app's way back to the marketing page at `/`.
+ * It leads the Agents header, the same corner as Projects.
+ */
+export function LandingBack() {
+  return (
+    <a className="projects-home" href="/">
+      <Icon name="chevronLeft" />
+      Back
+    </a>
+  );
+}
+
 /** The way back to the project list. It leads the Agents header; a plain browser has no home screen, so no button. */
 export function ProjectsButton({ onProjects, shortcut }: { onProjects: () => void; shortcut?: string }) {
   return (
