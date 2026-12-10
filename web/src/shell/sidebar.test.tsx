@@ -74,9 +74,7 @@ test("one agent leaves the pane to the window launcher: no search, no list to pi
   const html = renderToStaticMarkup(
     <PlanLoginProvider core={offlineCore}>
       <AgentsPane
-        members={[
-          { name: "Blackboard", role: "Lead", harness: "claude-code", color: "#fff", coordinator: true },
-        ]}
+        members={[{ name: "Blackboard", role: "Lead", harness: "claude-code", color: "#fff", coordinator: true }]}
         focusedAgent="Blackboard"
         trace={[]}
         onSelectAgent={() => {}}

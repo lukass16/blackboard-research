@@ -1148,13 +1148,13 @@ button.login-indicator.absent {
 
 /* A tool moved into the column below the sections takes the rest. */
 .sidebar
-  section.pane:last-of-type:not(.is-minimized):not(
-    [data-pane="roster"],
-    [data-pane="threads"],
-    [data-pane="files"],
-    [data-pane="artefacts"],
-    [data-pane="knowledge"]
-  ) {
+section.pane:last-of-type:not(.is-minimized):not(
+  [data-pane="roster"],
+  [data-pane="threads"],
+  [data-pane="files"],
+  [data-pane="artefacts"],
+  [data-pane="knowledge"]
+) {
   flex: 1 1 auto;
   max-height: none;
 }
