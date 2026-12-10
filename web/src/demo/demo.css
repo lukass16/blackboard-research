@@ -779,3 +779,198 @@
 .bb-graph-card .bb-your-note {
   margin-bottom: 6px;
 }
+
+/* A run in progress: its finished steps, then the one working, with the sped-up clock at the right. */
+.bb-run {
+  display: flex;
+  flex-direction: column;
+}
+.bb-demo .bb-run .channel-working {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+.bb-working-label {
+  flex: 1;
+  min-width: 0;
+}
+.bb-clock {
+  flex: none;
+  color: var(--faint);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+.bb-check.is-new {
+  animation: bb-arrive 0.35s ease-out both;
+}
+@keyframes bb-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.bb-claims > .bb-claim {
+  animation: bb-arrive 0.35s ease-out both;
+}
+
+/* The lab library, under the thread. It grows when A-Lab's claims join it. */
+.bb-library {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: calc(100% - 12px);
+  margin: 0 6px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bb-library:disabled {
+  cursor: default;
+}
+.bb-library:hover:not(:disabled) {
+  background: var(--hover);
+}
+.bb-library-name {
+  font-size: 13px;
+}
+.bb-library-count {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.bb-library-new {
+  color: var(--bb-green);
+  font-size: 11.5px;
+  animation: bb-arrive 0.4s ease-out both;
+}
+
+/* The knowledge card */
+.bb-graph-kicker {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.bb-mini-node {
+  cursor: pointer;
+  outline: none;
+}
+.bb-mini-hit {
+  fill: transparent;
+}
+.bb-mini-node:focus-visible circle,
+.bb-mini-node.is-selected circle {
+  stroke: var(--text);
+  stroke-width: 2.5;
+}
+.bb-pulse {
+  fill: var(--bb-red);
+}
+.bb-mini-node.kind-lab circle.bb-risk-ring {
+  fill: none;
+  stroke: var(--bb-red);
+  stroke-width: 2;
+}
+.bb-graph-risk {
+  margin: 0 0 6px;
+  color: var(--text);
+  font-family: var(--bb-read);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.bb-graph-risk::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--bb-red);
+  vertical-align: 1px;
+}
+.bb-graph-hint {
+  margin: 0;
+  color: var(--faint);
+  font-size: 12px;
+}
+.bb-node-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--canvas);
+}
+.bb-node-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.bb-node-kicker {
+  color: var(--muted);
+  font-size: 12px;
+}
+.bb-node-row strong {
+  display: block;
+  font-family: var(--bb-read);
+  font-size: 15px;
+  font-weight: 500;
+}
+.bb-node-row blockquote {
+  margin: 4px 0 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--line);
+  color: var(--text-2);
+  font-family: var(--bb-read);
+  font-size: 13.5px;
+  font-style: italic;
+  line-height: 1.45;
+}
+.bb-node-paper {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.bb-node-links {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+}
+.bb-link-kind {
+  margin-right: 8px;
+  font-weight: 500;
+}
+.bb-link-kind.kind-support {
+  color: var(--bb-green);
+}
+.bb-link-kind.kind-conflict {
+  color: var(--bb-red);
+}
+.bb-link-kind.kind-qualify {
+  color: var(--bb-amber);
+}
+.bb-link-kind.kind-depend {
+  color: var(--bb-gray);
+}
+.bb-node-actions {
+  display: flex;
+  gap: 6px;
+}
+.bb-node-actions a.bb-pane-button {
+  text-decoration: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bb-check.is-new,
+  .bb-claims > .bb-claim,
+  .bb-library-new {
+    animation: none;
+  }
+}
