@@ -1,6 +1,7 @@
 /**
- * A line from a source chip in the chat to the passage it came from, while the chip is pointed at. Ends are
- * read every frame, so the line follows both the channel and the PDF as they scroll.
+ * A line from a point in the chat to the passage it came from: the newest claim or check while Blackboard
+ * works, and any source chip while it is pointed at. Ends are read every frame, so the line follows both the
+ * channel and the PDF as they scroll.
  */
 
 import { motion } from "motion/react";
@@ -23,23 +24,30 @@ export const hover = {
 
 const useHovered = () => useSyncExternalStore(hover.subscribe, () => hovered);
 
-export function Connectors() {
+type Link = { id: string; passage: string; tone: Tone };
+
+export function Connectors({ live }: { live?: Link }) {
   const pointed = useHovered();
+  const lines = [live, pointed && pointed.id !== live?.id ? pointed : undefined].filter(
+    (item): item is Link => Boolean(item),
+  );
   return (
     <svg className="bb-connectors" aria-hidden="true">
-      {pointed ? (
+      {lines.map((line) => (
         <Line
-          key={`${pointed.id}-${pointed.passage}`}
-          id={pointed.id}
-          passage={pointed.passage}
-          tone={pointed.tone}
+          key={`${line.id}-${line.passage}`}
+          id={line.id}
+          passage={line.passage}
+          tone={line.tone}
+          // The live line waits for the PDF to arrive at its passage.
+          delay={line === live ? 0.45 : 0}
         />
-      ) : null}
+      ))}
     </svg>
   );
 }
 
-function Line({ id, passage, tone }: { id: string; passage: string; tone: Tone }) {
+function Line({ id, passage, tone, delay }: { id: string; passage: string; tone: Tone; delay: number }) {
   const path = useRef<SVGPathElement>(null);
   const ends = useRef<SVGGElement>(null);
   const start = useRef<SVGCircleElement>(null);
@@ -91,7 +99,7 @@ function Line({ id, passage, tone }: { id: string; passage: string; tone: Tone }
         fill="none"
         initial={{ pathLength: 0 }}
         animate={{ pathLength: 1 }}
-        transition={{ duration: 0.55, ease: [0.3, 0.7, 0.2, 1] }}
+        transition={{ delay, duration: 0.55, ease: [0.3, 0.7, 0.2, 1] }}
       />
       <g ref={ends}>
         <circle ref={start} r={3.5} />
@@ -100,7 +108,7 @@ function Line({ id, passage, tone }: { id: string; passage: string; tone: Tone }
           r={4.5}
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
-          transition={{ delay: 0.45, type: "spring", stiffness: 420, damping: 18 }}
+          transition={{ delay: delay + 0.45, type: "spring", stiffness: 420, damping: 18 }}
         />
       </g>
     </g>

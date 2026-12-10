@@ -12,13 +12,19 @@ import { Chevron, ToolRow } from "../workspace/chat-rows";
 import { FileIcon } from "../workspace/FileIcon";
 import {
   ANSWERS,
+  clock,
   DRAFT,
   type Intent,
   intentOf,
   type Lit,
+  revealed,
+  SPEED,
   SUGGESTIONS,
+  THINK_MS,
   WORKSPACE_URL,
+  workedMs,
 } from "./a-lab/conversation";
+import { CLAIMS, PAPERS } from "./a-lab/knowledge";
 import { claimOf, claimTone, PAPER, passage, type Tone } from "./a-lab/paper";
 import { ClaimEditor } from "./ClaimEdit";
 import { Connectors } from "./Connectors";
@@ -28,14 +34,11 @@ import { OutputCard } from "./Reply";
 import { type Editing, type Edits, EditsContext, saveRead, type YourReads } from "./yours";
 import "./demo.css";
 
-/** How long each tool line takes, so the highlights land one beat at a time. */
-const STEP_MS = 700;
-
 const AGENT = { "--agent-color": "var(--agent-neutral)" } as CSSProperties;
 
 type Turn =
   | { id: number; who: "you"; text: string; paper: boolean }
-  | { id: number; who: "agent"; intent: Intent; shown: number };
+  | { id: number; who: "agent"; intent: Intent; shown: number; started: number };
 
 const doneAt = (intent: Intent) => ANSWERS[intent].steps.length + 1;
 
@@ -61,7 +64,7 @@ function grainUrl() {
   return `url(${canvas.toDataURL()})`;
 }
 
-/** Every passage the chat has lit so far, in its latest tone, and the newest one with the beat that lit it. */
+/** Every passage the chat has lit so far, in its latest tone, and the newest one with the beat that lit it. A step lights its passages as it starts. */
 function litSoFar(turns: Turn[]) {
   const lit = new Map<string, Tone>();
   let newest: { passage: string; beat: string } | undefined;
@@ -77,7 +80,6 @@ function litSoFar(turns: Turn[]) {
     answer.steps.slice(0, turn.shown).forEach((step, index) => {
       add(`${turn.id}:${index}`, step.lit);
     });
-    if (turn.shown >= doneAt(turn.intent)) add(`${turn.id}:done`, answer.lit);
   }
   return { lit, newest };
 }
@@ -115,8 +117,9 @@ export function Demo() {
   const asked = new Set(turns.flatMap((turn) => (turn.who === "agent" ? [turn.intent] : [])));
   const marked = turns.some((turn) => turn.who === "agent" && turn.intent === "mark" && turn.shown > 0);
   const { lit, newest } = useMemo(() => litSoFar(turns), [turns]);
+  const library = turns.some((turn) => turn.who === "agent" && turn.intent === "read" && turn.shown > 4);
 
-  // The working answer moves on one tool line at a time.
+  // The working answer moves on one step at a time: `shown` steps have started, the last of them is running.
   useEffect(() => {
     if (!working || last?.who !== "agent") return;
     const timer = setTimeout(
@@ -126,10 +129,23 @@ export function Demo() {
             turn.id === last.id && turn.who === "agent" ? { ...turn, shown: turn.shown + 1 } : turn,
           ),
         ),
-      last.shown === 0 ? STEP_MS / 2 : STEP_MS,
+      last.shown === 0 ? THINK_MS : ANSWERS[last.intent].steps[last.shown - 1].ms,
     );
     return () => clearTimeout(timer);
   }, [working, last]);
+
+  // The running step links what it just made to the passage it came from.
+  const running = working && last?.who === "agent" && last.shown > 0 ? last : undefined;
+  const step = running ? ANSWERS[running.intent].steps[running.shown - 1] : undefined;
+  const stepAt = step?.at ?? step?.lit?.at(-1)?.passage;
+  const live =
+    running && step && stepAt
+      ? {
+          id: `t${running.id}-${step.point ?? "working"}`,
+          passage: stepAt,
+          tone: step.lit?.find((item) => item.passage === stepAt)?.tone ?? lit.get(stepAt) ?? "claim",
+        }
+      : undefined;
 
   // The PDF follows the newest passage lit, once per beat.
   const beat = newest ? `${newest.beat}:${newest.passage}` : "";
@@ -149,7 +165,7 @@ export function Demo() {
     setTurns((current) => [
       ...current,
       { id, who: "you", text: text.trim(), paper: !read },
-      { id: id + 1, who: "agent", intent, shown: reduced ? doneAt(intent) : 0 },
+      { id: id + 1, who: "agent", intent, shown: reduced ? doneAt(intent) : 0, started: Date.now() },
     ]);
     setDraft("");
     follow();
@@ -186,7 +202,14 @@ export function Demo() {
     <EditsContext value={edits}>
       <div className="app bb-demo" data-view={view} style={{ "--grain": grain } as CSSProperties}>
         <div className="shell bb-shell">
-          <Sidebar />
+          <Sidebar
+            library={library}
+            onLibrary={
+              read && !working && !asked.has("connect")
+                ? () => send("How do these claims connect?")
+                : undefined
+            }
+          />
           <div className="main-slot">
             <section className="pane" aria-label="Channel">
               <header className="pane-toolbar">
@@ -292,7 +315,7 @@ export function Demo() {
             </section>
           </div>
         </div>
-        <Connectors />
+        <Connectors live={live} />
       </div>
     </EditsContext>
   );
@@ -313,7 +336,10 @@ function BackIcon() {
   );
 }
 
-function Sidebar() {
+/** The lab library, beside the thread. A-Lab's claims join it once Blackboard has cut them. */
+function Sidebar({ library, onLibrary }: { library: boolean; onLibrary?: () => void }) {
+  const before = CLAIMS.filter((row) => row.meta.arrives !== "alab").length;
+  const papers = PAPERS.filter((row) => library || row.meta.arrives !== "alab").length;
   return (
     <div className="sidebar-slot">
       <div className="sidebar">
@@ -330,6 +356,24 @@ function Sidebar() {
                 <span className="section-toggle">Threads</span>
               </div>
               <p className="sidebar-empty">The A-Lab paper, from Nature 2023.</p>
+              <div className="sidebar-section-head">
+                <span className="section-toggle">Knowledge</span>
+              </div>
+              <button
+                type="button"
+                className={`bb-library${library ? " is-grown" : ""}`}
+                disabled={!onLibrary}
+                onClick={onLibrary}
+                title={onLibrary ? "How do these claims connect?" : undefined}
+              >
+                <span className="bb-library-name">Lab library</span>
+                <span className="bb-library-count">
+                  {papers} papers · {library ? CLAIMS.length : before} claims
+                </span>
+                {library ? (
+                  <span className="bb-library-new">+{CLAIMS.length - before} from A-Lab</span>
+                ) : null}
+              </button>
             </div>
           </div>
         </section>
@@ -378,6 +422,22 @@ function UserTurn({ text, paper }: { text: string; paper: boolean }) {
   );
 }
 
+/** Ticks while `on`, so the run's clock moves. */
+function useNow(on: boolean) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (!on) return;
+    const timer = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(timer);
+  }, [on]);
+  return now;
+}
+
+const minutes = (ms: number) => {
+  const seconds = Math.floor(ms / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+};
+
 function AgentTurn({
   turn,
   marked,
@@ -390,11 +450,26 @@ function AgentTurn({
   const answer = ANSWERS[turn.intent];
   const done = turn.shown >= doneAt(turn.intent);
   const [open, setOpen] = useState(false);
-  const steps = answer.steps.slice(0, done ? undefined : turn.shown);
-  const seconds = Math.max(1, Math.round((answer.steps.length * STEP_MS + STEP_MS / 2) / 1000));
-  const rows = steps.map((step) => (
-    <ToolRow key={step.label} label={step.label} body="" open={false} onToggle={() => {}} />
-  ));
+  const now = useNow(!done);
+  const uid = `t${turn.id}`;
+  const worked = workedMs(answer);
+  const rows = (steps: typeof answer.steps) =>
+    steps.map((step) => (
+      <ToolRow key={step.label} label={step.label} body="" open={false} onToggle={() => {}} />
+    ));
+  // The claims card builds up as the run cuts and checks. Other cards come with the answer.
+  const progress = done ? undefined : revealed(answer, turn.shown, false);
+  const card =
+    answer.card && (done || (answer.card === "claims" && progress?.has("c1"))) ? (
+      <OutputCard
+        key="card"
+        card={answer.card}
+        uid={uid}
+        marked={marked}
+        progress={progress}
+        onShow={onShow}
+      />
+    ) : null;
   return (
     <article className="channel-msg" style={AGENT}>
       <header className="channel-who">
@@ -402,40 +477,45 @@ function AgentTurn({
         <span className="channel-name">Blackboard</span>
       </header>
       <div className="channel-body">
-        {done ? (
-          <>
-            <div className="channel-prose">
+        {[
+          done ? (
+            <div key="prose" className="channel-prose">
               <div className="chat-md">
                 <p>{answer.text}</p>
               </div>
             </div>
-            {answer.card ? (
-              <OutputCard card={answer.card} uid={`t${turn.id}`} marked={marked} onShow={onShow} />
-            ) : null}
-            {answer.steps.length ? (
-              <div className="channel-actions">
-                <button
-                  type="button"
-                  className="channel-actions-chip"
-                  aria-expanded={open}
-                  onClick={() => setOpen(!open)}
-                >
-                  <span className="channel-actions-label">Worked {seconds}s</span>
-                  <Chevron open={open} />
-                </button>
-                {open ? rows : null}
-              </div>
-            ) : null}
-          </>
-        ) : (
-          <>
-            {rows}
-            <p className="channel-working">
-              <span className="activity-spinner" aria-hidden="true" />
-              {turn.shown === 0 ? "Thinking" : (answer.steps[turn.shown]?.label ?? "Writing")}
-            </p>
-          </>
-        )}
+          ) : (
+            <div key="steps" className="bb-run">
+              {rows(answer.steps.slice(0, Math.max(0, turn.shown - 1)))}
+              <p className="channel-working" data-src={`${uid}-working`}>
+                <span className="activity-spinner" aria-hidden="true" />
+                <span className="bb-working-label">
+                  {turn.shown === 0 ? "Thinking" : answer.steps[turn.shown - 1].label}
+                </span>
+                <span className="bb-clock" title={`Shown ${SPEED} times faster than it ran`}>
+                  {minutes(Math.min(worked, (now - turn.started) * SPEED))} · {SPEED}×
+                </span>
+              </p>
+            </div>
+          ),
+          card,
+          done && answer.steps.length ? (
+            <div key="worked" className="channel-actions">
+              <button
+                type="button"
+                className="channel-actions-chip"
+                aria-expanded={open}
+                onClick={() => setOpen(!open)}
+              >
+                <span className="channel-actions-label">
+                  Worked {clock(worked)} · shown at {SPEED}×
+                </span>
+                <Chevron open={open} />
+              </button>
+              {open ? rows(answer.steps) : null}
+            </div>
+          ) : null,
+        ]}
       </div>
     </article>
   );

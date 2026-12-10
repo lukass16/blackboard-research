@@ -198,7 +198,9 @@ export function PaperPane({
                         scale={scale}
                         tone={lit.get(item.id)}
                         current={focus === item.id}
-                        yours={claimOf(item.id)?.passage === item.id && yours?.has(claimOf(item.id)?.id ?? "")}
+                        yours={
+                          claimOf(item.id)?.passage === item.id && yours?.has(claimOf(item.id)?.id ?? "")
+                        }
                         onPick={onPick}
                       />
                     ) : null;
@@ -332,9 +334,10 @@ function Passage({
                 width: rect.w * scale + 4,
                 height: rect.h * scale,
               }}
-              initial={reduced ? false : { scaleX: 0, opacity: 0.4 }}
+              initial={reduced ? false : { scaleX: 0, opacity: 0 }}
               animate={{ scaleX: 1, opacity: 1 }}
-              transition={{ duration: 0.28, delay: index * 0.18, ease: [0.25, 0.8, 0.3, 1] }}
+              // The highlight draws once the scroll to it has mostly landed.
+              transition={{ duration: 0.32, delay: 0.4 + index * 0.18, ease: [0.25, 0.8, 0.3, 1] }}
             />
           ))}
         </div>
