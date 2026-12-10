@@ -159,14 +159,9 @@ export function Demo() {
     if (newest) setFocus({ passage: newest.passage, nonce: Date.now() });
   }, [beat]);
 
-  // The read builds the graph with its claims: when it finishes, the window opens on its own, once.
   const readDone = turns.find(
     (turn) => turn.who === "agent" && turn.intent === "read" && turn.shown >= doneAt("read"),
   )?.id;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a finished read opens the window once
-  useEffect(() => {
-    if (readDone !== undefined) openGraph();
-  }, [readDone]);
 
   const scroller = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);

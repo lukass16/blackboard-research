@@ -1,7 +1,7 @@
 /**
- * The Knowledge window from the first demo, opened from the chat. It runs on that demo's clock in its
- * Knowledge state, so the library builds, A-Lab's claims land, the correction arrives and the lenses breathe
- * as they did. Lenses regroup the same nodes; a switch tweens every node to its new place.
+ * The Knowledge window from the first demo, opened from the chat. Its clock sits past the Knowledge state,
+ * so the library opens already built: A-Lab's claims in, the correction landed, C2 contested.
+ * Lenses regroup the same nodes; a switch tweens every node to its new place.
  */
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
@@ -22,7 +22,6 @@ export function LibraryWindow({
   onShowPassage,
   onClose,
 }: {
-  /** A new number each time the window opens, so its timeline plays again. */
   run: number;
   initial?: string;
   origin: string;
@@ -32,7 +31,7 @@ export function LibraryWindow({
 }) {
   const [lens, setLens] = useState<Lens>("papers");
   const [selected, setSelected] = useState(initial);
-  const demo = useMemo(() => ({ state: S.knowledge, run, knowledge: true }), [run]);
+  const demo = useMemo(() => ({ state: S.regroup, run, knowledge: true }), [run]);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
