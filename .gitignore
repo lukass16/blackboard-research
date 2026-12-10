@@ -1,5 +1,8 @@
 node_modules/
 dist/
+
+# The landing film is published from a local copy, not from git (see README).
+site/media/*.mp4
 .tarball/
 *.log
 

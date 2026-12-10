@@ -5,36 +5,58 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Blackboard</title>
     <meta name="description" content="Keep science human." />
+    <meta property="og:title" content="Blackboard" />
+    <meta property="og:description" content="Keep science human." />
+    <meta property="og:image" content="https://blackboard-research.com/media/blackboard-demo-v6.jpg" />
     <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/Lora-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/media/blackboard-demo-v6.jpg" as="image" />
     <link rel="stylesheet" href="/landing.css" />
   </head>
   <body>
-    <section class="opening">
-      <header class="bar">
-        <p class="wordmark">Blackboard</p>
-        <nav>
-          <a href="/data-room/">Data Room</a>
-          <a href="/demo/">Demo</a>
-          <a href="/app/">Workspace</a>
-        </nav>
-      </header>
-      <div class="lead">
-        <img class="mark" src="/chalk-laptop.png" alt="" width="480" height="480" />
-        <h1>Keep science<br />human.</h1>
-        <p>Understand what a paper claims, and keep why.</p>
-        <a class="cta" href="/demo/">Try the demo</a>
-      </div>
-    </section>
+    <header class="bar">
+      <p class="wordmark">Blackboard</p>
+      <nav>
+        <a href="/data-room/">Data Room</a>
+        <a href="/demo/">Demo</a>
+        <a href="/app/">Workspace</a>
+      </nav>
+    </header>
 
-    <figure class="stage" id="stage">
-      <!-- biome-ignore lint/a11y/useMediaCaption: placeholder demo, no dialogue yet -->
-      <video id="demo" controls playsinline preload="metadata" src="/demo.mp4" aria-label="Demo"></video>
-      <figcaption>
-        <img src="/chalk-laptop.png" alt="" width="480" height="480" />
-        Demo
-      </figcaption>
-    </figure>
+    <main class="page">
+      <div class="lead">
+        <h1>Keep science human.</h1>
+        <div>
+          <p>Understand what a paper claims, and keep why.</p>
+          <a class="cta" href="/demo/">Try the demo</a>
+        </div>
+      </div>
+
+      <!-- The film is the page: one click plays it, one more fills the screen. -->
+      <figure class="film" id="film">
+        <video
+          id="video"
+          src="/media/blackboard-demo-v6.mp4"
+          poster="/media/blackboard-demo-v6.jpg"
+          preload="metadata"
+          playsinline
+          width="1920"
+          height="1080"
+          aria-label="Blackboard film"
+        >
+          <track kind="captions" src="/media/blackboard-demo-v6.vtt" srclang="en" label="English" />
+        </video>
+        <button class="play" id="play" type="button" aria-label="Play the film">
+          <span class="pill">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" /></svg>
+            Watch <span class="length">0:40</span>
+          </span>
+        </button>
+        <button class="expand" id="expand" type="button" aria-label="Watch full screen" title="Full screen (F)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+        </button>
+      </figure>
+    </main>
 
     <script src="/landing.js"></script>
   </body>

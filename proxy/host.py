@@ -7,6 +7,7 @@ This script never prints it.
 import json
 import mimetypes
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -43,9 +44,22 @@ def content_type(path: Path):
 def cache_control(path: Path):
     if path.suffix == ".html" or path.name in {"landing.css", "landing.js", "data-room.css", "data-room.js"}:
         return "no-cache"
-    if "/assets/" in path.as_posix():
+    # Media names carry their version (blackboard-demo-v6.mp4), so a new cut is a new key.
+    if "/assets/" in path.as_posix() or path.parent.name == "media":
         return "public, max-age=31536000, immutable"
     return "public, max-age=3600"
+
+
+def check_media(s3, dist: Path, prefix: str):
+    """Stop before publishing a landing page whose film is neither in dist/ nor already in the bucket."""
+    for name in re.findall(r'src="/(media/[^"]+)"', (dist / "index.html").read_text()):
+        if (dist / name).is_file():
+            continue
+        try:
+            s3.head_object(Bucket=BUCKET, Key=f"{prefix}{name}")
+        except ClientError:
+            sys.stderr.write(f"{name} is not in {dist} or the bucket: copy it to site/{name} and build again\n")
+            sys.exit(1)
 
 
 def ensure_bucket(s3, region):
@@ -441,10 +455,11 @@ def main():
         sys.stderr.write("need the built site directory and the lambda bundle\n")
         sys.exit(1)
     session = boto3.session.Session()
+    s3 = session.client("s3")
+    check_media(s3, dist, "preview/" if preview else "")
     secrets = session.client("secretsmanager")
     iam = session.client("iam")
     lambda_client = session.client("lambda")
-    s3 = session.client("s3")
     cf = session.client("cloudfront")
 
     # A later run can refresh the site without the key. The secret stays in Secrets Manager.
