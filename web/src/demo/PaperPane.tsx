@@ -1,14 +1,15 @@
 /**
  * The paper as published: the 2023 PDF drawn by pdf.js, page by page. Passages the chat has read are found in
  * each page's text and drawn over the canvas as highlights, in the tone of what the chat found. The pane
- * scrolls to the passage in focus: the newest one lit, or the one a source chip asked for.
+ * scrolls to the passage in focus: the newest one lit, or the one a source chip asked for. A lit passage
+ * that bears on a claim can be clicked, to say what the reader thinks it shows.
  */
 
 import { animate, motion, useReducedMotion } from "motion/react";
 import * as pdfjs from "pdfjs-dist";
 import PdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?worker&inline";
-import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { PAPER_URL, PASSAGES, type Tone } from "./a-lab/paper";
+import { memo, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { claimOf, PAPER_URL, PASSAGES, type Tone } from "./a-lab/paper";
 import { findPassage, type Rect, segmentRects, type TextItem } from "./anchors";
 
 const PAGE_WIDTH = 595;
@@ -84,7 +85,21 @@ function passageRects(loaded: Loaded | undefined) {
 
 export type Focus = { passage: string; nonce: number };
 
-export function PaperPane({ lit, focus: focused }: { lit: ReadonlyMap<string, Tone>; focus?: Focus }) {
+export function PaperPane({
+  lit,
+  focus: focused,
+  yours,
+  onPick,
+  children,
+}: {
+  lit: ReadonlyMap<string, Tone>;
+  focus?: Focus;
+  /** Claims the reader has edited. The passage each one cites carries a mark. */
+  yours?: ReadonlySet<string>;
+  onPick?: (passage: string) => void;
+  /** Floats over the pane, as the editor a pick opens. */
+  children?: ReactNode;
+}) {
   const { loaded, error } = usePdf();
   const scroller = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -183,6 +198,8 @@ export function PaperPane({ lit, focus: focused }: { lit: ReadonlyMap<string, To
                         scale={scale}
                         tone={lit.get(item.id)}
                         current={focus === item.id}
+                        yours={claimOf(item.id)?.passage === item.id && yours?.has(claimOf(item.id)?.id ?? "")}
+                        onPick={onPick}
                       />
                     ) : null;
                   })}
@@ -190,6 +207,7 @@ export function PaperPane({ lit, focus: focused }: { lit: ReadonlyMap<string, To
               ))
           : null}
       </div>
+      {children}
     </div>
   );
 }
@@ -257,12 +275,16 @@ function Passage({
   scale,
   tone,
   current,
+  yours,
+  onPick,
 }: {
   id: string;
   rects: Rect[];
   scale: number;
   tone?: Tone;
   current: boolean;
+  yours?: boolean;
+  onPick?: (passage: string) => void;
 }) {
   const reduced = useReducedMotion();
   const box = rects.reduce(
@@ -274,18 +296,30 @@ function Passage({
     }),
     { x: Number.POSITIVE_INFINITY, y: Number.POSITIVE_INFINITY, r: 0, b: 0 },
   );
+  const place = {
+    left: box.x * scale,
+    top: box.y * scale,
+    width: (box.r - box.x) * scale,
+    height: (box.b - box.y) * scale,
+  };
+  const claim = tone && onPick ? claimOf(id) : undefined;
   return (
     <>
-      <div
-        className="bb-anchor"
-        data-passage={id}
-        style={{
-          left: box.x * scale,
-          top: box.y * scale,
-          width: (box.r - box.x) * scale,
-          height: (box.b - box.y) * scale,
-        }}
-      />
+      {claim && onPick ? (
+        <button
+          type="button"
+          className="bb-anchor is-pickable"
+          data-passage={id}
+          style={place}
+          aria-label={`Your read of ${claim.id.toUpperCase()}`}
+          title={`Edit ${claim.id.toUpperCase()} or add a note`}
+          onClick={() => onPick(id)}
+        >
+          {yours ? <span className="bb-yours-mark">You</span> : null}
+        </button>
+      ) : (
+        <div className="bb-anchor" data-passage={id} style={place} />
+      )}
       {tone ? (
         <div className={`bb-highlight tone-${tone}${current ? " is-current" : ""}`}>
           {rects.map((rect, index) => (

@@ -614,3 +614,168 @@
     display: none;
   }
 }
+
+/* The reader's read: an edit beside Blackboard's verdict, never in place of it. */
+.bb-claim-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.bb-edit-button,
+.bb-edit-reset {
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.bb-edit-reset {
+  margin-right: auto;
+}
+.bb-edit-button:hover,
+.bb-edit-reset:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.bb-claim.is-yours .bb-claim-id {
+  box-shadow:
+    0 0 0 2px var(--canvas),
+    0 0 0 3.5px var(--text);
+}
+.bb-was {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.bb-your-note {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--bb-read);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.bb-you {
+  margin-right: 8px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--selected);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+}
+.bb-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bb-edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.bb-edit-label {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.bb-edit-field textarea,
+.bb-edit-field input {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--canvas);
+  color: var(--text);
+  font-family: var(--bb-read);
+  font-size: 14.5px;
+  line-height: 1.4;
+  resize: none;
+}
+.bb-edit-field textarea:focus,
+.bb-edit-field input:focus {
+  border-color: var(--text-2);
+  outline: none;
+}
+.bb-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.bb-pane-button.bb-save {
+  background: var(--text);
+  color: var(--canvas);
+}
+.bb-pane-button.bb-save:hover {
+  background: var(--text);
+  color: var(--canvas);
+  opacity: 0.88;
+}
+
+/* On the paper: a lit passage takes a click, and the editor docks to the foot of the pane. */
+.bb-anchor.is-pickable {
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.bb-anchor.is-pickable:hover,
+.bb-anchor.is-pickable:focus-visible {
+  outline: 1.5px solid rgba(0, 0, 0, 0.55);
+  outline-offset: 2px;
+}
+.bb-yours-mark {
+  position: absolute;
+  top: -9px;
+  right: -6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #1a1a1a;
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.bb-pick {
+  position: absolute;
+  z-index: 4;
+  right: 16px;
+  bottom: 14px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--raised);
+  box-shadow:
+    inset 3px 0 0 var(--tone),
+    0 12px 32px rgba(0, 0, 0, 0.35);
+}
+.bb-pick-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bb-pick-where {
+  flex: 1;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.bb-mini-node.kind-claim circle.bb-mini-ring {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+.bb-graph-card .bb-your-note {
+  margin-bottom: 6px;
+}

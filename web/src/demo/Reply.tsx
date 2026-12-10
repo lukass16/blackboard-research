@@ -5,8 +5,10 @@
 
 import { type Card, WORKSPACE_URL } from "./a-lab/conversation";
 import { C1, C2, C2_CHECKS, LAB, OPPOSITE, passage, type Tone } from "./a-lab/paper";
+import { ClaimEditor, YourRead } from "./ClaimEdit";
 import { sourceProps } from "./Connectors";
 import { MiniGraph } from "./MiniGraph";
+import { useEdits } from "./yours";
 
 export type Show = (passage: string) => void;
 
@@ -56,17 +58,36 @@ function ClaimRow({
   onShow: Show;
   children?: React.ReactNode;
 }) {
+  const { reads, editing, edit } = useEdits();
+  const mine = reads[claim.id];
+  const open = editing?.claim === claim.id && editing.where === uid;
   return (
-    <div className={`bb-claim tone-${tone}`}>
+    <div className={`bb-claim tone-${tone}${mine ? " is-yours" : ""}`}>
       <div className="bb-claim-top">
         <span className="bb-claim-id">{claim.id.toUpperCase()}</span>
-        <span className="bb-claim-text">{claim.text}</span>
+        <span className="bb-claim-text">{mine?.text ?? claim.text}</span>
         <span className="bb-badge">{STATUS_WORD[tone === "fail" ? "fail" : "partial"]}</span>
       </div>
-      <div className="bb-claim-foot">
-        <span className="bb-claim-type">{claim.type}</span>
-        <Source id={`${uid}-${claim.id}`} passageId={claim.passage} tone={tone} onShow={onShow} />
-      </div>
+      {open ? (
+        <ClaimEditor claim={claim} onDone={() => edit()} />
+      ) : (
+        <>
+          <YourRead claim={claim} />
+          <div className="bb-claim-foot">
+            <span className="bb-claim-type">{claim.type}</span>
+            <span className="bb-claim-tools">
+              <button
+                type="button"
+                className="bb-edit-button"
+                onClick={() => edit({ claim: claim.id, where: uid })}
+              >
+                {mine ? "Edit your read" : "Edit claim"}
+              </button>
+              <Source id={`${uid}-${claim.id}`} passageId={claim.passage} tone={tone} onShow={onShow} />
+            </span>
+          </div>
+        </>
+      )}
       {children}
     </div>
   );

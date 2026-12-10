@@ -54,7 +54,10 @@ test("agent rows do not show the addressee hover hint", () => {
   const html = renderToStaticMarkup(
     <PlanLoginProvider core={offlineCore}>
       <AgentsPane
-        members={[{ name: "echo", role: "Echo", harness: "claude-code", color: "#fff", coordinator: true }]}
+        members={[
+          { name: "echo", role: "Echo", harness: "claude-code", color: "#fff", coordinator: true },
+          { name: "mirror", role: "Echo", harness: "claude-code", color: "#eee", coordinator: false },
+        ]}
         focusedAgent="echo"
         trace={[]}
         onSelectAgent={() => {}}
@@ -64,6 +67,26 @@ test("agent rows do not show the addressee hover hint", () => {
   );
   assert.equal(html.includes("Click to message"), false);
   assert.match(html, /aria-label="Select agent echo"/);
+});
+
+test("one agent leaves the pane to the window launcher: no search, no list to pick from", () => {
+  const offlineCore = { call: async () => [], on: () => () => {} } as Core;
+  const html = renderToStaticMarkup(
+    <PlanLoginProvider core={offlineCore}>
+      <AgentsPane
+        members={[{ name: "Blackboard", role: "Lead", harness: "claude-code", color: "#fff", coordinator: true }]}
+        focusedAgent="Blackboard"
+        trace={[]}
+        onSelectAgent={() => {}}
+        onEditAgents={() => {}}
+        launcher={<button type="button">Open window</button>}
+      />
+    </PlanLoginProvider>,
+  );
+  assert.match(html, /Open window/);
+  assert.equal(html.includes("Search agents"), false);
+  assert.equal(html.includes("Select agent Blackboard"), false);
+  assert.equal(html.includes("Edit agents"), false);
 });
 
 test("the agents header offers a new agent, and six agents do not block it", () => {

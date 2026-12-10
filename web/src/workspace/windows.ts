@@ -78,15 +78,15 @@ export const isExperimentalKind = (kind: WindowKind) => KINDS[kind].experimental
 export const isWindowKind = (kind: string): kind is WindowKind => kind in KINDS;
 
 /**
- * Shell, diff, run logs, and the project window are a code workspace. This site is a chat, so the
- * launcher and `openWindow` leave them out. The views stay in the code for the kinds a saved layout might name.
+ * Shell, diff, run logs, and the project window are a code workspace, and the agent graph draws a team. This
+ * site is a chat with one agent, so the launcher and `openWindow` leave them out. The views stay in the code for the kinds a saved layout might name.
  */
-const HIDDEN_KINDS = new Set<WindowKind>(["terminal", "diff", "runs", "runLog", "project"]);
+const HIDDEN_KINDS = new Set<WindowKind>(["terminal", "diff", "runs", "runLog", "project", "agents"]);
 
 export const isHiddenKind = (kind: WindowKind) => HIDDEN_KINDS.has(kind);
 
 /** The windows the launcher lists, in order. Experimental ones appear only when that pref is on. */
-const TOGGLES: WindowParams[] = [{ kind: "agents" }, { kind: "knowledge" }, { kind: "artefact" }];
+const TOGGLES: WindowParams[] = [{ kind: "knowledge" }, { kind: "artefact" }];
 
 export const windowAbout = (kind: WindowKind) => KINDS[kind].about;
 
@@ -95,12 +95,6 @@ export const MORE_WINDOWS: readonly WindowKind[] = [];
 
 export const toggleWindows = (experimental: boolean) =>
   TOGGLES.filter(({ kind }) => !isHiddenKind(kind) && (experimental || !KINDS[kind].experimental));
-
-/** First-time right sidebar: the agent graph. A saved layout replaces this. */
-const DEFAULT_LAYOUT: WindowParams[] = [{ kind: "agents" }];
-
-export const defaultLayoutWindows = (experimental: boolean) =>
-  DEFAULT_LAYOUT.filter(({ kind }) => experimental || !isExperimentalKind(kind));
 
 const basename = (path: string) => path.split("/").pop() ?? path;
 

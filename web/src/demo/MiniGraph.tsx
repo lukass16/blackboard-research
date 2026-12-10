@@ -1,7 +1,10 @@
 /**
  * The two claims and their nearest neighbours in the lab's library, small enough to sit in a reply.
- * Each link is drawn in its kind's line, and the legend under it names the kinds.
+ * Each link is drawn in its kind's line, and the legend under it names the kinds. A claim the reader edited
+ * wears a ring, and their note joins the graph as a node of its own.
  */
+
+import { useEdits } from "./yours";
 
 type MiniNode = {
   id: string;
@@ -42,13 +45,27 @@ const LEGEND: { kind: Kind; label: string; verb: string }[] = [
   { kind: "depend", label: "Depends on", verb: "depends on" },
 ];
 
-const at = (id: string) => NODES.find((node) => node.id === id) as MiniNode;
+/** Where each claim's note sits: beside it, clear of the other links. */
+const NOTE_AT: Record<string, { x: number; y: number }> = { c1: { x: 66, y: 112 }, c2: { x: 338, y: 112 } };
 
 export function MiniGraph() {
+  const { reads } = useEdits();
+  const notes = Object.entries(NOTE_AT).flatMap(([claim, spot]) => {
+    const note = reads[claim]?.note;
+    return note
+      ? [{ node: { id: `note-${claim}`, label: "Your note", ...spot, kind: "lab" as const }, claim, note }]
+      : [];
+  });
+  const nodes: MiniNode[] = [...NODES, ...notes.map((item) => item.node)];
+  const edges = [
+    ...EDGES,
+    ...notes.map((item) => ({ from: item.node.id, to: item.claim, kind: "qualify" as const })),
+  ];
+  const at = (id: string) => nodes.find((node) => node.id === id) as MiniNode;
   return (
     <figure className="bb-graph-card">
       <svg className="bb-mini" viewBox="0 0 400 236" role="img" aria-label="How C1 and C2 connect">
-        {EDGES.map((edge) => {
+        {edges.map((edge) => {
           const a = at(edge.from);
           const b = at(edge.to);
           const verb = LEGEND.find((item) => item.kind === edge.kind)?.verb;
@@ -62,13 +79,15 @@ export function MiniGraph() {
             </path>
           );
         })}
-        {NODES.map((node) => {
+        {nodes.map((node) => {
           const claim = node.kind === "claim";
+          const mine = claim ? reads[node.id] : undefined;
           return (
             <g
               key={node.id}
               className={`bb-mini-node kind-${node.kind}${node.tone ? ` tone-${node.tone}` : ""}`}
             >
+              {mine ? <circle className="bb-mini-ring" cx={node.x} cy={node.y} r={21} /> : null}
               <circle cx={node.x} cy={node.y} r={claim ? 16 : 6} />
               <text
                 x={node.x}
@@ -82,6 +101,12 @@ export function MiniGraph() {
         })}
       </svg>
       <figcaption>
+        {notes.map((item) => (
+          <p key={item.claim} className="bb-your-note">
+            <span className="bb-you">You on {item.claim.toUpperCase()}</span>
+            {item.note}
+          </p>
+        ))}
         <ul className="bb-legend">
           {LEGEND.map((item) => (
             <li key={item.kind}>

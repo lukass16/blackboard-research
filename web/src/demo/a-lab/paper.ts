@@ -159,3 +159,17 @@ export const LAB = {
   member: "You",
   note: "XRD alone cannot show a phase is new.",
 };
+
+/** The claim each passage bears on, and the tone Blackboard gave it. The title and abstract hold both. */
+const CLAIM_OF: Record<string, DemoClaim> = {
+  made: C1,
+  xrd: C1,
+  new: C2,
+  simulated: C2,
+  rietveld: C2,
+  code: C2,
+};
+
+export const claimOf = (passageId: string): DemoClaim | undefined => CLAIM_OF[passageId];
+
+export const claimTone = (claim: DemoClaim): Tone => (claim === C2 ? "fail" : "partial");

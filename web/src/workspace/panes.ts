@@ -2,7 +2,7 @@
 // one pane, and this says which area holds it. The Channel is fixed in the centre. Pure (no React, no localStorage), so the rules are
 // unit-tested on their own. Panes never move by dragging (only their boundaries do); every move is one of
 // the functions below.
-import { defaultLayoutWindows, isWindowKind, type WindowParams, windowId, windowLabel } from "./windows";
+import { isWindowKind, type WindowParams, windowId, windowLabel } from "./windows";
 
 /** A built-in pane id, or the `windowId` of a tool (`terminal`, `file:a.md`…). */
 export type PaneId = string;
@@ -73,12 +73,11 @@ const make = (id: PaneId, area: Area, params?: WindowParams): PaneState => ({
   params,
 });
 
-/** Today's layout: agents and threads on the left, the channel in the centre, project and agent graph right. */
+/** Today's layout: agents and threads on the left, the channel in the centre. The paper opens on the right. */
 export const DEFAULT_PANES: PaneLayout = [
   make("roster", "left"),
   make("threads", "left"),
   make("chat", "main"),
-  ...defaultLayoutWindows(false).map((params) => make(windowId(params), "right", params)),
 ];
 
 /** First open: the left sidebar is expanded, the channel is in the centre, and the right column is empty. */

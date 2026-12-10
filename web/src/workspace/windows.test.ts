@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   closeViewerTab,
-  defaultLayoutWindows,
   isExperimentalKind,
   isHiddenKind,
   openViewerTab,
@@ -30,11 +29,11 @@ test("labels: file name, changes target, or the title a caller supplied", () => 
   assert.equal(windowLabel({ kind: "runLog", id: "r1" }), "Run");
 });
 
-test("the window launcher is the chat workspace, and the shell and run logs stay out", () => {
+test("the window launcher is the chat workspace, and the shell, run logs and agent graph stay out", () => {
   const kinds = (experimental: boolean) => toggleWindows(experimental).map(({ kind }) => kind);
-  assert.deepEqual(kinds(false), ["agents", "knowledge", "artefact"]);
-  assert.deepEqual(kinds(true), ["agents", "knowledge", "artefact"]);
-  for (const kind of ["terminal", "diff", "runs", "runLog", "project"] as const)
+  assert.deepEqual(kinds(false), ["knowledge", "artefact"]);
+  assert.deepEqual(kinds(true), ["knowledge", "artefact"]);
+  for (const kind of ["terminal", "diff", "runs", "runLog", "project", "agents"] as const)
     assert.equal(isHiddenKind(kind), true);
 });
 
@@ -60,13 +59,6 @@ test("the viewer is one window, titled Artefacts whatever it shows", () => {
     "artefact",
   );
   assert.equal(windowLabel({ kind: "artefact" }), "Artefacts");
-});
-
-test("the default right sidebar is the agent graph", () => {
-  assert.deepEqual(
-    defaultLayoutWindows(false).map(({ kind }) => kind),
-    ["agents"],
-  );
 });
 
 test("artefacts and PDFs share one viewer: a new file adds a tab, an open one only switches to it", () => {

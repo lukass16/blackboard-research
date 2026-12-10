@@ -460,7 +460,9 @@ export function Composer({
   const threadRecipients = thread ? mentionNames(command, members) : [];
   // The mode control follows the first selected agent.
   const modeAgent = selectedNames[0];
-  const tags = addresseeTags(selectedNames, members);
+  // One agent hears every line, so there is nobody to pick and no chip to show.
+  const solo = !thread && members.length === 1 ? members[0].name : undefined;
+  const tags = solo ? [] : addresseeTags(selectedNames, members);
   // Same names the send will route. The chip row and each `to @` label have to agree.
   const recipientNames = tags.flatMap((tag) => (tag.kind === "member" ? [tag.name] : tag.names));
   const recipients = recipientNames.length > 0 ? recipientsLabel(recipientNames) : undefined;
@@ -628,7 +630,11 @@ export function Composer({
               ? hideControls
                 ? "Steer this thread"
                 : "Steer this thread (@ to mention)"
-              : composerPlaceholder(noAgent, hideControls, quoteHint)
+              : solo
+                ? hideControls
+                  ? `Message ${solo}`
+                  : `Message ${solo} · ${quoteHint}`
+                : composerPlaceholder(noAgent, hideControls, quoteHint)
           }
           title={hideControls && !noAgent ? quoteHint : undefined}
           aria-label="Message"

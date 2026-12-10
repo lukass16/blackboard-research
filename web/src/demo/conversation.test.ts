@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ANSWERS, intentOf, SUGGESTIONS } from "./a-lab/conversation";
-import { PASSAGES } from "./a-lab/paper";
+import { C1, C2, claimOf, PASSAGES } from "./a-lab/paper";
 import { atBottom } from "./follow";
+import { saveRead } from "./yours";
 
 test("the first message always reads the paper", () => {
   assert.equal(intentOf("hello", false), "read");
@@ -30,4 +31,20 @@ test("the chat follows new content only while the reader is at the end", () => {
   assert.equal(atBottom({ scrollHeight: 1000, scrollTop: 600, clientHeight: 400 }), true);
   assert.equal(atBottom({ scrollHeight: 1000, scrollTop: 570, clientHeight: 400 }), true);
   assert.equal(atBottom({ scrollHeight: 1000, scrollTop: 300, clientHeight: 400 }), false);
+});
+
+test("a passage that bears on a claim opens that claim; the title and abstract bear on both", () => {
+  assert.equal(claimOf(C1.passage), C1);
+  assert.equal(claimOf(C2.passage), C2);
+  assert.equal(claimOf("simulated"), C2);
+  assert.equal(claimOf("title"), undefined);
+  assert.equal(claimOf("headline"), undefined);
+});
+
+test("the reader's read keeps only what differs from Blackboard's", () => {
+  const edited = saveRead({}, "c2", C2.text, "  The targets  were known. ", "");
+  assert.deepEqual(edited, { c2: { text: "The targets were known." } });
+  const noted = saveRead(edited, "c1", C1.text, C1.text, "Check the 2026 correction");
+  assert.deepEqual(noted.c1, { note: "Check the 2026 correction" });
+  assert.deepEqual(saveRead(noted, "c2", C2.text, C2.text, " "), { c1: noted.c1 });
 });

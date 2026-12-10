@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { DEFAULT_PANES, type PaneLayout, toggleMinimized, zoomPane } from "../workspace/panes";
+import { DEFAULT_PANES, openPane, type PaneLayout, toggleMinimized, zoomPane } from "../workspace/panes";
 import { PaneFrame } from "./PaneFrame";
+
+const LAYOUT = openPane(DEFAULT_PANES, "artefact", { kind: "artefact" });
 
 // The server renderer has no DOM, so stub elements stand in for the pane's host and header slot.
 const stub = {} as HTMLElement;
-const render = (id: string, layout: PaneLayout = DEFAULT_PANES, maximized = false) =>
+const render = (id: string, layout: PaneLayout = LAYOUT, maximized = false) =>
   renderToStaticMarkup(
     <PaneFrame
       pane={layout.find((item) => item.id === id) as never}
@@ -22,19 +24,19 @@ const render = (id: string, layout: PaneLayout = DEFAULT_PANES, maximized = fals
   );
 
 test("a pane's header has a title, its own controls, fill-the-window and the actions menu", () => {
-  const html = render("agents");
-  assert.match(html, /class="pane-title">Agent graph</);
+  const html = render("artefact");
+  assert.match(html, /class="pane-title">Artefacts</);
   assert.match(html, /own-control/);
-  assert.match(html, /aria-label="Fill the window with Agent graph"/);
-  assert.match(html, /aria-label="Agent graph actions"/);
+  assert.match(html, /aria-label="Fill the window with Artefacts"/);
+  assert.match(html, /aria-label="Artefacts actions"/);
   assert.match(html, /class="pane-body"/);
   assert.equal(html.match(/<header/g)?.length, 1);
 });
 
 test("a tool pane is titled by its window label and has a close button", () => {
-  const html = render("agents");
-  assert.match(html, /class="pane-title">Agent graph</);
-  assert.match(html, /aria-label="Close Agent graph"/);
+  const html = render("artefact");
+  assert.match(html, /class="pane-title">Artefacts</);
+  assert.match(html, /aria-label="Close Artefacts"/);
 });
 
 test("the Channel and the sidebar sections have no close button", () => {
@@ -47,9 +49,9 @@ test("the Channel and the sidebar sections have no close button", () => {
 });
 
 test("a zoomed pane scales its body only", () => {
-  const html = render("agents", zoomPane(DEFAULT_PANES, "agents", 1.5));
+  const html = render("artefact", zoomPane(LAYOUT, "artefact", 1.5));
   assert.match(html, /class="pane-body" style="zoom:1.5"/);
-  assert.match(render("agents"), /class="pane-body">/);
+  assert.match(render("artefact"), /class="pane-body">/);
 });
 
 test("the sidebar sections carry no pane controls: no fill-the-window, actions menu or close", () => {
@@ -65,13 +67,13 @@ test("the sidebar sections carry no pane controls: no fill-the-window, actions m
 });
 
 test("a filling pane offers restore", () => {
-  assert.match(render("agents", DEFAULT_PANES, true), /aria-label="Restore Agent graph to the layout"/);
+  assert.match(render("artefact", LAYOUT, true), /aria-label="Restore Artefacts to the layout"/);
   assert.match(render("chat"), /aria-label="Fill the window with Channel"/);
 });
 
 test("a minimized pane is its header alone", () => {
-  const html = render("agents", toggleMinimized(DEFAULT_PANES, "agents"));
-  assert.match(html, /aria-label="Restore Agent graph"/);
+  const html = render("artefact", toggleMinimized(LAYOUT, "artefact"));
+  assert.match(html, /aria-label="Restore Artefacts"/);
   assert.equal(html.includes("pane-body"), false);
   assert.equal(html.includes("own-control"), false);
 });
@@ -91,10 +93,10 @@ test("a foldable pane's title folds it to its header and unfolds it again", () =
       />,
     );
   assert.match(
-    foldable(DEFAULT_PANES),
+    foldable(LAYOUT),
     /<button type="button" class="pane-title section-toggle" aria-expanded="true">.*Threads<\/button>/,
   );
-  const folded = foldable(toggleMinimized(DEFAULT_PANES, "threads"));
+  const folded = foldable(toggleMinimized(LAYOUT, "threads"));
   assert.match(folded, /aria-expanded="false">.*Threads<\/button>/);
   assert.equal(folded.includes('class="pane-body"'), false);
 });

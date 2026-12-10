@@ -58,7 +58,10 @@ export function ProjectsButton({ onProjects, shortcut }: { onProjects: () => voi
 /** Lowercased search text. One query filters both the Agents and the Files panes. */
 const toNeedle = (query: string) => query.trim().toLowerCase();
 
-/** Body of the Agents pane: the window launcher, the search box, then the channel's agents (one shared conversation). */
+/**
+ * Body of the Agents pane: the window launcher, the search box, then the channel's agents (one shared conversation).
+ * With a single agent, only the launcher.
+ */
 export function AgentsPane({
   projectId,
   members,
@@ -113,9 +116,13 @@ export function AgentsPane({
     setFold({ key, open: !open });
   };
 
+  const launcherRow = launcher ? <div className="sidebar-launcher-row">{launcher}</div> : null;
+  // One agent needs no list to pick it from: the pane keeps only the window launcher.
+  if (members.length === 1) return <div className="sidebar-pane">{launcherRow}</div>;
+
   return (
     <div className="sidebar-pane">
-      {launcher ? <div className="sidebar-launcher-row">{launcher}</div> : null}
+      {launcherRow}
       <div className="sidebar-search-row">
         <label className="sidebar-search">
           <Icon name="search" size={14} />
