@@ -72,6 +72,11 @@ a:focus-visible {
   padding: 28px 8vw 0;
 }
 
+.bar nav {
+  display: flex;
+  gap: 24px;
+}
+
 .wordmark {
   margin: 0;
   font-family: "Lora", Georgia, "Iowan Old Style", Palatino, "Times New Roman", serif;

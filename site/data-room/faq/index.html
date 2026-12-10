@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blackboard · FAQ</title>
+    <meta name="description" content="Blackboard FAQ: product, business, and competition." />
+    <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Lora-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/data-room/data-room.css" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="/"><img src="/data-room/wordmark.png" alt="Blackboard" width="1024" height="472" /></a>
+      <span class="print-title">FAQ</span>
+      <nav>
+        <a href="/data-room/">Data Room</a>
+        <button class="pdf" type="button">Download as PDF</button>
+      </nav>
+    </header>
+
+    <main class="post">
+      <ul class="tags">
+        <li><a href="/data-room/executive-summary/">Executive Summary</a></li>
+        <li><a href="/data-room/faq/" aria-current="page">FAQ</a></li>
+        <li><a href="/data-room/team/">Team Bio</a></li>
+      </ul>
+
+      <h1>FAQ</h1>
+
+      <h2>Product</h2>
+
+      <h3>Why not just use Claude?</h3>
+      <p>
+        Claude is a tool for productivity. Blackboard is a tool for understanding. It is research-specialized, not only
+        in the data that we use to train our models, but also in its interface. Increasingly, research trends point to
+        a much more "productive" future in volume but not in content and human understanding. In fact, we believe it is
+        because of intrinsic deficiencies in Claude and similar models that this is even the case. Blackboard,
+        conversely, aims to slow a researcher down and to think, ask questions. Before sycophantically agreeing with a
+        claim or a paper, we aim to apply rubric-based analysis of a paper using proprietary models. On a practical
+        level, we also plan to leverage our associative memory-based knowledge infrastructure to serve labs by
+        explicitly making their knowledge the baseline against which all content gets validated.
+      </p>
+
+      <h3>Why use AI? Isn't the whole point to make science human?</h3>
+      <p>
+        In this case, we have to fight fire with fire. Given the sheer amount of information generated at any given
+        time from labs and automated research systems, the only system that could process all of this would have to be
+        AI-driven. An interesting example of this could be the Hugging Face incident. When METR, the independent
+        third-party reviewer, analyzed the incident, they were forced to use AI to understand what actually happened.
+        Firstly, because of the sheer amount of information. Secondly, because some messages from the agents were at a
+        cryptographic level of complexity and really could only be understood by a system that "speaks the same
+        language". If autoresearch really is the future, it might not happen in English.
+      </p>
+
+      <h3>How do you know the AI's critiques are right?</h3>
+      <p>
+        We'll interview 15–20 academic researchers to refine our rubric for evaluating claims and identify what
+        information researchers need to see about each claim. Then we'll run a blind evaluation on 50+ papers.
+        Researchers will grade critiques from Blackboard, a well-prompted general-purpose AI model, Elicit, and
+        Consensus without knowing which tool produced each one. We'll count how many real issues each tool catches or
+        misses, and how often it flags an issue that isn't there.
+      </p>
+
+      <h3>What if it invents criticism?</h3>
+      <p>
+        Every flag points to the sentence it's about, and a person accepts or rejects it. Invented criticism is one of
+        the three things the benchmark counts.
+      </p>
+
+      <h2>Business</h2>
+
+      <h3>Who pays?</h3>
+      <p>
+        We have different payment plans, quite analogously to how other knowledge-work subscriptions work. We serve
+        both casual individual users (students, professionals, etc.) and higher-end consumers. We also offer
+        entry-level team plans, though likely a large part of our revenue will come from large enterprise plans.
+      </p>
+
+      <h3>Why would a lab switch from Slack?</h3>
+      <p>
+        They don't need to! Blackboard automation can pull papers automatically from the channel and add them to the
+        shared knowledge base. In fact, we plan to create a Slack integrator that allows us to work with the knowledge
+        base from there.
+      </p>
+
+      <h3>Is $50 a month and 80% margin real?</h3>
+      <p>
+        It's a design target we still have to measure. Small local models do the critiques, and claims are stored as
+        graph nodes so we don't re-read whole papers.
+      </p>
+
+      <h2>Competition</h2>
+
+      <h3>What stops Elicit or Consensus from adding this?</h3>
+      <p>
+        While they could build a similar interface, the harder part is earning the data behind it. Expert-graded
+        critiques help us learn which weaknesses are worth flagging. As labs use Blackboard, each builds a history of
+        the claims it questioned, why it questioned them, and what evidence changed its mind. A competitor could draw
+        the same map, but it would still need researchers to fill it in. As more use accumulates, it becomes harder to
+        replicate the research judgments of every lab.
+      </p>
+
+      <h3>Why you two?</h3>
+      <p>
+        Claire brings research experience in biology, psychology, and economics, product experience at Amex, and
+        operations experience at Abbott. Lukass brings experience in computational physics and in AI training,
+        infrastructure, and data at a YC company.
+      </p>
+      <p>
+        As undergraduates working across fields, we designed Blackboard around how we read and make sense of papers
+        ourselves. The claim map draws on Lukass's own reading habits and on Claire's background in cognitive science,
+        particularly associative memory, the idea that one concept can bring another to mind. A researcher can follow a
+        claim to the figure behind it, the question it raised in journal club, and the later finding that changed the
+        lab's view.
+      </p>
+    </main>
+
+    <script src="/data-room/data-room.js"></script>
+  </body>
+</html>

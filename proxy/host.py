@@ -41,7 +41,7 @@ def content_type(path: Path):
 
 
 def cache_control(path: Path):
-    if path.suffix == ".html" or path.name in {"landing.css", "landing.js"}:
+    if path.suffix == ".html" or path.name in {"landing.css", "landing.js", "data-room.css", "data-room.js"}:
         return "no-cache"
     if "/assets/" in path.as_posix():
         return "public, max-age=31536000, immutable"
@@ -136,6 +136,7 @@ def find_distribution(cf):
 def viewer_function(cf):
     # The custom domains keep the objects at the bucket root. The default hostname is the preview:
     # its pages live under preview/, and chat on that host asks the model to write artefacts.
+    # The S3 origin has no index documents, so a folder URL like /data-room/ maps to its index.html.
     code = """
 function handler(event) {
   var request = event.request;
@@ -146,6 +147,10 @@ function handler(event) {
   if (uri === "/chat" || uri === "/paper") return request;
   if (uri === "/app" || uri === "/app/") uri = "/app/index.html";
   else if (uri.indexOf("/app/") === 0 && uri.indexOf(".") === -1) uri = "/app/index.html";
+  else if (uri.charAt(uri.length - 1) === "/") uri += "index.html";
+  else if (uri.lastIndexOf(".") < uri.lastIndexOf("/")) {
+    return { statusCode: 301, statusDescription: "Moved Permanently", headers: { location: { value: uri + "/" } } };
+  }
   if (preview) {
     if (uri === "/" || uri === "/index.html") uri = "/preview/index.html";
     else if (uri.indexOf("/preview/") !== 0) uri = "/preview" + uri;
