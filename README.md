@@ -18,6 +18,6 @@ pnpm preview
 
 ## Publish
 
-`pnpm build` writes `dist/`. `dist/index.html` is the landing page and `dist/app/` is the workspace. `python3 proxy/host.py --preview dist /tmp/blackboard-chat/index.js` uploads that directory under `preview/` and leaves the custom-domain DNS and bucket root alone. It reads `OPENROUTER_API_KEY` from the environment only when that variable is set, and otherwise leaves the key already in Secrets Manager. The workflow on `main` only checks that the site builds.
+`pnpm build` writes `dist/`. `dist/index.html` is the landing page and `dist/app/` is the workspace. `python3 proxy/host.py --preview dist /tmp/blackboard-chat/index.js` uploads that directory under `preview/` and leaves the custom-domain DNS and bucket root alone. Without `--preview`, the same command uploads to the bucket root, which `blackboard-research.com` and `www` serve, and invalidates `/*`. It reads `OPENROUTER_API_KEY` from the environment only when that variable is set, and otherwise leaves the key already in Secrets Manager. The workflow on `main` only checks that the site builds; publishing is a manual run.
 
-The live host is `https://d22dnii0gwn9hn.cloudfront.net` until `blackboard-research.com` uses the Route 53 nameservers for this account.
+`https://d22dnii0gwn9hn.cloudfront.net` serves the preview.

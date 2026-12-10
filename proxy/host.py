@@ -453,8 +453,8 @@ def main():
     function_url = deploy.ensure_url(lambda_client).strip()
 
     s3_domain = ensure_bucket(s3, session.region_name)
-    # New pages go to the preview prefix. The custom domains keep the objects already at the bucket root.
-    count = upload_site(s3, dist, "preview/")
+    # The custom domains serve the bucket root. The CloudFront hostname serves preview/.
+    count = upload_site(s3, dist, "preview/" if preview else "")
     function_arn = viewer_function(cf)
 
     # Preview publish stops here: no DNS change, no bucket-root replace.
