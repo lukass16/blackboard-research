@@ -9,10 +9,12 @@ if (web.status !== 0) process.exit(web.status ?? 1);
 
 await rm("dist", { recursive: true, force: true });
 await mkdir("dist/fonts", { recursive: true });
-// Vite's site build is the workspace, served at /app/. The preview host's / is that same app:
-// its index points at /app/assets, which the preview rewrite serves from this directory.
+// The same split on both hosts: / is the landing page, /app/ is the workspace.
+// The preview upload stores this directory under preview/, and the host rewrite adds that prefix.
 await cp("web/dist-site", "dist/app", { recursive: true });
-await cp("web/dist-site/index.html", "dist/index.html");
+await cp("site/index.html", "dist/index.html");
+await cp("site/landing.css", "dist/landing.css");
+await cp("site/landing.js", "dist/landing.js");
 await cp("web/src/brand/chalk-laptop.png", "dist/chalk-laptop.png");
 await cp("web/src/theme/fonts/Geist-Variable.woff2", "dist/fonts/Geist-Variable.woff2");
 await cp("web/src/theme/fonts/Lora-Variable.woff2", "dist/fonts/Lora-Variable.woff2");

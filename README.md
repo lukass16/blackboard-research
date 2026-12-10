@@ -1,6 +1,6 @@
 # Blackboard
 
-The site for blackboard-research.com. On the preview host, `/` is the workspace: the channel, the agent view, and the file reader. The A-Lab link starts in the composer, and Enter plays that run with the paper's claims as highlights. `/app/` is the same workspace. The custom domain keeps the landing page already at the bucket root.
+The site for blackboard-research.com. `/` is the landing page. `/app/` is the workspace: the channel, the agent view, and the file reader. The A-Lab link starts in the composer, and Enter plays that run with the paper's claims as highlights. Back in the app returns to `/`. The preview host uses that same split.
 
 The workspace keeps the channel, agents, threads, and settings. The preview opens with the agent view beside the channel. The terminal, the changes view, and run logs stay out of the launcher.
 
@@ -18,6 +18,6 @@ pnpm preview
 
 ## Publish
 
-`pnpm build` writes `dist/`. The workspace is `dist/index.html` (the same app as `dist/app/`). `python3 proxy/host.py --preview dist /tmp/blackboard-chat/index.js` uploads that directory under `preview/` and leaves the custom-domain DNS and bucket root alone. It reads `OPENROUTER_API_KEY` from the environment only when that variable is set, and otherwise leaves the key already in Secrets Manager. The workflow on `main` only checks that the site builds.
+`pnpm build` writes `dist/`. `dist/index.html` is the landing page and `dist/app/` is the workspace. `python3 proxy/host.py --preview dist /tmp/blackboard-chat/index.js` uploads that directory under `preview/` and leaves the custom-domain DNS and bucket root alone. It reads `OPENROUTER_API_KEY` from the environment only when that variable is set, and otherwise leaves the key already in Secrets Manager. The workflow on `main` only checks that the site builds.
 
 The live host is `https://d22dnii0gwn9hn.cloudfront.net` until `blackboard-research.com` uses the Route 53 nameservers for this account.
