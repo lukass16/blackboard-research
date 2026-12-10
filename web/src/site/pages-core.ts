@@ -5,15 +5,20 @@ import type {
   ChannelMessage,
   GraphFile,
   GraphSummary,
+  InboundAttachment,
   Item,
   Methods,
   TraceEvent,
 } from "@lilac/core/protocol";
 import { GRAPH_TIMELINE_BINS, PROTOCOL_VERSION } from "@lilac/core/protocol";
+import type { ChatMessage } from "../claims/extract";
+import { readPaper } from "../claims/paper";
 import { PAPER_PATH, paperFor, seedSteps } from "../claims/play";
+import type { PdfRead } from "../claims/read-pdf";
 import { isSeedDraft, SEED_DRAFT, SEED_REPLY } from "../claims/seed";
 import type { Core } from "../core";
 import { CHAT_PROXY_URL } from "./chat-proxy";
+import { runPaper } from "./paper-run";
 import { isPublicHostname } from "./public-host";
 import { type ChatActions, graphSlug, type OpenedGraph, takeChatActions } from "./take-actions";
 import { isWrittenArtefact, takeProjectFiles } from "./take-files";
@@ -43,7 +48,12 @@ type PagesOptions = {
   /** Tests skip the waits. The browser reads the reduced-motion setting. */
   reduceMotion?: boolean;
   wait?: (ms: number) => Promise<void>;
+  /** Tests read a fixed paper. The browser reads the PDF with pdf.js. */
+  readPdf?: (bytes: Uint8Array) => Promise<PdfRead>;
 };
+
+/** The pause between claims lighting up on the paper. */
+const PAPER_BEAT_MS = 1600;
 
 type StoredFile = { body: string; modifiedAt: number };
 
@@ -80,11 +90,35 @@ function artefactEntry(path: string, html: string, modifiedAt: number): Artefact
   };
 }
 
-function encodeBase64(text: string) {
-  const bytes = new TextEncoder().encode(text);
+function bytesBase64(bytes: Uint8Array) {
   let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
+  for (let at = 0; at < bytes.length; at += 0x8000)
+    binary += String.fromCharCode(...bytes.subarray(at, at + 0x8000));
   return btoa(binary);
+}
+
+const encodeBase64 = (text: string) => bytesBase64(new TextEncoder().encode(text));
+
+function decodeBase64(base64: string) {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let at = 0; at < binary.length; at++) bytes[at] = binary.charCodeAt(at);
+  return bytes;
+}
+
+/** A paper and what it says, for the next question about it. Short enough for one backend message. */
+function paperContext(html: string) {
+  const paper = readPaper(html);
+  if (!paper?.pdf) return undefined;
+  const claims = paper.claims.map(
+    (claim) =>
+      `${claim.id.toUpperCase()} (${claim.locator}): ${claim.text} Passage: "${claim.excerpt}"${
+        claim.lab
+          ? ` The reader marked it ${claim.lab.action}${claim.lab.note ? `: ${claim.lab.note}` : ""}.`
+          : ""
+      }`,
+  );
+  return `The reader sent the paper "${paper.title}". Its claims:\n${claims.join("\n")}`.slice(0, 3900);
 }
 
 /** The A-Lab link, already in the composer on the public chat. A desktop core starts empty. */
@@ -104,6 +138,11 @@ export function createPagesCore(options: PagesOptions = {}): Core {
   const history: ChannelMessage[] = [];
   const trace: TraceEvent[] = [];
   const files = new Map<string, StoredFile>();
+  // PDFs the person sent. They stay in this tab: only their sentences go to the backend.
+  const uploads = new Map<string, Uint8Array>();
+  const readPdf =
+    options.readPdf ??
+    ((bytes: Uint8Array) => import("../claims/read-pdf").then((module) => module.readPdf(bytes)));
   type StoredRow = { id: string; title: string; url: string; note: string; added: string };
   type StoredGraph = { name: string; about: string; rows: StoredRow[] };
   const graphs = new Map<string, StoredGraph>();
@@ -289,7 +328,7 @@ export function createPagesCore(options: PagesOptions = {}): Core {
         },
       ];
     if (method === "artefacts/list") return listArtefacts();
-    if (method === "files/list") return { files: [...files.keys()], symlinks: [] };
+    if (method === "files/list") return { files: [...files.keys(), ...uploads.keys()], symlinks: [] };
     if (method === "artefacts/read") {
       const path = (params as { path?: string } | undefined)?.path ?? "";
       const file = files.get(path);
@@ -318,6 +357,11 @@ export function createPagesCore(options: PagesOptions = {}): Core {
     }
     if (method === "files/read") {
       const { path, maxBytes } = params as { path: string; maxBytes?: number };
+      const upload = uploads.get(path);
+      if (upload) {
+        if (maxBytes !== undefined && upload.byteLength > maxBytes) return { size: upload.byteLength };
+        return { size: upload.byteLength, base64: bytesBase64(upload) };
+      }
       const file = files.get(path);
       if (!file) throw new Error("That file is not in this chat.");
       const size = new TextEncoder().encode(file.body).byteLength;
@@ -352,22 +396,55 @@ export function createPagesCore(options: PagesOptions = {}): Core {
     }
     if (String(method).endsWith("/list")) return [];
     if (method === "channel/send") {
-      const text = (params as { text?: string } | undefined)?.text?.trim() ?? "";
-      if (!text) throw new Error("Send a message.");
+      const sent = (params ?? {}) as { text?: string; attachments?: InboundAttachment[] };
+      const uploaded = (sent.attachments ?? []).flatMap((item) => (item.kind === "bytes" ? [item] : []));
+      const pdf = uploaded.find((item) => /\.pdf$/i.test(item.name));
+      // The A-Lab link the box opens with is not a question about the paper the person sent.
+      const typed = sent.text?.trim() ?? "";
+      const text = pdf && isSeedDraft(typed) ? "" : typed;
+      if (uploaded.length > 0 && !pdf) throw new Error("Attach a PDF. Other files are not read here yet.");
+      if (!text && !pdf) throw new Error("Send a message.");
       if (!url) throw new Error("Chat is not configured.");
-      const prior = history
-        .filter((message) => message.kind === "say")
-        .slice(-15)
-        .map((message) => ({
-          role: message.from === "user" ? "user" : "assistant",
-          content: message.text,
-        }));
+      const context = [...files.values()].flatMap((file) => paperContext(file.body) ?? []).slice(-1);
+      const prior = [
+        ...context.map((content) => ({ role: "user", content })),
+        ...history
+          .filter((message) => message.kind === "say" && message.text.trim())
+          .slice(-15)
+          .map((message) => ({
+            role: message.from === "user" ? "user" : "assistant",
+            content: message.text,
+          })),
+      ];
       const id = crypto.randomUUID();
       const now = Date.now();
+      const paperBytes = pdf ? decodeBase64(pdf.base64) : undefined;
+      const pdfPath = pdf ? `papers/${pdf.name.split(/[\\/]/).pop()}` : undefined;
+      if (pdfPath && paperBytes) uploads.set(pdfPath, paperBytes);
       // The channel shows this line before the model answers. The reply is a second event.
       notify("channel/event", {
         kind: "message",
-        message: { id, from: "user", to: AGENT, kind: "say", text, time: now },
+        message: {
+          id,
+          from: "user",
+          to: AGENT,
+          kind: "say",
+          text,
+          time: now,
+          ...(pdf && pdfPath && paperBytes
+            ? {
+                attachments: [
+                  {
+                    name: pdf.name,
+                    bytes: paperBytes.byteLength,
+                    mime: "application/pdf",
+                    role: "pdf",
+                    path: pdfPath,
+                  },
+                ],
+              }
+            : {}),
+        },
       });
       notify("channel/event", { kind: "turn", agent: AGENT, working: true });
       // The thinking bubble is a prompt in the trace, the same signal a working agent sends.
@@ -408,6 +485,71 @@ export function createPagesCore(options: PagesOptions = {}): Core {
             },
           });
           return { id, files: [PAPER_PATH] };
+        }
+        if (pdf && pdfPath && paperBytes) {
+          const name = pdfPath.slice("papers/".length);
+          const path = `artefacts/${graphSlug(name.replace(/\.pdf$/i, "")) || "paper"}.html`;
+          // Each step is the working line until the next one starts, then it is done.
+          let open: string | undefined;
+          const update = (event: TraceEvent) => {
+            trace.push(event);
+            notify("trace/event", event);
+          };
+          const settle = () => {
+            if (!open) return;
+            update({
+              kind: "update",
+              agent: AGENT,
+              update: { sessionUpdate: "tool_call_update", toolCallId: open, status: "completed" },
+              seq: ++seq,
+              time: Date.now(),
+            });
+            open = undefined;
+          };
+          const step = (title: string) => {
+            settle();
+            open = `paper-${seq + 1}`;
+            update({
+              kind: "update",
+              agent: AGENT,
+              update: { sessionUpdate: "tool_call", toolCallId: open, title, status: "in_progress" },
+              seq: ++seq,
+              time: Date.now(),
+            });
+          };
+          const ask = async (messages: ChatMessage[]) => {
+            const answer = await fetchImpl(url, {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ task: "claims", messages }),
+            });
+            const payload = (await answer.json().catch(() => ({}))) as { text?: string; error?: string };
+            if (!answer.ok || !payload.text)
+              throw new Error(payload.error || "Blackboard could not read the paper");
+            return payload.text;
+          };
+          const read = await readPdf(paperBytes);
+          const result = await runPaper(
+            { name, pdf: pdfPath, read, question: text },
+            {
+              ask,
+              step,
+              current: () => files.get(path)?.body,
+              write: (html) => remember(path, html),
+              wait,
+              beat: reduceMotion ? 0 : PAPER_BEAT_MS,
+            },
+          ).finally(settle);
+          post({
+            id: crypto.randomUUID(),
+            from: AGENT,
+            to: "user",
+            kind: "say",
+            text: result.reply,
+            time: Date.now(),
+            paper: path,
+          });
+          return { id, files: [path] };
         }
         const response = await fetchImpl(url, {
           method: "POST",

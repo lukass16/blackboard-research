@@ -1,0 +1,276 @@
+/*
+ * A paper the person sent: its PDF with each claim lit in its tone, and the small claim graph under the
+ * reply. The tones and lines are the demo's: yellow a claim, amber partial and qualifies, red a fail and a
+ * conflict, green support, gray depends on.
+ */
+
+.paper-pdf,
+.claim-graph {
+  --claim-green: #1fe08a;
+  --claim-amber: #ff9f1c;
+  --claim-red: #ff4b4b;
+  --claim-gray: #8f8c84;
+}
+
+.paper-pdf {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+.paper-pdf-count {
+  position: absolute;
+  z-index: 3;
+  right: 18px;
+  bottom: 14px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--text-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.paper-pdf-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 24px 24px;
+}
+.paper-pdf-error {
+  color: var(--claim-red);
+}
+.paper-pdf-note {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.paper-pdf-page {
+  position: relative;
+  margin: 0 auto 18px;
+  border-radius: 4px;
+  background: #fff;
+  overflow: hidden;
+}
+.paper-pdf-page canvas {
+  display: block;
+}
+.paper-pdf-claim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.paper-pdf-line {
+  position: absolute;
+  display: block;
+  border-radius: 3px;
+  transform-origin: left center;
+  background: color-mix(in srgb, var(--tone) 48%, transparent);
+  mix-blend-mode: multiply;
+  transition: background-color 0.3s;
+}
+.paper-pdf-claim.is-current .paper-pdf-line {
+  background: color-mix(in srgb, var(--tone) 70%, transparent);
+  box-shadow: 0 2px 0 0 var(--tone);
+}
+.paper-pdf-tag {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--tone);
+  color: #111;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  /* In the page's left margin, level with the passage's first line, so it covers none of the words. */
+  left: 6px;
+  transform: translateY(-50%);
+  transition: background-color 0.3s;
+}
+/* The person's mark on the claim: a ring once accepted, struck once overruled, a dot once pinned. */
+.paper-pdf-tag[data-lab="accept"] {
+  box-shadow:
+    0 0 0 1.5px #fff,
+    0 0 0 3px #111;
+}
+.paper-pdf-tag[data-lab="overrule"] {
+  text-decoration: line-through;
+}
+.paper-pdf-tag[data-lab="pin"]::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #111;
+}
+.paper-pdf-pick {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.paper-pdf-pick:hover,
+.paper-pdf-pick:focus-visible {
+  outline: 2px solid var(--tone);
+  outline-offset: 2px;
+}
+
+.claim-graph {
+  margin: 10px 0 0;
+  max-width: 480px;
+  padding: 10px 12px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--raised);
+}
+.claim-graph-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.claim-node circle {
+  fill: var(--raised);
+  stroke: var(--text-2);
+  stroke-width: 1.5;
+}
+.claim-node text {
+  fill: var(--text-2);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+}
+.claim-node.kind-claim {
+  cursor: pointer;
+}
+.claim-node.kind-claim circle {
+  fill: var(--tone);
+  stroke: none;
+  transition: fill 0.3s;
+}
+.claim-node.kind-claim circle.claim-ring {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+.claim-node.kind-claim text {
+  fill: #111;
+  font-weight: 600;
+}
+.claim-node.kind-claim:focus-visible {
+  outline: none;
+}
+.claim-node.kind-claim:hover circle:not(.claim-ring),
+.claim-node.kind-claim:focus-visible circle:not(.claim-ring) {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+.claim-node.kind-lab circle {
+  fill: var(--text);
+  stroke: none;
+}
+.claim-edge {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.claim-edge.kind-from {
+  stroke: var(--border-strong, var(--muted));
+  stroke-width: 1;
+  opacity: 0.6;
+}
+.claim-edge.kind-support {
+  stroke: var(--claim-green);
+}
+.claim-edge.kind-conflict {
+  stroke: var(--claim-red);
+  stroke-dasharray: 6 5;
+}
+.claim-edge.kind-qualify {
+  stroke: var(--claim-amber);
+  stroke-dasharray: 1.5 5;
+  stroke-width: 2.6;
+}
+.claim-edge.kind-depend {
+  stroke: var(--claim-gray);
+  stroke-dasharray: 4 4;
+}
+.claim-graph-list {
+  display: grid;
+  gap: 2px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.claim-graph-list button {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  width: 100%;
+  padding: 3px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.claim-graph-list button:hover {
+  background: var(--hover);
+}
+.claim-graph-id {
+  flex: none;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--tone);
+  color: #111;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.claim-graph-where {
+  margin-left: auto;
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+.claim-graph-note {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+.claim-graph-note span {
+  margin-right: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.claim-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+.claim-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.claim-legend svg {
+  width: 22px;
+  height: 8px;
+}

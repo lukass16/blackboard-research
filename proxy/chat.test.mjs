@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { arxivAbstract, complete, MODEL, messagesFrom, OPENCODE_MODEL, redactSecrets } from "./chat.mjs";
+import {
+  arxivAbstract,
+  complete,
+  MODEL,
+  messagesFrom,
+  OPENCODE_MODEL,
+  redactSecrets,
+  taskFrom,
+} from "./chat.mjs";
 
 const KEY = "sk-or-test-key";
 
@@ -41,7 +49,7 @@ test("the completion is the OpenCode OpenRouter request for the cheap Qwen model
   assert.equal(body.messages[0].content.includes("artefacts skill"), false);
   assert.equal(body.messages[0].content.includes("blackboard-thread"), false);
   assert.equal(body.messages[0].content.includes("blackboard-graph"), false);
-  assert.equal(body.max_tokens, 800);
+  assert.equal(body.max_tokens, 4000);
 });
 
 test("the preview prompt includes the artefacts skill and room for an HTML file", async () => {
@@ -84,4 +92,29 @@ test("an arXiv abstract keeps the paper title and drops the feed title", () => {
   );
   assert.deepEqual(paper, { title: "Attention", summary: "We propose a new network." });
   assert.equal(arxivAbstract("<feed></feed>"), undefined);
+});
+
+test("a paper read asks for JSON claims with room to think, and nothing else is a task", async () => {
+  let seen;
+  const fetchImpl = async (_url, init) => {
+    seen = init;
+    return new Response(JSON.stringify({ choices: [{ message: { content: '{"claims":[]}' } }] }), {
+      status: 200,
+    });
+  };
+  const task = taskFrom({ task: "claims", messages: [] });
+  await complete({
+    messages: [{ role: "user", content: "[1] We propose a model." }],
+    key: KEY,
+    artefacts: true,
+    task,
+    fetch: fetchImpl,
+    base: "https://openrouter.test/api/v1",
+  });
+  const body = JSON.parse(seen.body);
+  assert.equal(body.max_tokens, 6000);
+  assert.match(body.messages[0].content, /JSON only/);
+  assert.equal(body.messages[0].content.includes("blackboard-file"), false);
+  assert.equal(taskFrom({ task: "shell" }), undefined);
+  assert.equal(taskFrom(undefined), undefined);
 });

@@ -64,8 +64,14 @@ export function highlightFor(claim: Claim, paper: string): Annotation | undefine
   };
 }
 
+/** How one claim bears on another, in the demo graph's four kinds of line. */
+export type ClaimLink = { from: string; to: string; kind: "support" | "conflict" | "qualify" | "depend" };
+
+/** What a paper read from a PDF adds: where the PDF is, its page count, and how its claims connect. */
+export type PdfPaper = { pdf?: string; pages?: number; links?: ClaimLink[] };
+
 /** The paper the file reader reopens: the words, the claims, and which highlight is open. */
-export type StoredPaper = {
+export type StoredPaper = PdfPaper & {
   title: string;
   paragraphs: string[];
   claims: Claim[];
@@ -75,8 +81,14 @@ export type StoredPaper = {
 const CLAIMS_BLOCK = /<script\b[^>]*\bid=["']blackboard-claims["'][^>]*>([\s\S]*?)<\/script>/i;
 
 /** One HTML file: the paragraphs, then the claims as highlights on those words. */
-export function paperHtml(title: string, paragraphs: string[], claims: Claim[], selected?: string): string {
-  const stored: StoredPaper = { title, paragraphs, claims, ...(selected ? { selected } : {}) };
+export function paperHtml(
+  title: string,
+  paragraphs: string[],
+  claims: Claim[],
+  selected?: string,
+  pdf: PdfPaper = {},
+): string {
+  const stored: StoredPaper = { ...pdf, title, paragraphs, claims, ...(selected ? { selected } : {}) };
   // `<` would close the script. The JSON escape keeps the block a data island, not markup.
   const json = JSON.stringify(stored).replace(/</g, "\\u003c");
   const body = paragraphs.map((paragraph) => `<p>${esc(paragraph)}</p>`).join("\n");
@@ -102,6 +114,10 @@ export function readPaper(html: string): StoredPaper | undefined {
     return undefined;
   }
 }
+
+/** The PDF fields of a stored paper, to write back unchanged. */
+export const pdfOf = (paper: StoredPaper): PdfPaper =>
+  paper.pdf ? { pdf: paper.pdf, pages: paper.pages, links: paper.links } : {};
 
 /** Marks a later reader can cite. Same ids as the claims. */
 export function marksIn(html: string) {

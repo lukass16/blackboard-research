@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { foldThreads } from "@lilac/core/channel-threads";
+import { readPaper } from "../claims/paper";
 import { SEED_DRAFT, SEED_REPLY } from "../claims/seed";
 import { createPagesCore, isPagesChat, isPublicHostname, openingDraft } from "./pages-core";
+import { CHECKS_REPLY, CLAIMS_REPLY, READ } from "./paper.test-helper";
 
 test("the public site is the pages host, not a shell, a hosted env, or a machine with no proxy URL", () => {
   assert.equal(isPublicHostname("blackboard-research.com"), true);
@@ -185,4 +187,86 @@ Envelope | https://example.com/fit | The residual is small
     ["reading", "notes"],
   );
   assert.deepEqual(seen, ["reading", "notes"]);
+});
+
+test("a PDF sent with the A-Lab draft is read through the backend, opened beside the chat, and graphed", async () => {
+  const bodies: { task?: string; messages: { role: string; content: string }[] }[] = [];
+  const replies = [CLAIMS_REPLY, CHECKS_REPLY, "C2 is the weakest."];
+  const pdf = new Uint8Array([37, 80, 68, 70, 45, 49, 46, 55, 255, 0]);
+  const core = createPagesCore({
+    url: "https://chat.example/proxy",
+    wait: async () => {},
+    readPdf: async (bytes) => {
+      assert.deepEqual([...bytes], [...pdf]);
+      return READ;
+    },
+    fetch: async (_url, init) => {
+      bodies.push(JSON.parse(String(init?.body)));
+      return new Response(JSON.stringify({ text: replies.shift() }), { status: 200 });
+    },
+  });
+  const opened: string[] = [];
+  core.on("artefacts/changed", (changed) => opened.push(changed.path));
+  const sent = await core.call("channel/send", {
+    text: SEED_DRAFT,
+    attachments: [{ kind: "bytes", name: "attention.pdf", base64: Buffer.from(pdf).toString("base64") }],
+  });
+  assert.deepEqual(sent.files, ["artefacts/attention.html"]);
+  assert.ok(opened.length >= 4 && opened.every((path) => path === "artefacts/attention.html"));
+  assert.deepEqual(
+    bodies.map((body) => body.task),
+    ["claims", "claims"],
+  );
+  assert.ok(
+    bodies.every(
+      (body) => body.messages.length <= 20 && body.messages.every((m) => m.content.length <= 4000),
+    ),
+  );
+  assert.equal(JSON.stringify(bodies).includes("s41586"), false);
+
+  const history = await core.call("channel/history");
+  assert.equal(history[0]?.text, "");
+  assert.deepEqual(
+    history[0]?.attachments?.map((file) => [file.name, file.role, file.path, file.bytes]),
+    [["attention.pdf", "pdf", "papers/attention.pdf", pdf.byteLength]],
+  );
+  assert.equal(history[1]?.paper, "artefacts/attention.html");
+  assert.match(history[1]?.text ?? "", /^2 claims in Attention Is All You Need\./);
+
+  const file = await core.call("files/read", { path: "papers/attention.pdf" });
+  assert.deepEqual([...Buffer.from(file.base64 ?? "", "base64")], [...pdf]);
+  const { html } = await core.call("artefacts/read", { path: "artefacts/attention.html" });
+  assert.equal(readPaper(html)?.pdf, "papers/attention.pdf");
+  assert.equal(readPaper(html)?.claims.length, 2);
+
+  // The next question carries the paper's claims, and the empty attachment line is left out.
+  await core.call("channel/send", { text: "Which claim is weakest?" });
+  const follow = bodies[2];
+  assert.equal(follow?.task, undefined);
+  assert.match(
+    follow?.messages[0]?.content ?? "",
+    /Attention Is All You Need[\s\S]*C2 \(p\. 1\): It reaches 28\.4 BLEU\./,
+  );
+  assert.ok(follow?.messages.every((message) => message.content.trim()));
+});
+
+test("a file that is not a PDF is refused before anything is sent", async () => {
+  let called = false;
+  const core = createPagesCore({
+    url: "https://chat.example/proxy",
+    fetch: async () => {
+      called = true;
+      return new Response("{}");
+    },
+  });
+  await assert.rejects(
+    () =>
+      core.call("channel/send", {
+        text: "",
+        attachments: [{ kind: "bytes", name: "notes.docx", base64: "AA==" }],
+      }),
+    /Attach a PDF/,
+  );
+  assert.equal(called, false);
+  assert.deepEqual(await core.call("channel/history"), []);
 });

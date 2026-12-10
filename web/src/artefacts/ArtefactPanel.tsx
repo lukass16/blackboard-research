@@ -5,10 +5,11 @@ import {
   type ArtefactViewerHandle,
 } from "@lilac/artefact-viewer/react";
 import type { ArtefactEntry } from "@lilac/core/protocol";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ClaimBar } from "../claims/ClaimBar";
+import { CLAIM_EVENT, type ClaimFocus } from "../claims/ClaimGraph";
 import { applyLab, claimFromHighlight, type LabAction } from "../claims/model";
-import { citeClaim, paperHtml, readPaper } from "../claims/paper";
+import { citeClaim, paperHtml, pdfOf, readPaper } from "../claims/paper";
 import type { Core } from "../core";
 import { Empty } from "../shell/Empty";
 import { PaneControls } from "../shell/pane-slot";
@@ -17,6 +18,9 @@ import { relativeTime } from "../workspace/chat";
 import { lilacHost } from "./host";
 import type { Placement } from "./placement";
 import { useReadingFont } from "./reading-font";
+
+// pdf.js loads only when an uploaded paper opens.
+const PaperPdf = lazy(() => import("../claims/PaperPdf").then((module) => ({ default: module.PaperPdf })));
 
 /** The composer listens for this and drops the passage into the draft. */
 export const CITE_EVENT = "blackboard-cite";
@@ -92,6 +96,18 @@ export function ArtefactView({
 
   const paper = loaded && "html" in loaded ? readPaper(loaded.html) : undefined;
   if (loaded && "html" in loaded) htmlRef.current = loaded.html;
+  // A new claim from the run, or a claim picked in the chat's graph, takes over from a click on the page.
+  const fileSelected = paper?.selected;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only a new open claim in the file is the trigger
+  useEffect(() => setPicked(undefined), [fileSelected]);
+  useEffect(() => {
+    const onClaim = (event: Event) => {
+      const focus = (event as CustomEvent<ClaimFocus>).detail;
+      if (focus?.path === path) setPicked(focus.id);
+    };
+    window.addEventListener(CLAIM_EVENT, onClaim);
+    return () => window.removeEventListener(CLAIM_EVENT, onClaim);
+  }, [path]);
   const openId = picked ?? paper?.selected ?? paper?.claims[0]?.id;
   const html = loaded && "html" in loaded ? loaded.html : "";
   // A new beat scrolls the open claim into view once the file has that highlight.
@@ -116,13 +132,15 @@ export function ArtefactView({
     const words = stored.paragraphs.join("\n");
     if (op.type === "add" && op.annotation.kind === "highlight") {
       const claim = claimFromHighlight(op.annotation.id, op.annotation.quote, words);
-      await writePaper(paperHtml(stored.title, stored.paragraphs, [...stored.claims, claim], claim.id));
+      await writePaper(
+        paperHtml(stored.title, stored.paragraphs, [...stored.claims, claim], claim.id, pdfOf(stored)),
+      );
       setPicked(claim.id);
       return;
     }
     if (op.type === "remove") {
       const claims = stored.claims.filter((claim) => claim.id !== op.id);
-      await writePaper(paperHtml(stored.title, stored.paragraphs, claims, stored.selected));
+      await writePaper(paperHtml(stored.title, stored.paragraphs, claims, stored.selected, pdfOf(stored)));
     }
   }
 
@@ -130,7 +148,8 @@ export function ArtefactView({
     const stored = readPaper(htmlRef.current);
     if (!stored) return;
     const claims = stored.claims.map((claim) => (claim.id === id ? applyLab(claim, action, note) : claim));
-    await writePaper(paperHtml(stored.title, stored.paragraphs, claims, id));
+    await writePaper(paperHtml(stored.title, stored.paragraphs, claims, id, pdfOf(stored)));
+    setPicked(id);
   }
 
   if (!loaded) return null;
@@ -159,20 +178,26 @@ export function ArtefactView({
           onCite={(item) => window.dispatchEvent(new CustomEvent(CITE_EVENT, { detail: citeClaim(item) }))}
         />
       ) : null}
-      <AnnotationBarContext value={[paper ? barOpen : false, setBarOpen]}>
-        <ArtefactViewer
-          ref={viewer}
-          html={loaded.html}
-          title={loaded.entry.title}
-          host={lilacHost}
-          mode={placement === "central" ? "full" : "compact"}
-          readingFont={readingFont}
-          aiHighlights={aiPassages}
-          showAi={seeAi}
-          onAnnotate={paper ? (op) => void onAnnotate(op) : undefined}
-          onSelect={setPicked}
-        />
-      </AnnotationBarContext>
+      {paper?.pdf ? (
+        <Suspense fallback={null}>
+          <PaperPdf core={core} path={paper.pdf} claims={paper.claims} selected={openId} onPick={setPicked} />
+        </Suspense>
+      ) : (
+        <AnnotationBarContext value={[paper ? barOpen : false, setBarOpen]}>
+          <ArtefactViewer
+            ref={viewer}
+            html={loaded.html}
+            title={loaded.entry.title}
+            host={lilacHost}
+            mode={placement === "central" ? "full" : "compact"}
+            readingFont={readingFont}
+            aiHighlights={aiPassages}
+            showAi={seeAi}
+            onAnnotate={paper ? (op) => void onAnnotate(op) : undefined}
+            onSelect={setPicked}
+          />
+        </AnnotationBarContext>
+      )}
     </div>
   );
 }

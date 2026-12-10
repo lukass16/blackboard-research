@@ -1,5 +1,5 @@
 import { GetSecretValueCommand, SecretsManagerClient } from "@aws-sdk/client-secrets-manager";
-import { arxivAbstract, arxivIdFrom, complete, MODEL, messagesFrom } from "./chat.mjs";
+import { arxivAbstract, arxivIdFrom, complete, MODEL, messagesFrom, taskFrom } from "./chat.mjs";
 
 const secrets = new SecretsManagerClient({});
 let keyPromise;
@@ -45,12 +45,18 @@ export async function handler(event) {
   if (method === "GET") return response(200, { ok: true, model: MODEL });
   if (method !== "POST") return response(405, { error: "POST only" });
   try {
-    const messages = messagesFrom(JSON.parse(event.body ?? "{}"));
+    const body = JSON.parse(event.body ?? "{}");
+    const messages = messagesFrom(body);
     const headers = event.headers ?? {};
     const preview = Object.entries(headers).some(
       ([name, value]) => name.toLowerCase() === "x-blackboard-preview" && String(value) === "1",
     );
-    const text = await complete({ messages, key: await runtimeKey(), artefacts: preview });
+    const text = await complete({
+      messages,
+      key: await runtimeKey(),
+      artefacts: preview,
+      task: taskFrom(body),
+    });
     return response(200, { text });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Blackboard could not reply";

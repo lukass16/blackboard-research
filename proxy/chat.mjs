@@ -46,8 +46,14 @@ A knowledge graph is a reading list, never an HTML page. When the user asks for 
 Title | https://example.com/paper | One sentence
 </blackboard-graph>`;
 
-/** Plain answers, or threads, graphs, and the artefacts skill on the preview. */
-export function systemPrompt(artefacts) {
+const CLAIMS = `You are Blackboard. You read research papers and cut them into claims.
+The user sends a paper as numbered sentences, then asks for claims or for checks on claims.
+Reply with JSON only: no prose, no code fence. Keep every note short and in plain words.
+Cite sentences by their numbers. Never invent a number that is not in the paper.`;
+
+/** Plain answers, or threads, graphs, and the artefacts skill on the preview. A paper read gets its own prompt. */
+export function systemPrompt(artefacts, task) {
+  if (task === "claims") return CLAIMS;
   if (!artefacts) return PLAIN;
   return `${PLAIN}
 
@@ -115,8 +121,29 @@ export function messagesFrom(body) {
   });
 }
 
+/** The tasks a client can ask for. Anything else is a plain chat. */
+export function taskFrom(body) {
+  return body && typeof body === "object" && body.task === "claims" ? "claims" : undefined;
+}
+
+/**
+ * The model thinks before it answers, and that thinking counts against the limit. Too small a limit leaves
+ * no room for the answer, and the reply comes back empty.
+ */
+export function maxTokens(artefacts, task) {
+  if (task === "claims") return 6000;
+  return artefacts ? 8000 : 4000;
+}
+
 /** One completion. `key` is read by the caller from the runtime secret and is not returned. */
-export async function complete({ messages, key, artefacts = false, fetch: fetchImpl = fetch, base = BASE }) {
+export async function complete({
+  messages,
+  key,
+  artefacts = false,
+  task,
+  fetch: fetchImpl = fetch,
+  base = BASE,
+}) {
   if (!key) throw new Error("OpenRouter key is not configured");
   const response = await fetchImpl(`${base}/chat/completions`, {
     method: "POST",
@@ -128,8 +155,8 @@ export async function complete({ messages, key, artefacts = false, fetch: fetchI
     },
     body: JSON.stringify({
       model: MODEL,
-      max_tokens: artefacts ? 8000 : 800,
-      messages: [{ role: "system", content: systemPrompt(artefacts) }, ...messages],
+      max_tokens: maxTokens(artefacts, task),
+      messages: [{ role: "system", content: systemPrompt(artefacts, task) }, ...messages],
     }),
   });
   if (!response.ok) throw new Error("Blackboard could not reply");

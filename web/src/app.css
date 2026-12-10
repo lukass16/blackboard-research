@@ -4017,6 +4017,19 @@ button.channel-working {
   background: var(--bubble);
 }
 
+/* A file sent with the line, above its text. */
+.channel-attached {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0;
+  color: var(--text-2);
+  font-size: 12px;
+}
+.channel-attached-size {
+  color: var(--muted);
+}
+
 .channel-chat .channel-msg {
   position: relative;
   padding: 0;
