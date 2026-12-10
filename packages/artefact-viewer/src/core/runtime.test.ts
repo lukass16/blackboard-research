@@ -78,6 +78,11 @@ test("the runtime is one script that cannot close its own tag", () => {
 test("frame messages are checked: only well-formed edits reach the host", () => {
   const mark = { id: "n-1", at: "t", kind: "ink", points: [[0, 0]] };
   assert.deepEqual(readFrameMessage({ lilacAnnot: { type: "ready" } }), { type: "ready" });
+  assert.deepEqual(readFrameMessage({ lilacAnnot: { type: "select", id: "c2" } }), {
+    type: "select",
+    id: "c2",
+  });
+  assert.equal(readFrameMessage({ lilacAnnot: { type: "select", id: 2 } }), undefined);
   assert.deepEqual(readFrameMessage({ lilacAnnot: { type: "op", op: { type: "remove", id: "n-1" } } }), {
     type: "op",
     op: { type: "remove", id: "n-1" },

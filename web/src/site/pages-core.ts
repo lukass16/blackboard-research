@@ -10,6 +10,8 @@ import type {
   TraceEvent,
 } from "@lilac/core/protocol";
 import { GRAPH_TIMELINE_BINS, PROTOCOL_VERSION } from "@lilac/core/protocol";
+import { PAPER_PATH, paperFor, seedSteps } from "../claims/play";
+import { isSeedDraft, SEED_DRAFT } from "../claims/seed";
 import type { Core } from "../core";
 import { CHAT_PROXY_URL } from "./chat-proxy";
 import { type ChatActions, graphSlug, type OpenedGraph, takeChatActions } from "./take-actions";
@@ -41,7 +43,13 @@ export function isPagesChat(hostname: string, hasShell: boolean, hosted: boolean
   return isPublicHostname(hostname);
 }
 
-type PagesOptions = { fetch?: typeof fetch; url?: string };
+type PagesOptions = {
+  fetch?: typeof fetch;
+  url?: string;
+  /** Tests skip the waits. The browser reads the reduced-motion setting. */
+  reduceMotion?: boolean;
+  wait?: (ms: number) => Promise<void>;
+};
 
 type StoredFile = { body: string; modifiedAt: number };
 
@@ -85,10 +93,20 @@ function encodeBase64(text: string) {
   return btoa(binary);
 }
 
+/** The A-Lab link, already in the composer on the public chat. A desktop core starts empty. */
+export function openingDraft(hostname: string, hasShell: boolean, hosted: boolean) {
+  return isPagesChat(hostname, hasShell, hosted) ? SEED_DRAFT : "";
+}
+
 /** A core that chats through the proxy and keeps the files the agent writes. The key never comes to the browser. */
+
 export function createPagesCore(options: PagesOptions = {}): Core {
   const fetchImpl = options.fetch ?? fetch;
   const url = options.url ?? CHAT_PROXY_URL;
+  const wait = options.wait ?? ((ms: number) => new Promise((resolve) => setTimeout(resolve, ms)));
+  const reduceMotion =
+    options.reduceMotion ??
+    (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
   const history: ChannelMessage[] = [];
   const trace: TraceEvent[] = [];
   const files = new Map<string, StoredFile>();
@@ -363,6 +381,25 @@ export function createPagesCore(options: PagesOptions = {}): Core {
       trace.push(prompt);
       notify("trace/event", prompt);
       try {
+        // The seeded link plays the recording. The person's line is already up, and thinking stays until the last beat.
+        if (isSeedDraft(text)) {
+          for (const step of seedSteps(reduceMotion)) {
+            if (step.wait > 0) await wait(step.wait);
+            notify("channel/event", {
+              kind: "message",
+              message: {
+                id: crypto.randomUUID(),
+                from: AGENT,
+                to: "user",
+                kind: "say",
+                text: step.frame.line,
+                time: Date.now(),
+              },
+            });
+            remember(PAPER_PATH, paperFor(step.frame));
+          }
+          return { id, files: [PAPER_PATH] };
+        }
         const response = await fetchImpl(url, {
           method: "POST",
           headers: { "content-type": "application/json" },

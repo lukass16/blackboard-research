@@ -17,6 +17,9 @@ export function citeClaim(claim: Claim): string {
   return `${claim.text} (${claim.locator}) "${claim.excerpt}"`;
 }
 
+/** A struck reading stays in the comment. The letters are crossed, and the highlight is not removed. */
+const strike = (text: string) => [...text].map((char) => (char === " " ? char : `${char}\u0336`)).join("");
+
 /** The highlight stored in the file. The comment is the claim, short enough to read back. */
 export function highlightFor(claim: Claim, paper: string): Annotation | undefined {
   const quote = claim.excerpt.trim();
@@ -24,11 +27,14 @@ export function highlightFor(claim: Claim, paper: string): Annotation | undefine
   const at = paper.indexOf(quote);
   const prefix = at > 0 ? paper.slice(Math.max(0, at - 48), at) : "";
   const suffix = at >= 0 ? paper.slice(at + quote.length, at + quote.length + 48) : "";
-  const loud = claim.checks.find((check) => check.status === "fail" && !check.struck);
+  const notes = claim.checks
+    .filter((check) => check.note && (check.status !== "not reported" || check.struck))
+    .map((check) => (check.struck ? strike(check.note) : check.note));
   const comment = [
     claim.text,
-    loud?.note,
+    ...notes,
     claim.lab?.verdict ? VERDICT_LABEL[claim.lab.verdict] : "",
+    claim.lab?.note,
     claim.aside,
   ]
     .filter(Boolean)
@@ -46,10 +52,23 @@ export function highlightFor(claim: Claim, paper: string): Annotation | undefine
   };
 }
 
-/** One HTML file: the paragraphs, then the claims as highlights. */
-export function paperHtml(title: string, paragraphs: string[], claims: Claim[]): string {
+/** The paper the file reader reopens: the words, the claims, and which highlight is open. */
+export type StoredPaper = {
+  title: string;
+  paragraphs: string[];
+  claims: Claim[];
+  selected?: string;
+};
+
+const CLAIMS_BLOCK = /<script\b[^>]*\bid=["']blackboard-claims["'][^>]*>([\s\S]*?)<\/script>/i;
+
+/** One HTML file: the paragraphs, then the claims as highlights on those words. */
+export function paperHtml(title: string, paragraphs: string[], claims: Claim[], selected?: string): string {
+  const stored: StoredPaper = { title, paragraphs, claims, ...(selected ? { selected } : {}) };
+  // `<` would close the script. The JSON escape keeps the block a data island, not markup.
+  const json = JSON.stringify(stored).replace(/</g, "\\u003c");
   const body = paragraphs.map((paragraph) => `<p>${esc(paragraph)}</p>`).join("\n");
-  let html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title></head><body><h1>${esc(title)}</h1>\n${body}</body></html>`;
+  let html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><script type="application/json" id="blackboard-claims">${json}</script></head><body><h1>${esc(title)}</h1>\n${body}</body></html>`;
   const paper = paragraphs.join("\n");
   for (const claim of claims) {
     const mark = highlightFor(claim, paper);
@@ -58,7 +77,21 @@ export function paperHtml(title: string, paragraphs: string[], claims: Claim[]):
   return html;
 }
 
-/** Marks a later reader can cite. Same ids as the claim cards. */
+/** The paper written into the file, if this HTML is one. A plain artefact is not. */
+export function readPaper(html: string): StoredPaper | undefined {
+  const raw = CLAIMS_BLOCK.exec(html)?.[1];
+  if (!raw) return undefined;
+  try {
+    const parsed = JSON.parse(raw) as StoredPaper;
+    if (!parsed || typeof parsed.title !== "string" || !Array.isArray(parsed.paragraphs)) return undefined;
+    if (!Array.isArray(parsed.claims)) return undefined;
+    return parsed;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Marks a later reader can cite. Same ids as the claims. */
 export function marksIn(html: string) {
   return readAnnotations(html).flatMap((mark) => (mark.kind === "highlight" ? [mark] : []));
 }

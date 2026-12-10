@@ -39,6 +39,8 @@ export type ArtefactViewerProps = {
   mode: Mode;
   /** Called with each edit. Without it the viewer is read-only: marks show, no tools. */
   onAnnotate?: (op: AnnotationOp) => void;
+  /** A click on a highlight. The host uses it to know which mark the header actions apply to. */
+  onSelect?: (id: string) => void;
   /** Ids of marks whose place on the page was not found (the text or element changed). */
   onDetached?: (ids: string[]) => void;
   /** Where the bar's toggle lives. `host`: the host renders an `AnnotationBarToggle` in its own header. */
@@ -64,6 +66,7 @@ export function ArtefactViewer({
   host,
   mode,
   onAnnotate,
+  onSelect,
   onDetached,
   toggle = "inline",
   readingFont,
@@ -109,8 +112,8 @@ export function ArtefactViewer({
   };
   // Hidden passages are an empty list, so the frame has nothing to paint.
   const ai: HostMessage = { type: "ai", passages: showAi ? (aiHighlights ?? NO_PASSAGES) : NO_PASSAGES };
-  const latest = useRef({ config, ai, onAnnotate, onDetached, host, send });
-  latest.current = { config, ai, onAnnotate, onDetached, host, send };
+  const latest = useRef({ config, ai, onAnnotate, onSelect, onDetached, host, send });
+  latest.current = { config, ai, onAnnotate, onSelect, onDetached, host, send };
 
   // The frame needs the marks and the active tool whenever either changes, and once it is ready.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the config's own parts are the triggers
@@ -157,6 +160,7 @@ export function ArtefactViewer({
         // A rebuilt document starts at 100%; it keeps this viewer's zoom.
         frame.current?.contentWindow?.postMessage({ lilacZoom: { zoom: zoom.current } }, "*");
       } else if (message?.type === "op") now.onAnnotate?.(message.op);
+      else if (message?.type === "select") now.onSelect?.(message.id);
       else if (message?.type === "detached") now.onDetached?.(message.ids);
     };
     window.addEventListener("message", onMessage);

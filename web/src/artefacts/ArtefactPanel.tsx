@@ -1,7 +1,14 @@
-import type { AiPassage } from "@lilac/artefact-viewer";
-import { ArtefactViewer } from "@lilac/artefact-viewer/react";
+import type { AiPassage, AnnotationOp } from "@lilac/artefact-viewer";
+import {
+  AnnotationBarContext,
+  ArtefactViewer,
+  type ArtefactViewerHandle,
+} from "@lilac/artefact-viewer/react";
 import type { ArtefactEntry } from "@lilac/core/protocol";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ClaimBar } from "../claims/ClaimBar";
+import { applyLab, claimFromHighlight, type LabAction } from "../claims/model";
+import { citeClaim, paperHtml, readPaper } from "../claims/paper";
 import type { Core } from "../core";
 import { Empty } from "../shell/Empty";
 import { PaneControls } from "../shell/pane-slot";
@@ -10,6 +17,9 @@ import { relativeTime } from "../workspace/chat";
 import { lilacHost } from "./host";
 import type { Placement } from "./placement";
 import { useReadingFont } from "./reading-font";
+
+/** The composer listens for this and drops the passage into the draft. */
+export const CITE_EVENT = "blackboard-cite";
 
 /** "Numerics · 2 hours ago". Who made it and when, nothing more. */
 const byline = (entry: ArtefactEntry) =>
@@ -52,6 +62,12 @@ export function ArtefactView({
   // Off by default: the page reads as written until the reader asks to see the AI passages.
   const [seeAi, setSeeAi] = useState(false);
   const [loaded, setLoaded] = useState<{ html: string; entry: ArtefactEntry } | { error: string }>();
+  // A click on a highlight. Absent, the file's own open claim is the one the buttons use.
+  const [picked, setPicked] = useState<string>();
+  const viewer = useRef<ArtefactViewerHandle>(null);
+  const htmlRef = useRef("");
+  // The highlight bar starts open on a paper, so a person can mark a passage without hunting for it.
+  const [barOpen, setBarOpen] = useState(true);
 
   useEffect(() => {
     if (!core) return;
@@ -74,12 +90,55 @@ export function ArtefactView({
     };
   }, [core, path]);
 
+  const paper = loaded && "html" in loaded ? readPaper(loaded.html) : undefined;
+  if (loaded && "html" in loaded) htmlRef.current = loaded.html;
+  const openId = picked ?? paper?.selected ?? paper?.claims[0]?.id;
+  const html = loaded && "html" in loaded ? loaded.html : "";
+  // A new beat scrolls the open claim into view once the file has that highlight.
+  useEffect(() => {
+    if (!html || !openId) return;
+    viewer.current?.reveal(openId);
+  }, [openId, html]);
+
+  async function writePaper(html: string) {
+    if (!core) return;
+    const base = htmlRef.current;
+    const saved = await core.call("artefacts/write", { path, html, base });
+    htmlRef.current = saved.html;
+    setLoaded((current) => (current && "entry" in current ? { ...current, html: saved.html } : current));
+  }
+
+  // A highlight becomes a claim on this paper. Any other file stays read-only.
+  async function onAnnotate(op: AnnotationOp) {
+    const current = htmlRef.current;
+    const stored = readPaper(current);
+    if (!stored) return;
+    const words = stored.paragraphs.join("\n");
+    if (op.type === "add" && op.annotation.kind === "highlight") {
+      const claim = claimFromHighlight(op.annotation.id, op.annotation.quote, words);
+      await writePaper(paperHtml(stored.title, stored.paragraphs, [...stored.claims, claim], claim.id));
+      setPicked(claim.id);
+      return;
+    }
+    if (op.type === "remove") {
+      const claims = stored.claims.filter((claim) => claim.id !== op.id);
+      await writePaper(paperHtml(stored.title, stored.paragraphs, claims, stored.selected));
+    }
+  }
+
+  async function onLab(id: string, action: LabAction, note: string) {
+    const stored = readPaper(htmlRef.current);
+    if (!stored) return;
+    const claims = stored.claims.map((claim) => (claim.id === id ? applyLab(claim, action, note) : claim));
+    await writePaper(paperHtml(stored.title, stored.paragraphs, claims, id));
+  }
+
   if (!loaded) return null;
   if ("error" in loaded)
     return <Empty icon="artefact" title="Can't open this artefact" hint={loaded.error} />;
-  // No onAnnotate: the viewer stays read-only, so the draw tools never appear.
+  const claim = paper?.claims.find((item) => item.id === openId);
   return (
-    <div className="artefact-panel" data-own-zoom>
+    <div className="artefact-panel" data-own-zoom data-quote-source={loaded.entry.title}>
       {aiPassages?.length ? (
         <PaneControls>
           <button
@@ -93,15 +152,27 @@ export function ArtefactView({
           </button>
         </PaneControls>
       ) : null}
-      <ArtefactViewer
-        html={loaded.html}
-        title={loaded.entry.title}
-        host={lilacHost}
-        mode={placement === "central" ? "full" : "compact"}
-        readingFont={readingFont}
-        aiHighlights={aiPassages}
-        showAi={seeAi}
-      />
+      {paper ? (
+        <ClaimBar
+          claim={claim}
+          onLab={(id, action, note) => void onLab(id, action, note)}
+          onCite={(item) => window.dispatchEvent(new CustomEvent(CITE_EVENT, { detail: citeClaim(item) }))}
+        />
+      ) : null}
+      <AnnotationBarContext value={[paper ? barOpen : false, setBarOpen]}>
+        <ArtefactViewer
+          ref={viewer}
+          html={loaded.html}
+          title={loaded.entry.title}
+          host={lilacHost}
+          mode={placement === "central" ? "full" : "compact"}
+          readingFont={readingFont}
+          aiHighlights={aiPassages}
+          showAi={seeAi}
+          onAnnotate={paper ? (op) => void onAnnotate(op) : undefined}
+          onSelect={setPicked}
+        />
+      </AnnotationBarContext>
     </div>
   );
 }
