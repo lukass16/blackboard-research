@@ -14,7 +14,9 @@ pnpm build
 pnpm preview
 ```
 
-`pnpm preview` serves `dist/` at http://127.0.0.1:4173/. Put a file at `site/demo.mp4` before `pnpm build` to fill the demo frame.
+`pnpm preview` serves `dist/` at http://127.0.0.1:4173/.
+
+The landing page is built around the film, `site/media/blackboard-demo-v6.mp4`. Its poster and captions are in git; the 28 MB mp4 is not. Copy it there before `pnpm build` (the Project store keeps it at `media/demo-video/blackboard-demo-v6.mp4`), or the page shows the poster only. Once a publish has uploaded it, the bucket keeps it, and `host.py` stops a publish whose film is neither in `dist/` nor already in the bucket. A new cut gets a new name (`-v7`), since `media/` files are cached for a year.
 
 ## Publish
 

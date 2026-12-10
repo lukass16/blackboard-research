@@ -30,10 +30,6 @@
   box-sizing: border-box;
 }
 
-body {
-  margin: 0;
-}
-
 ::selection {
   background: var(--chalk);
   color: var(--board);
@@ -56,12 +52,13 @@ a:focus-visible {
   outline-offset: 4px;
 }
 
-.opening {
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
   /* biome-ignore lint/suspicious/noDuplicateProperties: dvh where the browser has it */
   min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
 }
 
 .bar {
@@ -90,62 +87,77 @@ a:focus-visible {
 
 .wordmark {
   margin: 0;
-  font-family: "Lora", Georgia, "Iowan Old Style", Palatino, "Times New Roman", serif;
+  font-family: var(--text);
   font-size: clamp(1.3rem, 1.6vw, 1.5rem);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1;
 }
 
-.lead {
+/* The hero and the film share one width: as wide as the page allows while the film still fits the screen. */
+.page {
+  --film: min(100%, max(34rem, calc((100vh - 18rem) * 16 / 9)));
   flex: 1;
   display: flex;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
-  padding: 10vh 8vw 18vh;
+  gap: clamp(1.75rem, 4vh, 3rem);
+  padding: 6vh 8vw 8vh;
 }
 
-.mark {
-  display: block;
-  width: min(150px, 40vw);
-  height: auto;
-  margin-left: calc(min(150px, 40vw) * -0.12);
+@supports (height: 100dvh) {
+  .page {
+    --film: min(100%, max(34rem, calc((100dvh - 18rem) * 16 / 9)));
+  }
+}
+
+.lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 3rem;
+  width: var(--film);
 }
 
 h1 {
-  margin: 2.5rem 0 0;
-  max-width: 8em;
-  font-size: clamp(2.9rem, 6vw, 5rem);
+  margin: 0;
+  font-size: clamp(2.4rem, 4.4vw, 3.75rem);
   font-weight: 400;
   letter-spacing: -0.035em;
   line-height: 1;
 }
 
 .lead p {
-  margin: 1.75rem 0 0;
-  max-width: 18em;
+  margin: 0;
   font-family: var(--text);
-  font-size: clamp(1.15rem, 1.6vw, 1.35rem);
-  font-weight: 400;
+  font-size: clamp(1.05rem, 1.4vw, 1.2rem);
   line-height: 1.5;
   color: var(--dust);
 }
 
 .lead .cta {
-  align-self: flex-start;
-  margin-top: 3rem;
   font-size: 1rem;
   letter-spacing: 0.01em;
 }
 
-.stage {
+.lead > div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+}
+
+.film {
   position: relative;
-  width: 100%;
-  height: 100vh;
-  /* biome-ignore lint/suspicious/noDuplicateProperties: dvh where the browser has it */
-  height: 100dvh;
+  width: var(--film);
+  aspect-ratio: 16 / 9;
   margin: 0;
-  background: var(--board);
+  overflow: hidden;
+  border-radius: 14px;
+  background: #000;
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8);
 }
 
 video {
@@ -153,49 +165,152 @@ video {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  background: var(--board);
+  background: #000;
 }
 
-figcaption {
+.film button {
+  border: 0;
+  color: var(--chalk);
+  font: inherit;
+  cursor: pointer;
+}
+
+.film button:focus-visible {
+  outline: none;
+}
+
+/* The whole poster plays the film; the pill only marks where. */
+.play {
   position: absolute;
   inset: 0;
-  display: none;
-  place-items: center;
-  align-content: center;
-  justify-items: center;
-  gap: 8px;
-  margin: 0;
-  color: var(--dust);
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(14px, 2.4vw, 28px);
+  background: transparent;
+}
+
+.pill,
+.expand {
+  background: rgba(30, 32, 31, 0.6);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 0 0 1px rgba(243, 239, 230, 0.12);
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 22px 12px 16px;
+  border-radius: 999px;
   font-size: 1.05rem;
-  font-weight: 400;
+  letter-spacing: 0.01em;
 }
 
-figcaption img {
-  width: min(280px, 70vw);
-  height: auto;
+.pill svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
 }
 
-.stage.is-empty video {
-  display: none;
+.length {
+  color: var(--dust);
+  font-variant-numeric: tabular-nums;
 }
 
-.stage.is-empty figcaption {
+.expand {
+  position: absolute;
+  right: clamp(14px, 2.4vw, 28px);
+  bottom: clamp(14px, 2.4vw, 28px);
   display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+}
+
+.play:hover .pill,
+.expand:hover {
+  background: rgba(52, 55, 53, 0.72);
+  transform: scale(1.04);
+}
+
+.play:focus-visible .pill,
+.expand:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--chalk);
+}
+
+.expand svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Once the film runs, the native controls take over. */
+.film.is-playing .play,
+.film.is-playing .expand,
+.film.is-empty .play,
+.film.is-empty .expand {
+  display: none;
 }
 
 @media (max-width: 640px) {
-  .bar,
-  .lead {
-    padding-left: 24px;
-    padding-right: 24px;
-  }
-
   .bar {
-    padding-top: 28px;
+    padding: 24px 20px 0;
+  }
+
+  .bar nav {
+    gap: 18px;
+    white-space: nowrap;
+  }
+
+  .bar nav a {
+    font-size: 0.9rem;
+  }
+
+  .page {
+    padding: 5vh 12px 8vh;
   }
 
   .lead {
-    padding-top: 6vh;
-    padding-bottom: 10vh;
+    padding: 0 8px;
+  }
+
+  .film {
+    border-radius: 10px;
+  }
+
+  .play {
+    padding: 10px;
+  }
+
+  .pill {
+    gap: 7px;
+    padding: 7px 14px 7px 10px;
+    font-size: 0.9rem;
+  }
+
+  .pill svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .expand {
+    right: 10px;
+    bottom: 10px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .expand svg {
+    width: 17px;
+    height: 17px;
   }
 }

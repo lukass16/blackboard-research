@@ -19,13 +19,14 @@ await cp("site/index.html", "dist/index.html");
 await cp("site/landing.css", "dist/landing.css");
 await cp("site/landing.js", "dist/landing.js");
 await cp("site/data-room", "dist/data-room", { recursive: true });
-await cp("web/src/brand/chalk-laptop.png", "dist/chalk-laptop.png");
+await cp("site/media", "dist/media", { recursive: true });
 await cp("web/src/theme/fonts/Geist-Variable.woff2", "dist/fonts/Geist-Variable.woff2");
 await cp("web/src/theme/fonts/Lora-Variable.woff2", "dist/fonts/Lora-Variable.woff2");
 
+// The film stays out of git: the poster and captions are tracked, the mp4 is copied in before a publish.
+// host.py refuses to publish a landing page whose film is neither in dist/ nor already in the bucket.
 try {
-  await access("site/demo.mp4");
-  await cp("site/demo.mp4", "dist/demo.mp4");
+  await access("site/media/blackboard-demo-v6.mp4");
 } catch {
-  // The landing frame stays empty until site/demo.mp4 exists.
+  console.warn("site/media/blackboard-demo-v6.mp4 is missing: the landing page shows the poster only.");
 }
