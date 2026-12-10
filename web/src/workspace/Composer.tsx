@@ -14,10 +14,12 @@ import {
 } from "@lilac/core/protocol";
 import type { ClipboardEvent, CSSProperties, DragEvent, KeyboardEvent, RefObject } from "react";
 import { useEffect, useRef, useState } from "react";
+import { CITE_EVENT } from "../artefacts/ArtefactPanel";
 import type { Core } from "../core";
 import { Icon } from "../shell/Icon";
 import { shortcutText, Tooltip } from "../shell/Tooltip";
 import { pageSiteBridge, RELAY_ATTACHMENT_BYTES } from "../site/bridge";
+import { openingDraft } from "../site/pages-core";
 import { themeColor } from "../theme-color";
 import { type AddresseeGesture, defaultAddressees, selectAddressee } from "./addressee-selection";
 import {
@@ -98,7 +100,12 @@ export function Composer({
   const noAgent = members.length === 0;
   const [addError, setAddError] = useState<string>();
   const [sendError, setSendError] = useState<string>();
-  const [command, setCommand] = useState("");
+  // The public chat opens with the A-Lab link already in the box. Enter plays the recording.
+  const [command, setCommand] = useState(() =>
+    typeof window === "undefined"
+      ? ""
+      : openingDraft(window.location.hostname, Boolean(window.lilac), pageSiteBridge() !== undefined),
+  );
   const [caret, setCaret] = useState(0);
   const [highlight, setHighlight] = useState(0);
   // The mention token the menu was dismissed for, so Escape sticks until the query changes.
@@ -215,6 +222,18 @@ export function Composer({
     const input = inputRef.current;
     if (input) setCaret(input.selectionStart ?? 0);
   };
+
+  // Citing a claim in the file reader puts that passage on the next line.
+  useEffect(() => {
+    const onCite = (event: Event) => {
+      const text = (event as CustomEvent<string>).detail;
+      if (typeof text !== "string" || !text.trim()) return;
+      setCommand((current) => (current.trim() ? `${current.trim()}\n${text.trim()}` : text.trim()));
+      inputRef.current?.focus();
+    };
+    window.addEventListener(CITE_EVENT, onCite);
+    return () => window.removeEventListener(CITE_EVENT, onCite);
+  }, []);
 
   // Ctrl+L / Cmd+L. Capture runs before the focused pane, and preventDefault keeps the address bar.
   useEffect(() => {

@@ -36,9 +36,11 @@ import { PaneFrame } from "./shell/PaneFrame";
 import { dragWidth, PaneGutter } from "./shell/PaneGutter";
 import { PaneToggle } from "./shell/PaneToggles";
 import { PaneSlot } from "./shell/pane-slot";
-import { AgentsPane, ProjectsButton, ThreadsPane } from "./shell/Sidebar";
+import { AgentsPane, LandingBack, ProjectsButton, ThreadsPane } from "./shell/Sidebar";
 import { shortcutText } from "./shell/Tooltip";
 import { WindowLauncher } from "./shell/WindowLauncher";
+import { pageSiteBridge } from "./site/bridge";
+import { isPagesChat } from "./site/pages-core";
 import { viewerKind } from "./viewers/viewer-kind";
 import { ActivityPanel, useNow } from "./workspace/activity-panel";
 import {
@@ -69,6 +71,7 @@ import {
   type Area,
   type BUILTIN_TITLES,
   closePane,
+  DEFAULT_PANES,
   EMPTY_PROJECT_PANES,
   isSidebarSection,
   mainPane,
@@ -158,7 +161,13 @@ export function App({
   const [agentCatalog, setAgentCatalog] = useState<HarnessCatalog[]>([]);
   // Browser prefs live here so Settings, the toggles, and the first-open guide all see one copy.
   const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
-  const [guideOpen, setGuideOpen] = useState(!prefs.guideSeen && !previewChannel);
+  // The public chat is the demo. The welcome guide would cover the workspace, so it stays shut.
+  const pagesChat = isPagesChat(
+    window.location.hostname,
+    Boolean(window.lilac),
+    pageSiteBridge() !== undefined,
+  );
+  const [guideOpen, setGuideOpen] = useState(!prefs.guideSeen && !previewChannel && !pagesChat);
   const { experimental } = prefs;
   // Window open/close reads this during dockview callbacks, which close over the first render.
   // A pick, a pull or a restore swaps the whole team, so the lists read it again.
@@ -210,9 +219,11 @@ export function App({
   const { sidebarWidth, workspaceWidth } = layout;
 
   // Pane layout: which pane (the channel, the lists, each open tool) is in which area. Saved per project.
-  const [panes, setPanes] = useState<PaneLayout>(() =>
-    projectId ? parsePanes(localStorage.getItem(panesKey(projectId))) : EMPTY_PROJECT_PANES,
-  );
+  // The public chat always opens on the agent view, beside the channel. A saved layout is for the desktop app.
+  const [panes, setPanes] = useState<PaneLayout>(() => {
+    if (pagesChat) return DEFAULT_PANES;
+    return projectId ? parsePanes(localStorage.getItem(panesKey(projectId))) : EMPTY_PROJECT_PANES;
+  });
   // Readable synchronously, so two quick opens build on each other.
   const panesRef = useRef(panes);
   const changePanes = useCallback((next: PaneLayout) => {
@@ -222,13 +233,14 @@ export function App({
   // A project id that arrives after the first render (a plain browser) loads its saved layout then.
   const panesFor = useRef(projectId);
   useEffect(() => {
-    if (!projectId || panesFor.current === projectId) return;
+    if (pagesChat || !projectId || panesFor.current === projectId) return;
     panesFor.current = projectId;
     changePanes(parsePanes(localStorage.getItem(panesKey(projectId))));
-  }, [projectId, changePanes]);
+  }, [pagesChat, projectId, changePanes]);
   useEffect(() => {
-    if (projectId) localStorage.setItem(panesKey(projectId), JSON.stringify(panes));
-  }, [projectId, panes]);
+    if (pagesChat || !projectId) return;
+    localStorage.setItem(panesKey(projectId), JSON.stringify(panes));
+  }, [pagesChat, projectId, panes]);
   // Per pane, two persistent elements: the body its content is portaled into and the header slot for the
   // view's own controls. PaneFrame adopts both, so moving a pane never remounts its view.
   const elements = useRef(new Map<string, { host: HTMLElement; slot: HTMLElement }>());
@@ -1021,9 +1033,14 @@ export function App({
         slot={slot}
         leading={
           area === "main" && !sidebarShown ? (
-            sideToggle("left")
+            <>
+              {sideToggle("left")}
+              {pagesChat ? <LandingBack /> : null}
+            </>
           ) : id === "roster" && onHome ? (
             <ProjectsButton onProjects={onHome} shortcut={projectsShortcut} />
+          ) : id === "roster" && pagesChat ? (
+            <LandingBack />
           ) : undefined
         }
         extra={

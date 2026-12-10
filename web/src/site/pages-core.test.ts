@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { foldThreads } from "@lilac/core/channel-threads";
-import { createPagesCore, isPagesChat, isPublicHostname } from "./pages-core";
+import { SEED_DRAFT } from "../claims/seed";
+import { createPagesCore, isPagesChat, isPublicHostname, openingDraft } from "./pages-core";
 
 test("the public site is the pages host, not a shell, a hosted env, or a machine with no proxy URL", () => {
   assert.equal(isPublicHostname("blackboard-research.com"), true);
@@ -10,6 +11,8 @@ test("the public site is the pages host, not a shell, a hosted env, or a machine
   assert.equal(isPagesChat("blackboard-research.com", false, false), true);
   assert.equal(isPagesChat("blackboard-research.com", true, false), false);
   assert.equal(isPagesChat("blackboard-research.com", false, true), false);
+  assert.equal(openingDraft("d111111abcdef8.cloudfront.net", false, false), SEED_DRAFT);
+  assert.equal(openingDraft("localhost", false, false), "");
 });
 
 test("a send shows the user's line before the reply, and posts no key", async () => {
@@ -56,6 +59,42 @@ test("a send shows the user's line before the reply, and posts no key", async ()
     ],
   );
   await assert.rejects(() => core.call("keys/set", { provider: "openrouter", key: "sk-or-test" }), /server/);
+});
+
+test("the seeded link plays the recording, shows thinking first, and opens the paper", async () => {
+  let release: () => void = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let called = false;
+  const core = createPagesCore({
+    url: "https://chat.example/proxy",
+    reduceMotion: false,
+    wait: (ms) => (ms > 0 ? gate : Promise.resolve()),
+    fetch: async () => {
+      called = true;
+      return new Response(JSON.stringify({ text: "no" }), { status: 200 });
+    },
+  });
+  const seen: string[] = [];
+  core.on("trace/event", (event) => seen.push(event.kind));
+  const sending = core.call("channel/send", { text: SEED_DRAFT });
+  const shown = await core.call("channel/history");
+  assert.equal(shown[0]?.from, "user");
+  assert.equal(shown[0]?.text, SEED_DRAFT);
+  assert.equal(seen[0], "prompt");
+  assert.equal(seen.includes("stop"), false);
+  assert.equal(called, false);
+  release();
+  const sent = await sending;
+  assert.deepEqual(sent.files, ["artefacts/a-lab.html"]);
+  assert.equal(seen.at(-1), "stop");
+  const history = await core.call("channel/history");
+  assert.equal(history[0]?.text, SEED_DRAFT);
+  assert.equal(history.filter((message) => message.from === "Blackboard").length > 1, true);
+  const paper = await core.call("artefacts/read", { path: "artefacts/a-lab.html" });
+  assert.match(paper.html, /synthesized 36 of 57/);
+  assert.match(paper.html, /kind":\s*"highlight"/);
 });
 
 test("an artefact in the reply is saved and the chat keeps its path", async () => {

@@ -486,7 +486,10 @@ document.addEventListener("mouseup", (event) => {
   }
   if (["text", "draw", "erase"].includes(tool)) return;
   const hit = marks.find(({ range }) => [...range.getClientRects()].some((box) => event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom));
-  if (hit) openComment(hit.item, event.pageX, event.pageY);
+  if (hit) {
+    post({ type: "select", id: hit.item.id });
+    openComment(hit.item, event.pageX, event.pageY);
+  }
   else closePop();
 });
 
@@ -548,12 +551,14 @@ export type HostMessage =
 export type FrameMessage =
   | { type: "ready" }
   | { type: "op"; op: AnnotationOp }
-  | { type: "detached"; ids: string[] };
+  | { type: "detached"; ids: string[] }
+  | { type: "select"; id: string };
 
 export function readFrameMessage(data: unknown): FrameMessage | undefined {
   const message = (data as { lilacAnnot?: Record<string, unknown> } | null)?.lilacAnnot;
   if (!message || typeof message !== "object") return undefined;
   if (message.type === "ready") return { type: "ready" };
+  if (message.type === "select" && typeof message.id === "string") return { type: "select", id: message.id };
   if (message.type === "detached" && Array.isArray(message.ids))
     return { type: "detached", ids: message.ids.filter((id): id is string => typeof id === "string") };
   const op = message.op as Record<string, unknown> | undefined;

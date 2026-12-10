@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { TitleBar } from "../TitleBar";
 import { PaneToggle } from "./PaneToggles";
-import { ProjectsButton } from "./Sidebar";
+import { LandingBack, ProjectsButton } from "./Sidebar";
 import { WindowLauncher } from "./WindowLauncher";
 
 test("the window launcher is one labelled button; its list opens on click", () => {
@@ -28,6 +28,13 @@ test("the pane toggles report which side is open and name their shortcuts", () =
   assert.match(html, /aria-pressed="false"/);
   assert.match(html, /Control\+B/);
   assert.match(html, /Alt\+B/);
+});
+
+test("Back on the published app is a link to the landing page", () => {
+  const html = renderToStaticMarkup(<LandingBack />);
+  assert.match(html, /href="\/"/);
+  assert.match(html, />Back</);
+  assert.match(html, /projects-home/);
 });
 
 test("the Agents header leads with a visible Projects control", () => {

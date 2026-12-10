@@ -265,3 +265,15 @@
   border-radius: 50%;
   background: currentColor;
 }
+
+/* The pin note sits in the same header row as Accept and Overrule. */
+.pane-controls input.claim-pin {
+  width: 16em;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
