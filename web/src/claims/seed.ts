@@ -7,6 +7,10 @@ import { applyLab, type Check, type Claim } from "./model";
 
 export const SEED_DRAFT = "https://doi.org/10.1038/s41586-023-06734-w";
 
+/** The one reply after the run's steps. The paper beside it carries the claims. */
+export const SEED_REPLY =
+  "The headline holds two claims. The 2026 correction narrows the first and drops the second: the measurement cannot show the targets were new.";
+
 const TITLE = "An autonomous laboratory for the accelerated synthesis of inorganic materials";
 
 const SEED_URLS = [

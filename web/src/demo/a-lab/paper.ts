@@ -4,7 +4,7 @@
  * its page and drawn as a highlight.
  */
 
-import type { Check, CheckId } from "../../claims/model";
+import type { Check } from "../../claims/model";
 
 export const PAPER = {
   title: "An autonomous laboratory for the accelerated synthesis of novel materials",
@@ -17,7 +17,7 @@ export const PAPER = {
   license: "CC BY 4.0",
 };
 
-/** Where the PDF is served from. The site build serves the app under `/app/`. */
+/** Where the PDF is served from. The site build serves the app, and the demo, from `/app/`. */
 export const PAPER_URL = `${import.meta.env?.BASE_URL ?? "/"}papers/a-lab-2023.pdf`;
 
 export type Tone = "evidence" | "claim" | "partial" | "fail";
@@ -92,14 +92,6 @@ export type DemoClaim = {
   fields: [string, string][];
 };
 
-export const HEADLINE: DemoClaim = {
-  id: "c0",
-  text: "The A-Lab realized 41 novel compounds from 58 targets.",
-  type: "finding",
-  passage: "headline",
-  fields: [],
-};
-
 export const C1: DemoClaim = {
   id: "c1",
   text: "They made 41 of 58 targets.",
@@ -156,8 +148,6 @@ export const C2_CHECKS: (Check & { passage?: string; label: string })[] = [
   },
 ];
 
-export const CHECK_ORDER: CheckId[] = ["reproducibility", "data", "metric", "leakage"];
-
 export const OPPOSITE = {
   text: "Could a known material produce this pattern?",
   control: "Compare each pattern with known phases, including disordered ones, and report the fit.",
@@ -166,6 +156,6 @@ export const OPPOSITE = {
 };
 
 export const LAB = {
-  member: "Lukass K.",
+  member: "You",
   note: "XRD alone cannot show a phase is new.",
 };

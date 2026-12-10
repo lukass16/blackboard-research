@@ -20,6 +20,17 @@ export function citeClaim(claim: Claim): string {
 /** A struck reading stays in the comment. The letters are crossed, and the highlight is not removed. */
 const strike = (text: string) => [...text].map((char) => (char === " " ? char : `${char}\u0336`)).join("");
 
+/** The demo's tones, so a claim has the same color on the workspace's paper as on the demo's PDF. */
+export const TONE_COLOR = { claim: "#ffd60a", partial: "#ff9f1c", fail: "#ff4b4b" } as const;
+
+/** A claim's tone: the lab's "don't" or any failed check is a fail, any partial check is partial. */
+export function claimTone(claim: Claim): keyof typeof TONE_COLOR {
+  const live = claim.checks.filter((check) => !check.struck);
+  if (claim.lab?.verdict === "don't" || live.some((check) => check.status === "fail")) return "fail";
+  if (claim.lab?.verdict === "caution" || live.some((check) => check.status === "partial")) return "partial";
+  return "claim";
+}
+
 /** The highlight stored in the file. The comment is the claim, short enough to read back. */
 export function highlightFor(claim: Claim, paper: string): Annotation | undefined {
   const quote = claim.excerpt.trim();
@@ -49,6 +60,7 @@ export function highlightFor(claim: Claim, paper: string): Annotation | undefine
     prefix,
     suffix,
     comment,
+    color: TONE_COLOR[claimTone(claim)],
   };
 }
 
