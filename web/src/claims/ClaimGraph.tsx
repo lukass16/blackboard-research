@@ -2,12 +2,14 @@
  * The claims of a paper the person sent, as a small graph under the reply, in the demo's style: the paper,
  * each claim in its tone, the links between claims in their kind's line, and a legend that names the kinds.
  * A claim the person marked wears a ring; a pinned note joins as a node of its own. It re-reads the paper
- * as it changes, and a click on a claim opens it on the PDF.
+ * as it changes, and a click on a claim opens it on the PDF. The whole graph opens in the window from here.
  */
 
+import { AnimatePresence } from "motion/react";
 import { type CSSProperties, useEffect, useState } from "react";
 import { useApp } from "../workspace/app-context";
-import type { Claim } from "./model";
+import { type FullEdge, FullGraph, type FullNode } from "./FullGraph";
+import { type Claim, shorten } from "./model";
 import { type ClaimLink, claimTone, readPaper, type StoredPaper, TONE_COLOR } from "./paper";
 
 /** The file reader listens for this and opens the claim on its paper. */
@@ -35,6 +37,69 @@ export function claimLayout(count: number): { paper: Spot; claims: Spot[]; heigh
   return { paper: { x: WIDTH / 2, y: 30 }, claims, height: 220 };
 }
 
+const FULL = { width: 1000, height: 600 };
+
+/**
+ * The full graph: the paper at the top, its claims on an arc under it, and a claim's note under the claim. A
+ * link between two claims is a chord of the arc, so it never runs through the paper.
+ */
+export function fullLayout(count: number) {
+  return {
+    paper: { x: FULL.width / 2, y: 90 },
+    claims: Array.from({ length: count }, (_, index) => {
+      const angle = (Math.PI * (index + 0.5)) / count;
+      const spot = { x: FULL.width / 2 - Math.cos(angle) * 390, y: 240 + Math.sin(angle) * 200 };
+      return { ...spot, note: { x: spot.x, y: spot.y + 92 } };
+    }),
+  };
+}
+
+function fullGraphOf(paper: StoredPaper): { nodes: FullNode[]; edges: FullEdge[] } {
+  const layout = fullLayout(paper.claims.length);
+  const nodes: FullNode[] = [
+    {
+      id: "paper",
+      label: paper.title.length > 44 ? `${paper.title.slice(0, 42)}…` : paper.title,
+      kind: "paper",
+      ...layout.paper,
+      kicker: "Paper",
+      rows: [{ id: "title", title: paper.title }],
+    },
+    ...paper.claims.map((claim, index): FullNode => {
+      const spot = layout.claims[index];
+      const caption = shorten(claim.text).replace(/\.$/, "");
+      return {
+        id: claim.id,
+        label: claim.id.toUpperCase(),
+        caption: caption.length > 30 ? `${caption.slice(0, 28)}…` : caption,
+        kind: "claim",
+        x: spot.x,
+        y: spot.y,
+        noteAt: spot.note,
+        tone: TONE_COLOR[claimTone(claim)],
+        ring: Boolean(claim.lab),
+        kicker: `${claim.id.toUpperCase()} · ${claim.locator}`,
+        rows: [{ id: claim.id, title: claim.text, quote: claim.excerpt }],
+        cite: paper.title,
+        passage: true,
+      };
+    }),
+  ];
+  const ids = new Set(paper.claims.map((claim) => claim.id));
+  const edges: FullEdge[] = [
+    ...paper.claims.map((claim) => ({
+      id: `from-${claim.id}`,
+      from: "paper",
+      to: claim.id,
+      kind: "from" as const,
+    })),
+    ...(paper.links ?? [])
+      .filter((link) => ids.has(link.from) && ids.has(link.to))
+      .map((link) => ({ id: `${link.from}-${link.kind}-${link.to}`, ...link })),
+  ];
+  return { nodes, edges };
+}
+
 /** A link between two claims bends below the row, away from the lines to the paper. */
 function curve(a: Spot, b: Spot) {
   const dip = 30 + Math.abs(b.x - a.x) * 0.18;
@@ -44,6 +109,7 @@ function curve(a: Spot, b: Spot) {
 export function ClaimGraph({ path }: { path: string }) {
   const { core, openArtefact } = useApp();
   const [paper, setPaper] = useState<StoredPaper>();
+  const [full, setFull] = useState<{ node?: string }>();
   useEffect(() => {
     if (!core) return;
     let live = true;
@@ -75,8 +141,17 @@ export function ClaimGraph({ path }: { path: string }) {
     window.dispatchEvent(new CustomEvent<ClaimFocus>(CLAIM_EVENT, { detail: { path, id: claim.id } }));
   };
   const used = new Set(links.map((link) => link.kind));
+  const graph = full ? fullGraphOf(paper) : undefined;
   return (
     <figure className="claim-graph">
+      <div className="claim-graph-head">
+        <span>
+          {claims.length} claims{links.length ? ` · ${links.length} links` : ""}
+        </span>
+        <button type="button" className="claim-graph-open" onClick={() => setFull({})}>
+          Open full graph
+        </button>
+      </div>
       <svg
         className="claim-graph-svg"
         viewBox={`0 0 ${WIDTH} ${layout.height}`}
@@ -187,6 +262,29 @@ export function ClaimGraph({ path }: { path: string }) {
           </ul>
         ) : null}
       </figcaption>
+      <AnimatePresence>
+        {graph ? (
+          <FullGraph
+            key="full"
+            id={`claims-${path.replace(/[^a-z0-9]/gi, "-")}`}
+            title={paper.title}
+            meta={`${claims.length} claims · how they connect`}
+            nodes={graph.nodes}
+            edges={graph.edges}
+            notes={notes.map(({ claim, note }) => ({ claim: claim.id, note }))}
+            width={FULL.width}
+            height={FULL.height}
+            initial={full?.node}
+            onShow={(node) => {
+              const claim = claims.find((item) => item.id === node);
+              if (!claim) return;
+              setFull(undefined);
+              show(claim);
+            }}
+            onClose={() => setFull(undefined)}
+          />
+        ) : null}
+      </AnimatePresence>
     </figure>
   );
 }

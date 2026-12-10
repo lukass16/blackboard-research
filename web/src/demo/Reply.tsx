@@ -247,7 +247,7 @@ export function OutputCard({
   if (card === "claims") return <ClaimsCard uid={uid} marked={marked} progress={progress} onShow={onShow} />;
   if (card === "opposite") return <OppositeCard uid={uid} onShow={onShow} />;
   if (card === "c1") return <C1Card uid={uid} onShow={onShow} />;
-  if (card === "graph") return <KnowledgeCard uid={uid} onShow={onShow} />;
+  if (card === "graph") return <KnowledgeCard uid={uid} />;
   if (card === "mark") return <MarkCard />;
   return (
     <a className="bb-card bb-workspace-link" href={WORKSPACE_URL}>
